@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cool stuff · not found</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07080b">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; margin: 0; background: #07080b; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+    font-family: 'Silkscreen', monospace; -webkit-font-smoothing: none; color: #4d555b;
+    background: radial-gradient(40vmin 40vmin at 50% 46%, rgba(232,185,58,.06), transparent 70%), #07080b;
+  }
+  .seed { position: relative; width: 68px; height: 68px; }
+  .seed::before {
+    content: ""; position: absolute; inset: -40%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,185,58,.16) 0%, transparent 62%); animation: breathe 3.6s ease-in-out infinite;
+  }
+  .seed svg { position: relative; display: block; width: 68px; height: 68px; shape-rendering: crispEdges; }
+  p { margin: 0; font-size: 9px; letter-spacing: .16em; }
+  a { color: #8f989e; text-decoration: none; font-size: 10px; letter-spacing: .16em; }
+  a:hover, a:focus-visible { color: #ece4d0; }
+  @keyframes breathe { 0%,100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.05); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .seed::before { animation: none; } }
+</style>
+</head>
+<body>
+  <div class="seed" aria-hidden="true"><svg viewBox="0 0 17 17">
+    <rect x="7" y="1" width="3" height="1" fill="#a87a3c"/><rect x="5" y="2" width="7" height="1" fill="#5c8a3a"/>
+    <rect x="4" y="3" width="9" height="2" fill="#b0b046"/><rect x="3" y="5" width="11" height="6" fill="#d2c25e"/>
+    <rect x="4" y="11" width="9" height="2" fill="#b0b046"/><rect x="5" y="13" width="7" height="1" fill="#8a8a36"/><rect x="7" y="14" width="3" height="1" fill="#8a8a36"/>
+    <rect x="6" y="5" width="5" height="6" fill="#f6d67a"/><rect x="7" y="6" width="2" height="2" fill="#fff6c8"/>
+    <rect x="2" y="6" width="1" height="4" fill="#4c7430"/><rect x="14" y="6" width="1" height="4" fill="#4c7430"/>
+  </svg></div>
+  <p>nothing grew here</p>
+  <a href="/">home</a>
+</body>
+</html>

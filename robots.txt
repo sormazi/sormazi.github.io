@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sormazi.github.io/sitemap.xml

@@ -52,7 +52,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); }
   body { background: var(--bg); color: var(--ink); font-family: 'Silkscreen', monospace; -webkit-font-smoothing: none; }
-  .track { height: 1100vh; }
+  .track { height: 1450vh; }
 
   .stage {
     position: fixed; inset: 0; overflow: hidden;
@@ -133,6 +133,14 @@
     background: radial-gradient(circle, rgba(255,214,110,.34) 0%, rgba(240,170,60,.14) 40%, transparent 68%);
     animation: breathe 3.6s ease-in-out infinite;
   }
+  .seed.pulse::before { animation: seedPulse 1.3s ease-out 1, breathe 3.6s ease-in-out 1.3s infinite; }
+  @keyframes seedPulse { 0% { transform: scale(.9); opacity: .6; filter: brightness(1); } 30% { transform: scale(1.35); opacity: 1; filter: brightness(2.2); } 100% { transform: scale(1); opacity: .85; filter: brightness(1); } }
+  .seedname {
+    position: absolute; z-index: 7; left: 0; top: 0; white-space: nowrap; pointer-events: none;
+    font-family: 'Pixelify Sans', monospace; font-size: 15px; letter-spacing: .03em; color: var(--ink-bright);
+    padding: 3px 8px; background: rgba(7,8,11,.82); box-shadow: 0 0 0 2px #262b31; opacity: 0; transition: opacity .25s;
+  }
+  .seedname.hot { opacity: 1 !important; }
   .seed:hover::before, .seed:focus-visible::before, .seed.open::before {
     background: radial-gradient(circle, rgba(255,226,140,.55) 0%, rgba(240,170,60,.22) 42%, transparent 70%);
   }
@@ -149,12 +157,12 @@
   .reel {
     position: absolute; z-index: 8; left: 0; top: 0; padding: 4px; background: #07080b;
     box-shadow: 0 0 0 2px #262b31, 0 0 0 4px #07080b, 0 0 0 6px #4d555b, 0 0 40px 10px rgba(0,0,0,.6);
-    opacity: 0; pointer-events: none; transition: opacity .25s;
+    opacity: 0; pointer-events: none; transition: opacity .22s;
   }
+  .micro { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, rgba(255,226,140,.9) 0%, rgba(240,170,60,.3) 45%, transparent 70%); transition: opacity .3s; }
   .reel.on { opacity: 1; pointer-events: auto; }
   .reel canvas { display: block; width: 384px; height: 216px; image-rendering: pixelated; image-rendering: crisp-edges; }
-  .flower { transition: filter .35s; }
-  .flower.dim { filter: brightness(.5); }
   .jump {
     position: absolute; z-index: 6; right: 18px; bottom: 16px; width: 34px; height: 34px; padding: 0; border: 0;
     background: none; cursor: pointer; opacity: .7; transition: opacity .3s;
@@ -175,7 +183,7 @@
     .foot { bottom: 1vh; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hint::before, .hint .wheel, .hint .swipe, .seed::before, .jump::before { animation: none; }
+    .hint::before, .hint .wheel, .hint .swipe, .seed::before, .seed.pulse::before, .jump::before { animation: none; }
   }
 </style>
 </head>
@@ -249,12 +257,29 @@
 <div class="torch" id="torch" aria-hidden="true"></div>
 
 <script>
-/* Featured projects, best first. Each one lives in a seed chamber of the cross-section (at most five).
-   video: a vertical sprite sheet of 192x108 pixel frames, played at 12 fps. */
-var FEATURED = [
-  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 89 },
-  { name: 'Self-improving agent harnesses', repo: 'https://github.com/sormazi/algoverse-mvp', video: 'assets/agent-harnesses.png', frames: 84 }
+/* The log. One list drives the whole page.
+   name, repo   what the hover label shows and where the GitHub mark links
+   video        a vertical sprite sheet of 192x108 pixel frames, played at 12 fps; frames = how many
+   kind         'own' or 'contribution'
+   stop         where it appears in the dive: 'petal' (one per petal on the landing flower, listed oldest first),
+                'seed' (the featured shelf in the cross-section, at most five), 'micro' (the microscopic level).
+                An entry can be at more than one stop.
+   rank         order on the seeds, best first (seed entries only)
+   section      optional, unused for now: lets petals become sections later */
+var LOG = [
+  { name: 'Crisis Bargaining Lab', repo: 'https://github.com/sormazi/crisis-bargaining-lab', video: 'assets/crisis-bargaining-lab.png', frames: 84, kind: 'own', stop: ['petal'] },
+  { name: 'Passage', repo: 'https://github.com/sormazi/passage-search', video: 'assets/passage-search.png', frames: 43, kind: 'own', stop: ['petal'] },
+  { name: 'Jev Dispatch', repo: 'https://github.com/sormazi/jev-dispatch', video: 'assets/jev-dispatch.png', frames: 57, kind: 'own', stop: ['petal'] },
+  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 89, kind: 'own', stop: ['petal', 'seed'], rank: 1 },
+  { name: 'Shootout Lab', repo: 'https://github.com/sormazi/shootout-lab', video: 'assets/shootout-lab.png', frames: 52, kind: 'own', stop: ['petal'] },
+  { name: 'Self-improving agent harnesses', repo: 'https://github.com/sormazi/algoverse-mvp', video: 'assets/agent-harnesses.png', frames: 84, kind: 'own', stop: ['petal', 'seed'], rank: 2 },
+  { name: 'Art Deco Decor', repo: 'https://github.com/sormazi/art-deco-decor', video: 'assets/art-deco-decor.png', frames: 80, kind: 'own', stop: ['petal'] }
 ];
+function logAt(stop) {
+  var l = LOG.filter(function (p) { return p.stop && p.stop.indexOf(stop) >= 0; });
+  if (stop === 'seed') l = l.slice().sort(function (a, b) { return (a.rank || 99) - (b.rank || 99); }).slice(0, 5);
+  return l;
+}
 
 (function () {
   'use strict';
@@ -297,7 +322,7 @@ var FEATURED = [
   }
   sizeBuffers();
   var rsT = null;
-  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { sizeBuffers(); surfCacheKey = ''; }, 150); });
+  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { sizeBuffers(); surfCacheKey = ''; SJ = null; SJbuf = null; surfShown = 0; }, 150); });
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   /* ========================== geometry ========================== */
@@ -306,6 +331,8 @@ var FEATURED = [
   var NX = new Float32Array(CAP), NY = new Float32Array(CAP), NZ = new Float32Array(CAP);
   var CR = new Float32Array(CAP), CG = new Float32Array(CAP), CB = new Float32Array(CAP);
   var SP = new Float32Array(CAP), PART = new Uint8Array(CAP), PID = new Int16Array(CAP), GLOW = new Float32Array(CAP);
+  /* per-point offset so splat sizes grow one point at a time instead of all at once */
+  var HR = new Float32Array(CAP); (function () { for (var i = 0; i < CAP; i++) { var h = Math.sin(i * 12.9898) * 43758.5453; HR[i] = (h - Math.floor(h)) * 0.42; } })();
   /* parts: 0 petal, 1 leaf, 2 stem, 3 pod, 4 stamen, 5 cut face, 6 bract */
   function add(x, y, z, nx, ny, nz, c, sp, part, pid, glow) {
     if (N >= CAP) return;
@@ -410,7 +437,9 @@ var FEATURED = [
             gx[idx] = Rx * r + Tx * lat; gy[idx] = 0.22 + sy - py * cup; gz[idx] = Rz * r + Tz * lat;
           }
         }
-        var meta = { id: pid, whorl: wi, theta: th, bx: Rx * Wh.base, bz: Rz * Wh.base, ax: Tx, az: Tz, kept: false,
+        var mid = NV >> 1, smp = [];
+        for (var q = 3; q <= 10; q++) { var qi = Math.round(q / 10 * NU) * (NV + 1) + mid; smp.push([gx[qi], gy[qi], gz[qi]]); }
+        var meta = { id: pid, whorl: wi, theta: th, bx: Rx * Wh.base, bz: Rz * Wh.base, ax: Tx, az: Tz, kept: false, samples: smp, proj: null, hot: 0,
           delay: (3 - wi) * 0.06 + hash(pid * 3.1) * 0.22, spin: (hash(pid * 5.3) - 0.5) * 1.8, drift: (hash(pid * 7.7) - 0.5) * 0.5 };
         PETALS.push(meta);
         for (var i2 = 0; i2 <= NU; i2++) for (var j2 = 0; j2 <= NV; j2++) {
@@ -435,6 +464,16 @@ var FEATURED = [
     var left = near(-Math.PI / 2 - 0.35), right = near(Math.PI / 2 + 0.35);
     left.kept = true; right.kept = true;
     FOCUS_PT = left.focusIdx;
+    /* project petals: oldest on the outer whorl, newest toward the centre; only petals that face the viewer */
+    var yaw0 = 0.06, sy0 = Math.sin(yaw0), cy0 = Math.cos(yaw0);
+    function facingScore(p) { return -(Math.sin(p.theta) * sy0 + Math.cos(p.theta) * cy0); }
+    function screenX(p) { return Math.sin(p.theta) * cy0 - Math.cos(p.theta) * sy0; }
+    function pool(w) { return PETALS.filter(function (p) { return p.whorl === w && facingScore(p) > -0.35; }).sort(function (a, b) { return facingScore(b) - facingScore(a); }); }
+    var entries = logAt('petal'), outerPool = pool(3), innerPool = pool(2).concat(pool(1));
+    var nOuter = Math.min(outerPool.length, Math.ceil(entries.length * 0.55));
+    var chosen = outerPool.slice(0, nOuter).sort(function (a, b) { return screenX(a) - screenX(b); })
+      .concat(innerPool.slice(0, entries.length - nOuter).sort(function (a, b) { return screenX(a) - screenX(b); }));
+    entries.forEach(function (e, i) { if (chosen[i]) chosen[i].proj = e; });
   }
 
   /* --------------- pod, stamens, bracts and section (rebuilt as it ripens) --------------- */
@@ -446,7 +485,7 @@ var FEATURED = [
   }
   /* seed chambers that hold a featured project are lit from within */
   var CHAMBERS = [0, -1, 1, -2, 2], LIT = {};
-  FEATURED.slice(0, 5).forEach(function (p, i) { LIT[CHAMBERS[i]] = 1; });
+  logAt('seed').forEach(function (p, i) { LIT[CHAMBERS[i]] = 1; });
   function cutColor(x, y, ripe) {
     var top = podTop, R = podR, sc = R / 0.19;
     var prof = y >= 0.2 ? podProfile(y) : 0.03;
@@ -704,7 +743,7 @@ var FEATURED = [
       var d = D + z2;
       if (d < 0.05) continue;
       var f = S * D / d, sxp = scx + x1 * f, syp = scy - y2 * f;
-      var sz = Math.max(1, Math.ceil(SP[i] * f - 0.08));
+      var sz = Math.max(1, Math.ceil(SP[i] * f - 0.08 - (part === 5 ? 0 : HR[i])));
       if (sz > 40) sz = 40;
       var x0 = (sxp - sz / 2 + 0.5) | 0, y0 = (syp - sz / 2 + 0.5) | 0;
       if (x0 >= W || y0 >= H || x0 + sz < 0 || y0 + sz < 0) continue;
@@ -715,7 +754,16 @@ var FEATURED = [
       var back = nz2 > 0;
       if (back) { nx1 = -nx1; ny2 = -ny2; nz2 = -nz2; }
       var diff = Math.max(0, nx1 * LX + ny2 * LY + nz2 * LZ), sh;
-      if (part === 0) { var rim = 1 - Math.abs(nz2); sh = 0.3 + 0.72 * diff + 0.22 * rim * rim; if (back) sh = sh * 0.82 + 0.16 * GLOW[i]; sh += 0.08 * GLOW[i]; }
+      var warm = 0;
+      if (part === 0) {
+        var rim = 1 - Math.abs(nz2); sh = 0.3 + 0.72 * diff + 0.22 * rim * rim; if (back) sh = sh * 0.82 + 0.16 * GLOW[i]; sh += 0.08 * GLOW[i];
+        var pm = PETALS[PID[i]];
+        if (pm.proj) {
+          var nf = 1 - fall;
+          warm = (0.34 * (1 - smooth(0.05, 0.55, GLOW[i])) + 0.26 * pm.hot) * nf;
+          sh += (0.05 + 0.34 * pm.hot) * nf;
+        }
+      }
       else if (part === 4) sh = 0.5 + 0.6 * diff;
       else if (part === 3 || part === 6) { sh = 0.4 + 0.68 * diff; if (part === 3) { var hx_ = LX, hy_ = LY, hz_ = LZ - 1, hl_ = Math.hypot(hx_, hy_, hz_), sp_ = Math.max(0, (nx1 * hx_ + ny2 * hy_ + nz2 * hz_) / hl_); sh += 0.3 * Math.pow(sp_, 18); } }
       else if (part === 5) sh = 1.0;
@@ -723,6 +771,7 @@ var FEATURED = [
       else sh = 0.3 + 0.72 * diff;
       sh *= clamp(1.25 - z2 * 0.5 / Math.max(1, cam.mag * 0.6), 0.55, 1.15);
       var r0 = CR[i], g0 = CG[i], b0 = CB[i], zb = L.z, out = L.px;
+      if (warm > 0) { r0 += (255 - r0) * warm; g0 += (212 - g0) * warm; b0 += (128 - b0) * warm * 0.6; }
       for (var yy = y0; yy < y0 + sz; yy++) {
         if (yy < 0 || yy >= H) continue;
         for (var xx = x0; xx < x0 + sz; xx++) {
@@ -866,15 +915,9 @@ var FEATURED = [
     for (var k in ABSORBED) if (t - ABSORBED[k] > 45) delete ABSORBED[k];   /* fresh dew forms again */
   }
   var surfCacheKey = '', surfFrame = 0;
-  function renderSurface(cam, t, op) {
-    var out = LS.px;
-    var key = W + ':' + cam.mag.toFixed(4) + ':' + op.toFixed(3);
-    surfFrame++;
-    simDrops(t);
-    if (key === surfCacheKey && (reduced || surfFrame % 3 !== 0)) return;
-    surfCacheKey = key;
-    out.fill(0);
-    if (op <= 0.001) { LS.x.putImageData(LS.im, 0, 0); return; }
+  /* drawn a few rows at a time inside a time budget; the last finished image is shown, scaled to the current zoom */
+  var SJ = null, SJbuf = null, surfShown = 0, surfShownScy = 0.5;
+  function surfRows(cam, t, op, out, y0, y1) {
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag, scx = W / 2, scy = H * cam.scy;
     var netPx = 0.0016 * S, netW = smooth(3, 8, netPx) * (1 - smooth(70, 160, netPx));
     var subPx = 0.0045 * S, subW = smooth(6, 14, subPx) * (1 - smooth(200, 400, subPx));
@@ -885,7 +928,7 @@ var FEATURED = [
     var drift = reduced ? 0 : 1, opThr = op * 16;
     var ER2 = EDGE_R * EDGE_R;
     var pol = POLLEN.map(function (P, i) { return [P[0] + drift * 0.00003 * Math.sin(t * 0.3 + i), P[1] + drift * 0.00002 * Math.cos(t * 0.26 + i * 2), P[2]]; });
-    for (var py = 0; py < H; py++) {
+    for (var py = y0; py < y1; py++) {
       var b = (py + 0.5 - scy) / S, row = py * W, by = (py & 3) * 4;
       for (var px = 0; px < W; px++) {
         if (BAYER[by + (px & 3)] >= opThr) continue;
@@ -1037,19 +1080,78 @@ var FEATURED = [
         out[row + px] = 0xff000000 | (Bb << 16) | (Gg << 8) | (Rr | 0);
       }
     }
-    LS.x.putImageData(LS.im, 0, 0);
+  }
+  function surfScale(cam) {
+    var k = surfShown ? cam.mag / surfShown : 1;
+    LS.c.style.transformOrigin = '50% ' + (surfShownScy * 100).toFixed(2) + '%';
+    LS.c.style.transform = Math.abs(k - 1) > 0.0005 ? 'scale(' + k.toFixed(4) + ')' : '';
+  }
+  function renderSurface(cam, t, op) {
+    var key = W + ':' + cam.mag.toFixed(4) + ':' + op.toFixed(3);
+    surfFrame++;
+    simDrops(t);
+    if (op <= 0.001) {
+      if (surfShown !== 0 || surfCacheKey !== key) { LS.px.fill(0); LS.x.putImageData(LS.im, 0, 0); surfShown = 0; surfCacheKey = key; LS.c.style.transform = ''; }
+      SJ = null; return;
+    }
+    if (!SJ) {
+      if (key === surfCacheKey && (reduced || surfFrame % 3 !== 0)) { surfScale(cam); return; }
+      if (!SJbuf || SJbuf.length !== W * H) SJbuf = new Uint32Array(W * H);
+      SJbuf.fill(0);
+      SJ = { mag: cam.mag, scy: cam.scy, cam: { mag: cam.mag, scy: cam.scy }, t: t, op: op, row: 0, key: key };
+    }
+    var t0 = performance.now(), budget = surfShown ? 7 : 40;
+    while (SJ.row < H) {
+      var y1 = Math.min(H, SJ.row + 6);
+      surfRows(SJ.cam, SJ.t, SJ.op, SJbuf, SJ.row, y1);
+      SJ.row = y1;
+      if (performance.now() - t0 > budget) break;
+    }
+    if (SJ.row >= H) {
+      LS.px.set(SJbuf); LS.x.putImageData(LS.im, 0, 0);
+      surfShown = SJ.mag; surfShownScy = SJ.scy; surfCacheKey = SJ.key; SJ = null;
+    }
+    surfScale(cam);
   }
 
   /* ========================== scroll & loop ========================== */
   var U = 0, Ut = 0, Uv = 0, Uf = 0, NL = 6;
-  var SEG = [1, 1, 1, 1.55, 1.75];   /* scroll length of each stretch: the deep dive gets more room */
+  var SEG = [1, 1, 1, 1.55, 1.75];   /* scroll length of each stretch between camera keys: the deep dive gets more room */
+  /* the scroll track: plateaus where the camera holds still (landing, cross-section, microscopic), travel in between */
+  var STOP_U = { landing: 0, seeds: 3, micro: 5 };
+  var PLAN = [{ hold: 0, len: 0.45 }, { from: 0, to: 3 }, { hold: 3, len: 1.0 }, { from: 3, to: 5 }, { hold: 5, len: 0.6 }];
+  PLAN.forEach(function (p) { if (p.len === undefined) { p.len = 0; for (var k = p.from; k < p.to; k++) p.len += SEG[k]; } });
+  var PLAN_TOTAL = PLAN.reduce(function (a, p) { return a + p.len; }, 0);
+  function travelU(p, s) {
+    s = 0.55 * s + 0.45 * smooth(0, 1, s);                  /* eased arrival and departure */
+    var want = s * p.len, acc = 0;
+    for (var k = p.from; k < p.to; k++) { if (want <= acc + SEG[k] || k === p.to - 1) return k + clamp((want - acc) / SEG[k], 0, 1); acc += SEG[k]; }
+    return p.to;
+  }
+  function uFromProgress(pr) {
+    var want = pr * PLAN_TOTAL, acc = 0;
+    for (var i = 0; i < PLAN.length; i++) {
+      var p = PLAN[i];
+      if (want <= acc + p.len || i === PLAN.length - 1) return p.hold !== undefined ? p.hold : travelU(p, clamp((want - acc) / p.len, 0, 1));
+      acc += p.len;
+    }
+    return NL - 1;
+  }
+  function holdScroll(u) {   /* scroll position at the middle of the plateau at camera position u */
+    var acc = 0;
+    for (var i = 0; i < PLAN.length; i++) { if (PLAN[i].hold === u) return (acc + PLAN[i].len / 2) / PLAN_TOTAL * (document.documentElement.scrollHeight - window.innerHeight); acc += PLAN[i].len; }
+    return 0;
+  }
   function onScroll() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    var pr = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0, acc = 0, total = 0, i;
-    for (i = 0; i < SEG.length; i++) total += SEG[i];
-    var target = pr * total; Ut = NL - 1;
-    for (i = 0; i < SEG.length; i++) { if (target <= acc + SEG[i]) { Ut = i + (target - acc) / SEG[i]; break; } acc += SEG[i]; }
+    Ut = uFromProgress(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0);
   }
+  /* wheels that scroll by lines or pages are converted to pixels so every wheel feels the same */
+  window.addEventListener('wheel', function (e) {
+    if (e.deltaMode === 0 || e.ctrlKey) return;
+    e.preventDefault();
+    window.scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 40 : window.innerHeight * 0.9));
+  }, { passive: false });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
@@ -1064,27 +1166,21 @@ var FEATURED = [
     });
   });
 
-  /* plain list of featured projects for crawlers and screen readers, built from FEATURED */
+  /* plain list of the log for crawlers and screen readers, built from LOG */
   (function () {
     var ul = document.getElementById('projList');
-    FEATURED.slice(0, 5).forEach(function (p) {
+    LOG.forEach(function (p) {
       var li = document.createElement('li'), a = document.createElement('a');
       a.href = p.repo; a.textContent = p.name; li.appendChild(a); ul.appendChild(li);
     });
   })();
 
-  /* ---------------- project seeds ---------------- */
-  var SECTION_U = 3;
+  /* ---------------- things the torch can light: petals, seeds, micro ---------------- */
   var seedsEl = document.getElementById('seeds'), reel = document.getElementById('reel'), reelC = document.getElementById('reelC'), rx_ = reelC.getContext('2d');
   var tag = document.getElementById('tag'), tagName = document.getElementById('tagName'), tagLink = document.getElementById('tagLink');
-  var flowerEl = document.getElementById('flower');
-  var SEEDS = FEATURED.slice(0, 5).map(function (p, i) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'seed'; b.setAttribute('aria-label', p.name); b.tabIndex = -1;
-    seedsEl.appendChild(b);
-    return { p: p, el: b, s: CHAMBERS[i], img: null, x: 0, y: 0, w: 0, h: 0 };
-  });
-  var openSeed = null, hoverSeed = null, hideT = 0, seedVis = 0, reelT0 = 0, reelF = -1;
+  var stageEl = document.querySelector('.stage');
+  var IMG = {};
+  function img(p) { if (!IMG[p.video]) { IMG[p.video] = new Image(); IMG[p.video].src = p.video; } return IMG[p.video]; }
   function toScreen(cam, t, x, y, z) {
     var sway = reduced ? 0 : (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
     var yaw = cam.yaw + sway, pitch = cam.pitch, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -1094,107 +1190,191 @@ var FEATURED = [
     var f = S * D / (D + z2), k = window.innerWidth / W;
     return [(W / 2 + x1 * f) * k, (H * cam.scy - y2 * f) * k, f * k];
   }
-  function showTag(sd) {
-    clearTimeout(hideT);
-    tagName.textContent = sd.p.name; tagLink.href = sd.p.repo;
-    tagLink.setAttribute('aria-label', sd.p.name + ' on GitHub');
-    tag.classList.add('on'); hoverSeed = sd;
-  }
-  function hideTagSoon() { clearTimeout(hideT); hideT = setTimeout(function () { if (!openSeed) { tag.classList.remove('on'); hoverSeed = null; } }, 260); }
-  function openReel(sd) {
-    if (!sd.img) { sd.img = new Image(); sd.img.src = sd.p.video; }
-    if (openSeed) openSeed.el.classList.remove('open');
-    openSeed = sd; sd.el.classList.add('open'); showTag(sd);
-    reel.classList.add('on'); flowerEl.classList.add('dim');
-    document.documentElement.style.overflow = 'hidden';
-    reelT0 = performance.now(); reelF = -1; rx_.fillStyle = '#07080b'; rx_.fillRect(0, 0, 192, 108);
-  }
-  function closeReel() {
-    if (!openSeed) return;
-    openSeed.el.classList.remove('open'); openSeed = null;
-    reel.classList.remove('on'); flowerEl.classList.remove('dim'); tag.classList.remove('on'); hoverSeed = null;
-    document.documentElement.style.overflow = '';
-  }
-  SEEDS.forEach(function (sd) {
-    sd.el.addEventListener('pointerenter', function () { if (!openSeed) showTag(sd); });
-    sd.el.addEventListener('pointerleave', function () { if (!openSeed) hideTagSoon(); });
-    sd.el.addEventListener('focus', function () { if (!openSeed) showTag(sd); });
-    sd.el.addEventListener('blur', function () { if (!openSeed) hideTagSoon(); });
-    sd.el.addEventListener('click', function (e) { e.stopPropagation(); if (openSeed === sd) closeReel(); else openReel(sd); });
+  /* targets */
+  var TARGETS = [];
+  PETALS.forEach(function (m) { if (m.proj) TARGETS.push({ kind: 'petal', p: m.proj, m: m, pts: [], tip: null, c: null }); });
+  var SEEDS = logAt('seed').map(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'seed'; b.setAttribute('aria-label', p.name); b.tabIndex = -1;
+    seedsEl.appendChild(b);
+    var nm = document.createElement('span'); nm.className = 'seedname'; nm.textContent = p.name; seedsEl.appendChild(nm);
+    var T = { kind: 'seed', p: p, el: b, nm: nm, s: CHAMBERS[i], x: 0, y: 0, w: 0, h: 0, nw: 0, nh: 0 };
+    TARGETS.push(T);
+    return T;
   });
-  tag.addEventListener('pointerenter', function () { clearTimeout(hideT); });
-  tag.addEventListener('pointerleave', function () { if (!openSeed) hideTagSoon(); });
-  document.addEventListener('pointerdown', function (e) {
-    if (openSeed && !reel.contains(e.target) && !tag.contains(e.target) && !e.target.classList.contains('seed')) closeReel();
+  var MICRO = logAt('micro').map(function (p, i, all) {
+    var d = document.createElement('span'); d.className = 'micro'; seedsEl.appendChild(d);
+    var T = { kind: 'micro', p: p, el: d, a: i / Math.max(1, all.length) * Math.PI * 2 - Math.PI / 2, x: 0, y: 0 };
+    TARGETS.push(T);
+    return T;
   });
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReel(); });
-  window.addEventListener('wheel', function () { if (openSeed) closeReel(); }, { passive: true });
-  function sectionScroll() {
-    var total = 0, i; for (i = 0; i < SEG.length; i++) total += SEG[i];
-    var acc = 0; for (i = 0; i < SECTION_U; i++) acc += SEG[i];
-    return acc / total * (document.documentElement.scrollHeight - window.innerHeight);
-  }
-  var jump = document.getElementById('jump');
-  jump.addEventListener('click', function () { closeReel(); window.scrollTo({ top: sectionScroll(), behavior: reduced ? 'auto' : 'smooth' }); });
 
-  function updateSeeds(cam, t, now) {
-    var d = Math.abs(U - SECTION_U), vis = 1 - smooth(0.12, 0.3, d);
-    if (U < 2.86) vis = 0;
-    var on = vis > 0.6;
-    if (!on && openSeed) closeReel();
-    if (!on && hoverSeed && !openSeed) { tag.classList.remove('on'); hoverSeed = null; }
-    jump.style.opacity = d < 0.3 ? '0' : ''; jump.style.pointerEvents = d < 0.3 ? 'none' : '';
-    if (vis < 0.01) { if (seedVis > 0) SEEDS.forEach(function (sd) { sd.el.style.opacity = '0'; sd.el.style.pointerEvents = 'none'; sd.el.tabIndex = -1; }); seedVis = 0; return; }
-    seedVis = vis;
-    var sc = podR / 0.19, yc = podTop - 0.062 * sc;
-    SEEDS.forEach(function (sd) {
-      var c = toScreen(cam, t, sd.s * 0.064 * sc, yc, -0.001);
-      sd.x = c[0]; sd.y = c[1]; sd.w = 2 * 0.021 * sc * c[2]; sd.h = 2 * 0.034 * sc * c[2];
-      var st = sd.el.style;
-      st.width = sd.w.toFixed(1) + 'px'; st.height = sd.h.toFixed(1) + 'px';
-      st.transform = 'translate(' + (sd.x - sd.w / 2).toFixed(1) + 'px,' + (sd.y - sd.h / 2).toFixed(1) + 'px)';
-      st.opacity = vis.toFixed(2); st.pointerEvents = on ? 'auto' : 'none'; sd.el.tabIndex = on ? 0 : -1;
+  /* pointer and torch */
+  var torch = document.getElementById('torch');
+  var ptr = { x: -9999, y: -9999, touch: false }, escAt = null;
+  var finePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = false;
+    if (escAt && Math.hypot(ptr.x - escAt[0], ptr.y - escAt[1]) > 24) escAt = null;
+    if (finePointer) { torch.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; torch.classList.add('on'); }
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { torch.classList.remove('on'); ptr.x = ptr.y = -9999; });
+  /* on touch screens a tap does what hover does; a tap elsewhere closes */
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    if (reel.contains(e.target) || tag.contains(e.target)) return;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = true; escAt = null;
+    var hit = pick();
+    if (hit) activate(hit); else deactivate();
+  }, { passive: true });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { deactivate(); escAt = [ptr.x, ptr.y]; } });
+
+  var HIT_R = 84;          /* torch radius that counts as lit, in CSS px */
+  var active = null, cand = null, candAt = 0, lostAt = 0, reelT0 = 0, reelF = -1;
+  var reelW = 392, reelH = 224, tagW = 0, tagH = 0;
+  function measure() { reelW = reel.offsetWidth || reelW; reelH = reel.offsetHeight || reelH; tagW = tag.offsetWidth; tagH = tag.offsetHeight; }
+  function stopVis(kind) {
+    if (kind === 'petal') return 1 - smooth(0.12, 0.3, U);
+    if (kind === 'seed') return U < 2.86 ? 0 : 1 - smooth(0.12, 0.3, Math.abs(U - STOP_U.seeds));
+    return 1 - smooth(0.06, 0.18, Math.abs(U - STOP_U.micro));
+  }
+  function distTo(T, x, y) {
+    if (T.kind === 'petal') { var d = 1e9; for (var i = 0; i < T.pts.length; i++) d = Math.min(d, Math.hypot(T.pts[i][0] - x, T.pts[i][1] - y)); return d; }
+    if (T.kind === 'seed') return Math.max(0, Math.hypot(T.x - x, T.y - y) - Math.min(T.w, T.h) * 0.5);
+    return Math.hypot(T.x - x, T.y - y);
+  }
+  function pick() {
+    if (ptr.x < -999) return null;
+    var best = null, bd = HIT_R;
+    TARGETS.forEach(function (T) {
+      if (stopVis(T.kind) < 0.6) return;
+      var d = distTo(T, ptr.x, ptr.y), lim = T.kind === 'seed' ? 56 : HIT_R;
+      if (d < lim && d < bd) { bd = d; best = T; }
     });
+    return best;
+  }
+  function overUI() {
+    if (!active || ptr.x < -999) return false;
+    return ptr.x > rPos[0] - 14 && ptr.x < rPos[0] + reelW + 14 && ptr.y > rPos[1] - 14 && ptr.y < rPos[1] + reelH + tagH + 34;
+  }
+  var rPos = [0, 0];
+  function activate(T) {
+    if (active === T) return;
+    if (active && active.kind === 'seed') active.nm.classList.remove('hot');
+    active = T; img(T.p);
+    tagName.textContent = T.p.name; tagLink.href = T.p.repo; tagLink.setAttribute('aria-label', T.p.name + ' on GitHub');
+    reel.classList.add('on'); tag.classList.add('on');
+    reelT0 = performance.now(); reelF = -1; rx_.fillStyle = '#07080b'; rx_.fillRect(0, 0, 192, 108);
+    measure();
+    if (T.kind === 'seed') { T.el.classList.add('open'); T.nm.style.visibility = 'hidden'; }
+  }
+  function deactivate() {
+    if (!active) return;
+    if (active.kind === 'seed') { active.el.classList.remove('open'); active.nm.style.visibility = ''; }
+    active = null; cand = null;
+    reel.classList.remove('on'); tag.classList.remove('on');
+  }
+  function jumpTo(u) { deactivate(); window.scrollTo({ top: holdScroll(u), behavior: reduced ? 'auto' : 'smooth' }); }
+  var jump = document.getElementById('jump');
+  jump.addEventListener('click', function () { jumpTo(STOP_U.seeds); });
+  SEEDS.forEach(function (T) {
+    T.el.addEventListener('focus', function () { activate(T); });
+    T.el.addEventListener('blur', function () { setTimeout(function () { if (active === T && !tag.contains(document.activeElement)) deactivate(); }, 0); });
+  });
+
+  var wasAtSeeds = false;
+  function updateTargets(cam, t, now) {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (openSeed) {
-      var rw = reel.offsetWidth, rh = reel.offsetHeight, gap = 34;
-      var pl = toScreen(cam, t, -podR, yc, -0.001)[0], pr = toScreen(cam, t, podR, yc, -0.001)[0];
-      var rxp, ryp = openSeed.y - rh / 2;
-      var right = openSeed.s >= 0;
-      if (right && vw - pr - gap >= rw + 12) rxp = pr + gap;
-      else if (vw - (vw - pl) - gap >= rw + 12 && pl - gap - rw >= 12) rxp = pl - gap - rw;
-      else if (vw - pr - gap >= rw + 12) rxp = pr + gap;
-      else { rxp = Math.max(12, Math.min(vw - rw - 12, openSeed.x - rw / 2)); ryp = openSeed.y + openSeed.h / 2 + 26; }
-      ryp = Math.max(56, Math.min(vh - rh - 64, ryp));
-      reel.style.transform = 'translate(' + rxp.toFixed(0) + 'px,' + ryp.toFixed(0) + 'px)';
-      tag.style.transform = 'translate(' + (rxp + 2).toFixed(0) + 'px,' + (ryp + rh + 12).toFixed(0) + 'px)';
-      var img = openSeed.img;
-      if (img && img.complete && img.naturalWidth) {
-        var fi = Math.floor((now - reelT0) / 1000 * 12) % openSeed.p.frames;
-        if (reduced) fi = Math.floor(openSeed.p.frames * 0.45);
-        if (fi !== reelF) { rx_.drawImage(img, 0, fi * 108, 192, 108, 0, 0, 192, 108); reelF = fi; }
-      }
-    } else if (hoverSeed) {
-      var tw = tag.offsetWidth;
-      tag.style.transform = 'translate(' + Math.max(8, Math.min(vw - tw - 8, hoverSeed.x - tw / 2)).toFixed(0) + 'px,' + (hoverSeed.y + hoverSeed.h / 2 + 14).toFixed(0) + 'px)';
+    /* where everything is on screen this frame */
+    var pv = stopVis('petal'), sv = stopVis('seed'), mv = stopVis('micro');
+    if (pv > 0.01) TARGETS.forEach(function (T) {
+      if (T.kind !== 'petal') return;
+      T.pts = T.m.samples.map(function (q) { return toScreen(cam, t, q[0], q[1], q[2]); });
+      T.tip = T.pts[T.pts.length - 1];
+    });
+    var center = toScreen(cam, t, 0, 0.3, 0);
+    jump.style.opacity = sv > 0.5 ? '0' : ''; jump.style.pointerEvents = sv > 0.5 ? 'none' : '';
+    var sc = podR / 0.19, yc = podTop - 0.062 * sc, pl = 0, pr = 0;
+    if (sv > 0.01) { pl = toScreen(cam, t, -podR, yc, -0.001)[0]; pr = toScreen(cam, t, podR, yc, -0.001)[0]; }
+    SEEDS.forEach(function (T) {
+      var st = T.el.style, ns = T.nm.style;
+      if (sv < 0.01) { if (st.opacity !== '0') { st.opacity = '0'; st.pointerEvents = 'none'; ns.opacity = '0'; T.el.tabIndex = -1; } return; }
+      var c = toScreen(cam, t, T.s * 0.064 * sc, yc, -0.001);
+      T.x = c[0]; T.y = c[1]; T.w = 2 * 0.021 * sc * c[2]; T.h = 2 * 0.034 * sc * c[2];
+      st.width = T.w.toFixed(1) + 'px'; st.height = T.h.toFixed(1) + 'px';
+      st.transform = 'translate(' + (T.x - T.w / 2).toFixed(1) + 'px,' + (T.y - T.h / 2).toFixed(1) + 'px)';
+      st.opacity = sv.toFixed(2); st.pointerEvents = sv > 0.6 ? 'auto' : 'none'; T.el.tabIndex = sv > 0.6 ? 0 : -1;
+      if (!T.nw) { T.nw = T.nm.offsetWidth; T.nh = T.nm.offsetHeight; }
+      var nx, ny;
+      if (T.s < 0) { nx = pl - 22 - T.nw; ny = T.y - T.nh / 2; }
+      else if (T.s > 0) { nx = pr + 22; ny = T.y - T.nh / 2; }
+      else { nx = T.x - T.nw / 2; ny = T.y + T.h / 2 + 12; }
+      if (nx < 8 || nx + T.nw > vw - 8) { nx = clamp(T.x - T.nw / 2, 8, vw - T.nw - 8); ny = T.s === 0 ? ny : T.y + T.h / 2 + 12 + (T.s < 0 ? T.nh + 6 : 0); }
+      ns.transform = 'translate(' + nx.toFixed(0) + 'px,' + ny.toFixed(0) + 'px)';
+      ns.opacity = (0.62 * sv).toFixed(2);
+    });
+    /* one pulse each time the dive arrives at the seeds */
+    var atSeeds = Math.abs(U - STOP_U.seeds) < 0.04;
+    if (atSeeds && !wasAtSeeds && !reduced) SEEDS.forEach(function (T) { T.el.classList.remove('pulse'); void T.el.offsetWidth; T.el.classList.add('pulse'); });
+    if (Math.abs(U - STOP_U.seeds) > 0.3) wasAtSeeds = false; else if (atSeeds) wasAtSeeds = true;
+    MICRO.forEach(function (T) {
+      var r = Math.min(vw, vh) * 0.28; T.x = vw / 2 + Math.cos(T.a) * r; T.y = vh * cam.scy + Math.sin(T.a) * r;
+      T.el.style.transform = 'translate(' + T.x.toFixed(0) + 'px,' + T.y.toFixed(0) + 'px)'; T.el.style.opacity = mv.toFixed(2);
+    });
+
+    /* what the torch is resting on: 150 ms to light, a short grace when it leaves */
+    if (!ptr.touch && !escAt) {
+      var hit = pick();
+      if (hit !== cand) { cand = hit; candAt = now; }
+      if (cand && cand !== active && now - candAt > 150) activate(cand);
+      if (active && !cand && !overUI()) { if (!lostAt) lostAt = now; else if (now - lostAt > 220) deactivate(); }
+      else lostAt = 0;
+    }
+    if (active && stopVis(active.kind) < 0.6) deactivate();
+    if (!active) { TARGETS.forEach(function (T) { if (T.m) T.m.hot += (0 - T.m.hot) * 0.2; }); return; }
+    TARGETS.forEach(function (T) { if (T.m) T.m.hot += ((T === active ? 1 : 0) - T.m.hot) * 0.2; });
+    if (active.kind === 'seed') active.nm.classList.add('hot');
+
+    /* place the video: off the petal tip, beside the seed, never over it */
+    var rw = reelW, rh = reelH, x, y;
+    if (active.kind === 'petal' && vw < 700) {
+      x = (vw - rw) / 2; y = vh - rh - tagH - 92;
+    } else if (active.kind === 'petal') {
+      var dx = active.tip[0] - center[0], dy = active.tip[1] - center[1], dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+      var off = Math.abs(dx) * rw / 2 + Math.abs(dy) * (rh + tagH + 10) / 2 + 22;
+      x = active.tip[0] + dx * off - rw / 2; y = active.tip[1] + dy * off - (rh + tagH + 10) / 2;
+    } else if (active.kind === 'seed') {
+      var gap = 34, right = active.s >= 0;
+      y = active.y - rh / 2;
+      if (right && vw - pr - gap >= rw + 12) x = pr + gap;
+      else if (pl - gap - rw >= 12) x = pl - gap - rw;
+      else if (vw - pr - gap >= rw + 12) x = pr + gap;
+      else { x = active.x - rw / 2; y = active.y + active.h / 2 + 26; }
+    } else { x = active.x + 24; y = active.y - rh / 2; }
+    x = clamp(x, 10, vw - rw - 10); y = clamp(y, 54, vh - rh - tagH - 40);
+    rPos[0] = x; rPos[1] = y;
+    reel.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)';
+    tag.style.transform = 'translate(' + (x + 2).toFixed(0) + 'px,' + (y + rh + 12).toFixed(0) + 'px)';
+    var im = IMG[active.p.video];
+    if (im && im.complete && im.naturalWidth) {
+      var fi = reduced ? Math.floor(active.p.frames * 0.45) : Math.floor((now - reelT0) / 1000 * 12) % active.p.frames;
+      if (fi !== reelF) { rx_.drawImage(im, 0, fi * 108, 192, 108, 0, 0, 192, 108); reelF = fi; }
     }
   }
-  var torch = document.getElementById('torch');
-  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-    window.addEventListener('pointermove', function (e) { torch.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; torch.classList.add('on'); }, { passive: true });
-    document.addEventListener('pointerleave', function () { torch.classList.remove('on'); });
-  }
-
   var FREEZE = 9.2, lastF = 0;
+  var PROF = /[?&]prof\b/.test(location.search) ? (window.__prof = []) : null;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) { lastF = now; return; }
+    var __t0 = PROF ? performance.now() : 0;
     var dt = Math.min(0.05, (now - (lastF || now)) / 1000); lastF = now;
     var t = now / 1000;
     if (reduced) { U = Ut; Uv = 0; }
     else {
-      var K = 38, C = 2 * Math.sqrt(K) * 0.82;
-      Uv += ((Ut - U) * K - Uv * C) * dt; U += Uv * dt;
+      var gapU = Math.abs(Ut - U), K = 40 + 160 * smooth(0.35, 1.2, gapU), C = 2 * Math.sqrt(K);
+      var sub = dt > 0.02 ? 2 : 1;
+      for (var si = 0; si < sub; si++) { var h = dt / sub; Uv += ((Ut - U) * K - Uv * C) * h; U += Uv * h; }
       if (Math.abs(Ut - U) < 0.0003 && Math.abs(Uv) < 0.0005) { U = Ut; Uv = 0; }
     }
     U = clamp(U, 0, NL - 1);
@@ -1202,7 +1382,7 @@ var FEATURED = [
     if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); }
     var cam = camAt(U, Uf);
     var fall = smooth(1.05, 1.85, U), ripe = smooth(1.15, 1.95, U), cut = smooth(2.2, 2.85, U);
-    var rq = Math.round(ripe * 20) / 20, cq = Math.round(cut * 20) / 20;
+    var rq = Math.round(ripe * 12) / 12, cq = Math.round(cut * 12) / 12;
     if (rq !== built.ripe || (cq > 0) !== (built.cut > 0)) buildDynamic(rq, cq);
 
     /* 3D lotus: rendered live until the surface has fully taken over, then hidden */
@@ -1220,11 +1400,12 @@ var FEATURED = [
       el.style.filter = p[1] > 0.05 ? 'blur(' + (p[1] / Math.sqrt(Math.max(1, k))).toFixed(2) + 'px)' : '';
     });
     renderSurface(cam, t, sop);
-    updateSeeds(cam, t, now);
+    updateTargets(cam, t, now);
 
     var g = 1 - smooth(0.02, 0.35, U);
     greet.style.opacity = (0.88 * g).toFixed(2);
     foot.style.opacity = g.toFixed(2); foot.style.pointerEvents = g < 0.2 ? 'none' : '';
+    if (PROF) PROF.push([performance.now() - __t0, U]);
   }
   requestAnimationFrame(frame);
 })();

@@ -97,7 +97,7 @@
   .marker .bar i.on { background: var(--pink); }
 
   .hint {
-    position: absolute; z-index: 6; left: calc(50% + min(31vw, 52vh)); top: 56%; transform: translate(-50%, -50%);
+    position: absolute; z-index: 6; left: 50%; top: auto; bottom: 64px; transform: translate(-50%, 0);
     width: 150px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     opacity: 0; transition: opacity .8s; pointer-events: none;
   }
@@ -109,7 +109,11 @@
   }
   .hint-icons { position: relative; display: flex; align-items: flex-end; gap: 14px; }
   .hint svg { display: block; shape-rendering: crispEdges; }
-  .hint .wheel { animation: wheel 1.6s steps(3) infinite; }
+  .hint .wheel { animation: wheel 1.2s steps(3) infinite; }
+  .hint .arrow { animation: drift 1.4s steps(4) infinite; }
+  @keyframes drift { 0% { transform: translateY(-3px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+  .hint .phone { display: none; }
+  @media (pointer: coarse) { .hint .desk { display: none; } .hint .phone { display: block; } }
   .hint .swipe { animation: swipe 1.6s steps(3) infinite; }
   .hint span { position: relative; font-size: 8px; letter-spacing: .16em; color: var(--ink); text-align: center; line-height: 12px; }
   @keyframes breathe { 0%,100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.05); opacity: 1; } }
@@ -155,15 +159,30 @@
   .tag a { display: block; line-height: 0; }
   .tag svg { display: block; width: 16px; height: 16px; shape-rendering: crispEdges; }
   .tag a:hover svg rect, .tag a:focus-visible svg rect { fill: var(--ink-bright); }
-  .reel {
-    position: absolute; z-index: 8; left: 0; top: 0; padding: 4px; background: #07080b;
-    box-shadow: 0 0 0 2px #262b31, 0 0 0 4px #07080b, 0 0 0 6px #4d555b, 0 0 40px 10px rgba(0,0,0,.6);
-    opacity: 0; pointer-events: none; transition: opacity .22s;
-  }
+  /* project card: a dew bead holding the video, with the project written under it */
+  .reel { position: absolute; z-index: 8; left: 0; top: 0; opacity: 0; pointer-events: none; transition: opacity .22s; }
+  .reel .txt { padding: 2px 18px 0; text-shadow: 0 0 8px #07080b, 0 0 3px #07080b, 0 1px 0 #07080b; }
+  .reel h3 { margin: 0; font-family: 'Pixelify Sans', monospace; font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: .02em; color: var(--ink-bright); }
+  .reel .desc { margin: 6px 0 0; font-family: 'Pixelify Sans', monospace; font-size: 14px; line-height: 19px; color: #c9c2b2; max-width: 34em; }
+  .reel .facts { margin: 8px 0 0; font-size: 8px; letter-spacing: .16em; line-height: 12px; color: var(--ink); text-transform: uppercase; }
+  .reel .facts i { font-style: normal; color: var(--ink-dim); padding: 0 6px; }
+  .reel .links { display: flex; gap: 14px; align-items: center; margin-top: 10px; min-height: 16px; }
+  .reel .links a { display: flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; font-size: 8px; letter-spacing: .16em; }
+  .reel .links a:hover, .reel .links a:focus-visible { color: var(--ink-bright); }
+  .reel .links svg { display: block; width: 16px; height: 16px; shape-rendering: crispEdges; }
+  .reel .links a:hover rect, .reel .links a:focus-visible rect { fill: var(--ink-bright); }
+  .flower.breath { animation: floBreath 3.4s ease-in-out infinite; transform-origin: 50% 44%; }
+  @keyframes floBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+  .ghost { position: fixed; z-index: 4; left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; pointer-events: none;
+    opacity: 0; transition: opacity .5s; background: radial-gradient(circle, rgba(255,236,214,0.13) 0%, rgba(229,148,182,0.06) 35%, transparent 70%); mix-blend-mode: screen; }
+  .ghost.on { opacity: 1; }
+  .taphint { position: absolute; z-index: 7; left: 0; top: 0; width: 28px; height: 28px; pointer-events: none; opacity: 0; transition: opacity .4s; }
+  .taphint.on { opacity: 1; animation: tapBob 1.2s steps(2) infinite; }
+  @keyframes tapBob { 50% { transform: translateY(3px); } }
   .micro { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, rgba(255,226,140,.9) 0%, rgba(240,170,60,.3) 45%, transparent 70%); transition: opacity .3s; }
   .reel.on { opacity: 1; pointer-events: auto; }
-  .reel canvas { display: block; width: 384px; height: 216px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .reel canvas { display: block; width: 462px; height: 273px; image-rendering: pixelated; image-rendering: crisp-edges; }
   .jump {
     position: absolute; z-index: 6; right: 18px; bottom: 16px; width: 34px; height: 34px; padding: 0; border: 0;
     background: none; cursor: pointer; opacity: .7; transition: opacity .3s;
@@ -176,7 +195,8 @@
   }
 
   @media (max-width: 700px) {
-    .reel canvas { width: min(384px, 84vw); height: calc(min(384px, 84vw) * 0.5625); }
+    .reel canvas { width: min(462px, 94vw); height: calc(min(462px, 94vw) * 0.5909); }
+    .reel h3 { font-size: 20px; line-height: 24px; } .reel .desc { font-size: 13px; line-height: 17px; }
     .jump { bottom: 44px; right: 12px; }
     .greet { font-size: 14px; padding: 0 16px; }
     .hint { left: 50%; top: auto; bottom: 7vh; transform: translateX(-50%); width: 130px; height: 120px; }
@@ -207,8 +227,9 @@
   </div>
   <div class="vignette" aria-hidden="true"></div>
   <div class="seeds" id="seeds"></div>
-  <div class="reel" id="reel" aria-hidden="true"><canvas id="reelC" width="192" height="108"></canvas></div>
-  <div class="tag" id="tag"><span id="tagName"></span><a id="tagLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true">
+  <div class="reel" id="reel"><canvas id="reelC" width="264" height="156" aria-hidden="true"></canvas>
+    <div class="txt"><h3 id="cName"></h3><p class="desc" id="cDesc"></p><p class="facts" id="cFacts"></p><div class="links" id="cLinks"></div></div></div>
+  <div class="tag" id="tag" style="display:none"><span id="tagName"></span><a id="tagLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true">
     <rect x="5" y="0" width="6" height="1" fill="#8f989e"/><rect x="3" y="1" width="10" height="1" fill="#8f989e"/><rect x="2" y="2" width="12" height="1" fill="#8f989e"/>
     <rect x="1" y="3" width="3" height="1" fill="#8f989e"/><rect x="5" y="3" width="6" height="1" fill="#8f989e"/><rect x="12" y="3" width="3" height="1" fill="#8f989e"/>
     <rect x="1" y="4" width="3" height="5" fill="#8f989e"/><rect x="12" y="4" width="3" height="5" fill="#8f989e"/><rect x="4" y="4" width="8" height="1" fill="#8f989e"/>
@@ -220,24 +241,29 @@
   </svg></a></div>
 
   <div class="hint" id="hint" aria-hidden="true">
-    <div class="hint-icons">
-      <svg width="26" height="40" viewBox="0 0 13 20">
-        <rect x="2" y="0" width="9" height="1" fill="#8f989e"/><rect x="1" y="1" width="1" height="1" fill="#8f989e"/><rect x="11" y="1" width="1" height="1" fill="#8f989e"/>
-        <rect x="0" y="2" width="1" height="14" fill="#8f989e"/><rect x="12" y="2" width="1" height="14" fill="#8f989e"/>
-        <rect x="1" y="16" width="1" height="2" fill="#8f989e"/><rect x="11" y="16" width="1" height="2" fill="#8f989e"/>
-        <rect x="2" y="18" width="9" height="1" fill="#8f989e"/><rect x="1" y="7" width="11" height="1" fill="#4d555b"/>
+    <div class="hint-icons desk">
+      <svg width="39" height="60" viewBox="0 0 13 20">
+        <rect x="2" y="0" width="9" height="1" fill="#ece4d0"/><rect x="1" y="1" width="1" height="1" fill="#ece4d0"/><rect x="11" y="1" width="1" height="1" fill="#ece4d0"/>
+        <rect x="0" y="2" width="1" height="14" fill="#ece4d0"/><rect x="12" y="2" width="1" height="14" fill="#ece4d0"/>
+        <rect x="1" y="16" width="1" height="2" fill="#ece4d0"/><rect x="11" y="16" width="1" height="2" fill="#ece4d0"/>
+        <rect x="2" y="18" width="9" height="1" fill="#ece4d0"/><rect x="1" y="7" width="11" height="1" fill="#4d555b"/>
         <rect x="6" y="1" width="1" height="6" fill="#4d555b"/>
         <rect class="wheel" x="5" y="2" width="3" height="3" fill="#e8b93a"/>
       </svg>
-      <svg width="40" height="30" viewBox="0 0 20 15">
-        <rect x="0" y="0" width="20" height="1" fill="#8f989e"/><rect x="0" y="14" width="20" height="1" fill="#8f989e"/>
-        <rect x="0" y="0" width="1" height="15" fill="#8f989e"/><rect x="19" y="0" width="1" height="15" fill="#8f989e"/>
-        <g class="swipe"><rect x="7" y="6" width="2" height="2" fill="#e594b6"/><rect x="11" y="6" width="2" height="2" fill="#e594b6"/>
-        <rect x="9" y="3" width="2" height="1" fill="#e594b6"/><rect x="8" y="4" width="1" height="1" fill="#e594b6"/><rect x="11" y="4" width="1" height="1" fill="#e594b6"/></g>
-      </svg>
     </div>
-    <span>scroll into<br>the flower</span>
+    <svg class="arrow desk" width="21" height="27" viewBox="0 0 7 9">
+      <rect x="3" y="0" width="1" height="6" fill="#e8b93a"/><rect x="1" y="4" width="1" height="1" fill="#e8b93a"/><rect x="5" y="4" width="1" height="1" fill="#e8b93a"/>
+      <rect x="2" y="5" width="1" height="1" fill="#e8b93a"/><rect x="4" y="5" width="1" height="1" fill="#e8b93a"/><rect x="3" y="6" width="1" height="1" fill="#e8b93a"/>
+    </svg>
+    <svg class="phone" width="42" height="60" viewBox="0 0 14 20">
+      <g class="arrow"><rect x="6" y="0" width="2" height="1" fill="#e8b93a"/><rect x="5" y="1" width="1" height="1" fill="#e8b93a"/><rect x="8" y="1" width="1" height="1" fill="#e8b93a"/><rect x="6" y="1" width="2" height="5" fill="#e8b93a"/></g>
+      <rect x="4" y="9" width="5" height="1" fill="#ece4d0"/><rect x="3" y="10" width="1" height="6" fill="#ece4d0"/><rect x="9" y="10" width="1" height="4" fill="#ece4d0"/>
+      <rect x="10" y="12" width="1" height="5" fill="#ece4d0"/><rect x="4" y="16" width="1" height="2" fill="#ece4d0"/><rect x="5" y="18" width="5" height="1" fill="#ece4d0"/>
+      <rect x="4" y="7" width="1" height="2" fill="#ece4d0"/>
+    </svg>
   </div>
+  <div class="ghost" id="ghost" aria-hidden="true"></div>
+  <svg class="taphint" id="taphint" viewBox="0 0 14 14" aria-hidden="true"><rect x="5" y="1" width="2" height="7" fill="#ece4d0"/><rect x="7" y="5" width="5" height="1" fill="#ece4d0"/><rect x="4" y="7" width="1" height="4" fill="#ece4d0"/><rect x="11" y="6" width="1" height="5" fill="#ece4d0"/><rect x="5" y="11" width="6" height="1" fill="#ece4d0"/><rect x="5" y="8" width="6" height="3" fill="#8f989e"/><rect x="2" y="0" width="1" height="1" fill="#e8b93a"/><rect x="9" y="0" width="1" height="1" fill="#e8b93a"/><rect x="1" y="3" width="1" height="1" fill="#e8b93a"/></svg>
 
 
   <button class="jump" id="jump" type="button" aria-label="Jump to projects" title="projects"><svg viewBox="0 0 17 17" aria-hidden="true">
@@ -266,10 +292,24 @@
                 'seed' (the featured shelf in the cross-section, at most five), 'micro' (the microscopic level).
                 An entry can be at more than one stop.
    rank         order on the seeds, best first (seed entries only)
-   section      optional, unused for now: lets petals become sections later */
+   section      optional, unused for now: lets petals become sections later
+   desc         one line shown under the video
+   facts        a short row: what it is, your role, its status
+   links        [{ kind: 'github' | 'play', href }]; only public repos and live sites, never a private repo
+   lead         the petal entry that goes on the middle front petal */
 var LOG = [
-  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 89, kind: 'own', stop: ['petal'] },
-  { name: 'Self-improving agent harnesses', repo: 'https://github.com/sormazi/algoverse-mvp', video: 'assets/agent-harnesses.png', frames: 84, kind: 'own', stop: ['petal'] }
+  { name: 'Crisis Bargaining Lab', repo: 'https://github.com/sormazi/crisis-bargaining-lab', video: 'assets/crisis-bargaining-lab.png', frames: 136, kind: 'own', stop: ['petal'],
+    desc: 'Do LLMs reason like crisis negotiators? A controlled test of audience costs and costly signals.',
+    facts: ['research', 'solo', 'next: an agentic geopolitical analyst'],
+    links: [{ kind: 'github', href: 'https://github.com/sormazi/crisis-bargaining-lab' }] },
+  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 70, kind: 'own', stop: ['petal'], lead: true,
+    desc: "NYU's Washington Square, rebuilt block by block in the browser, and growing into a shared world for students.",
+    facts: ['game', 'solo', 'in progress'],
+    links: [{ kind: 'github', href: 'https://github.com/sormazi/Commencement' }, { kind: 'play', href: 'https://sormazi.github.io/Commencement/' }] },
+  { name: 'Self-improving agent harnesses', repo: '', video: 'assets/agent-harnesses.png', frames: 150, kind: 'contribution', stop: ['petal'],
+    desc: 'When an agent rewrites its own harness, do its safety checks survive?',
+    facts: ['research', 'team, equal contributors', 'private'],
+    links: [] }
 ];
 function logAt(stop) {
   var l = LOG.filter(function (p) { return p.stop && p.stop.indexOf(stop) >= 0; });
@@ -466,10 +506,13 @@ function logAt(stop) {
     function screenX(p) { return Math.sin(p.theta) * cy0 - Math.cos(p.theta) * sy0; }
     function pool(w) { return PETALS.filter(function (p) { return p.whorl === w && facingScore(p) > -0.35; }).sort(function (a, b) { return facingScore(b) - facingScore(a); }); }
     var entries = logAt('petal'), outerPool = pool(3), innerPool = pool(2).concat(pool(1));
-    var nOuter = Math.min(outerPool.length, Math.ceil(entries.length * 0.55));
-    var chosen = outerPool.slice(0, nOuter).sort(function (a, b) { return screenX(a) - screenX(b); })
-      .concat(innerPool.slice(0, entries.length - nOuter).sort(function (a, b) { return screenX(a) - screenX(b); }));
-    entries.forEach(function (e, i) { if (chosen[i]) chosen[i].proj = e; });
+    var front = outerPool.concat(innerPool).slice(0, entries.length).sort(function (a, b) { return screenX(a) - screenX(b); });
+    /* the lead project takes the middle front petal, the rest fill outward in LOG order */
+    var lead = entries.filter(function (e) { return e.lead; })[0], rest = entries.filter(function (e) { return e !== lead; });
+    var mid = Math.floor(front.length / 2), order = [];
+    if (lead) order[mid] = lead;
+    for (var oi = 0, ri = 0; oi < front.length; oi++) if (!order[oi]) order[oi] = rest[ri++];
+    front.forEach(function (p, i) { if (order[i]) p.proj = order[i]; });
   }
 
   /* --------------- pod, stamens, bracts and section (rebuilt as it ripens) --------------- */
@@ -809,8 +852,9 @@ function logAt(stop) {
         var pm = PETALS[PID[i]];
         if (pm.proj) {
           var nf = 1 - fall;
-          warm = (0.34 * (1 - smooth(0.05, 0.55, GLOW[i])) + 0.26 * pm.hot) * nf;
-          sh += (0.05 + 0.34 * pm.hot) * nf;
+          var hp = Math.max(pm.hot, pm.pulse || 0);
+          warm = (0.34 * (1 - smooth(0.05, 0.55, GLOW[i])) + 0.26 * hp) * nf;
+          sh += (0.05 + 0.34 * hp) * nf;
         }
       }
       else if (part === 4) sh = 0.5 + 0.6 * diff;
@@ -1236,7 +1280,10 @@ function logAt(stop) {
   onScroll();
 
   var greet = document.getElementById('greet'), foot = document.getElementById('foot'), hint = document.getElementById('hint');
-  var scrolled = false; setTimeout(function () { if (!scrolled) hint.classList.add('on'); }, 3500);
+  var scrolled = false;
+  /* first visit only: remembered on this device */
+  function seen(k) { try { return localStorage.getItem('lotus.' + k) === '1'; } catch (e) { return false; } }
+  function remember(k) { try { localStorage.setItem('lotus.' + k, '1'); } catch (e) {} }
   [].forEach.call(document.querySelectorAll('.mail'), function (b) {
     b.addEventListener('click', function () {
       var m = b.getAttribute('data-mail');
@@ -1273,6 +1320,59 @@ function logAt(stop) {
     var f = S * D / (D + z2), k = window.innerWidth / W;
     return [(W / 2 + x1 * f) * k, (H * cam.scy - y2 * f) * k, f * k];
   }
+  /* ---- the dew bead: video seen through a water drop ---- */
+  var BW = 264, BH = 156, BCX = 132, BCY = 74, BA = 100, BB = 56;
+  var beadIm = rx_.createImageData(BW, BH), beadPx = new Uint32Array(beadIm.data.buffer);
+  var srcCv = document.createElement('canvas'); srcCv.width = 192; srcCv.height = 108;
+  var srcX = srcCv.getContext('2d', { willReadFrequently: true });
+  var LUT = new Int32Array(BW * BH), SHD = new Float32Array(BW * BH), ADD = new Float32Array(BW * BH), GLW = new Float32Array(BW * BH);
+  var ARC = [];
+  (function () {
+    for (var y = 0; y < BH; y++) for (var x = 0; x < BW; x++) {
+      var i = y * BW + x, u = (x + 0.5 - BCX) / BA, v = (y + 0.5 - BCY) / BB, r = Math.sqrt(u * u + v * v);
+      LUT[i] = -1; SHD[i] = 1; ADD[i] = 0; GLW[i] = 0;
+      if (r < 1) {
+        var k = 0.8 + 0.2 * r * r;                         /* the middle of the drop magnifies, the edge compresses */
+        var sx = Math.floor((u * k + 1) / 2 * 192), sy = Math.floor((v * k + 1) / 2 * 108);
+        LUT[i] = clamp(sy, 0, 107) * 192 + clamp(sx, 0, 191);
+        SHD[i] = 1 - 0.55 * smooth(0.82, 1, r);            /* refractive rim darkens */
+        var hx = u + 0.44, hy = v + 0.5, hd = Math.sqrt(hx * hx * 1.6 + hy * hy);
+        ADD[i] = 150 * (1 - smooth(0.035, 0.07, hd)) + 30 * (1 - smooth(0.07, 0.16, hd)) + 40 * (1 - smooth(0.0, 0.05, Math.hypot(u - 0.5, v + 0.62)));
+        if (v > 0.35 && r > 0.74 && r < 0.95) ADD[i] += 26 * (1 - Math.abs(r - 0.85) / 0.1);   /* caustic along the bottom */
+        if (r > 0.965) { ADD[i] += 70; SHD[i] = 0.85; }   /* bright pixel rim */
+      } else if (r < 1.32) {
+        GLW[i] = 1 - (r - 1) / 0.32;                       /* glow that dithers away into the dark */
+      }
+    }
+    var seen = {};
+    for (var a = 0; a <= 400; a++) {
+      var th = Math.PI * (0.84 - 0.68 * a / 400), x = Math.round(BCX + Math.cos(th) * BA * 1.035), y = Math.round(BCY + Math.sin(th) * BB * 1.05);
+      if (!seen[x + ',' + y]) { seen[x + ',' + y] = 1; ARC.push(y * BW + x); }
+    }
+  })();
+  function drawBead(img, fi, frames) {
+    srcX.clearRect(0, 0, 192, 108);
+    if (img) srcX.drawImage(img, 0, fi * 108, 192, 108, 0, 0, 192, 108);
+    var sd = srcX.getImageData(0, 0, 192, 108).data;
+    for (var y = 0; y < BH; y++) {
+      var by = (y & 3) * 4;
+      for (var x = 0; x < BW; x++) {
+        var i = y * BW + x, L = LUT[i];
+        if (L >= 0) {
+          var o = L * 4, sh = SHD[i], ad = ADD[i];
+          var r = sd[o] * sh + ad, g = sd[o + 1] * sh + ad * 0.92, b = sd[o + 2] * sh + ad * 0.95;
+          r = r * 0.94 + 233 * 0.06; g = g * 0.94 + 160 * 0.06; b = b * 0.94 + 180 * 0.06;   /* faint pink water tint */
+          beadPx[i] = 0xff000000 | ((b > 255 ? 255 : b) << 16) | ((g > 255 ? 255 : g) << 8) | (r > 255 ? 255 : r | 0);
+        } else if (GLW[i] > 0 && BAYER[by + (x & 3)] < GLW[i] * 7) {
+          beadPx[i] = 0x55000000 | (180 << 16) | (160 << 8) | 233;
+        } else beadPx[i] = 0;
+      }
+    }
+    var p = frames > 1 ? fi / (frames - 1) : 0, lit = Math.round(ARC.length * p);
+    for (var q = 0; q < ARC.length; q++) beadPx[ARC[q]] = q <= lit ? 0xff3ab9e8 : 0x66808a8f;
+    rx_.putImageData(beadIm, 0, 0);
+  }
+
   /* targets */
   var TARGETS = [];
   PETALS.forEach(function (m) { if (m.proj) TARGETS.push({ kind: 'petal', p: m.proj, m: m, pts: [], tip: null, c: null }); });
@@ -1316,6 +1416,21 @@ function logAt(stop) {
   var HIT_R = 84;          /* torch radius that counts as lit, in CSS px */
   var active = null, cand = null, candAt = 0, lostAt = 0, reelT0 = 0, reelF = -1;
   var reelW = 392, reelH = 224, tagW = 0, tagH = 0;
+  var GH_SVG = document.querySelector('#tagLink svg').outerHTML;
+  var PLAY_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="2" width="2" height="12" fill="#8f989e"/><rect x="6" y="3" width="2" height="10" fill="#8f989e"/><rect x="8" y="5" width="2" height="6" fill="#8f989e"/><rect x="10" y="6" width="2" height="4" fill="#8f989e"/><rect x="12" y="7" width="1" height="2" fill="#8f989e"/></svg>';
+  function fillCard(p) {
+    document.getElementById('cName').textContent = p.name;
+    document.getElementById('cDesc').textContent = p.desc || '';
+    var f = document.getElementById('cFacts'); f.textContent = '';
+    (p.facts || []).forEach(function (x, i) { if (i) { var sep = document.createElement('i'); sep.textContent = '\u00b7'; f.appendChild(sep); } f.appendChild(document.createTextNode(x)); });
+    var l = document.getElementById('cLinks'); l.textContent = '';
+    (p.links || []).forEach(function (k) {
+      var a = document.createElement('a'); a.href = k.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.innerHTML = (k.kind === 'play' ? PLAY_SVG + '<span>play</span>' : GH_SVG + '<span>github</span>');
+      a.setAttribute('aria-label', p.name + (k.kind === 'play' ? ' (play)' : ' on GitHub'));
+      l.appendChild(a);
+    });
+  }
   function measure() { reelW = reel.offsetWidth || reelW; reelH = reel.offsetHeight || reelH; tagW = tag.offsetWidth; tagH = tag.offsetHeight; }
   function stopVis(kind) {
     if (kind === 'petal') return 1 - smooth(0.12, 0.3, U);
@@ -1346,17 +1461,17 @@ function logAt(stop) {
     if (active === T) return;
     if (active && active.kind === 'seed') active.nm.classList.remove('hot');
     active = T; img(T.p);
-    tagName.textContent = T.p.name; tagLink.href = T.p.repo; tagLink.setAttribute('aria-label', T.p.name + ' on GitHub');
-    reel.classList.add('on'); tag.classList.add('on');
-    reelT0 = performance.now(); reelF = -1; rx_.fillStyle = '#07080b'; rx_.fillRect(0, 0, 192, 108);
-    measure();
+    fillCard(T.p);
+    reel.classList.add('on');
+    reelT0 = performance.now(); reelF = -1; drawBead(null, 0, 1);
+    measure(); tagH = 0;
     if (T.kind === 'seed') { T.el.classList.add('open'); T.nm.style.visibility = 'hidden'; }
   }
   function deactivate() {
     if (!active) return;
     if (active.kind === 'seed') { active.el.classList.remove('open'); active.nm.style.visibility = ''; active.nm.classList.remove('hot'); }
     active = null; cand = null;
-    reel.classList.remove('on'); tag.classList.remove('on');
+    reel.classList.remove('on');
   }
   function jumpTo(u) { deactivate(); window.scrollTo({ top: holdScroll(u), behavior: reduced ? 'auto' : 'smooth' }); }
   var jump = document.getElementById('jump');
@@ -1368,7 +1483,46 @@ function logAt(stop) {
     T.el.addEventListener('blur', function () { setTimeout(function () { if (active === T && !tag.contains(document.activeElement)) deactivate(); }, 0); });
   });
 
-  var wasAtSeeds = false;
+  var wasAtSeeds = false, watchedOne = false;
+
+  /* ---------------- first-visit guidance ---------------- */
+  var ghost = document.getElementById('ghost'), taphint = document.getElementById('taphint'), flowerEl2 = document.getElementById('flower');
+  var G = { phase: seen('ghost') || reduced ? 'done' : 'wait', t0: performance.now(), from: null, nudgeAt: performance.now() + 8000, nudge: seen('scrolled') ? 'done' : 'wait' };
+  var leadT = TARGETS.filter(function (T) { return T.kind === 'petal' && T.p.lead; })[0] || TARGETS.filter(function (T) { return T.kind === 'petal'; })[0];
+  function endGuide() {
+    if (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade') { ghost.classList.remove('on'); if (G.byGhost && active) deactivate(); }
+    if (G.phase !== 'done') { G.phase = 'done'; remember('ghost'); }
+    taphint.classList.remove('on');
+  }
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade')) { G.byGhost = false; ghost.classList.remove('on'); G.phase = 'done'; remember('ghost'); } }, { passive: true });
+  window.addEventListener('pointerdown', function () { if (G.phase !== 'done') endGuide(); }, { passive: true });
+  function guide(now) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (G.phase === 'wait' && now - G.t0 > 1000 && leadT && leadT.pts.length && U < 0.05) {
+      if (finePointer) { G.phase = 'move'; G.m0 = now; G.from = [vw * 0.18, vh * 0.92]; ghost.classList.add('on'); }
+      else { G.phase = 'pulse'; G.m0 = now; }
+    }
+    if (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade') {
+      var tgt = leadT.pts[Math.floor(leadT.pts.length * 0.45)], e = smooth(0, 1, (now - G.m0) / 1600);
+      var gx = G.from[0] + (tgt[0] - G.from[0]) * e, gy = G.from[1] + (tgt[1] - G.from[1]) * e + Math.sin(e * Math.PI) * -40;
+      ghost.style.transform = 'translate(' + gx.toFixed(0) + 'px,' + gy.toFixed(0) + 'px)';
+      if (G.phase === 'move' && e >= 1) { G.phase = 'rest'; G.r0 = now; G.byGhost = true; activate(leadT); }
+      if (G.phase === 'rest' && now - G.r0 > 2200) { G.phase = 'fade'; G.f0 = now; ghost.classList.remove('on'); }
+      if (G.phase === 'fade' && now - G.f0 > 500) { if (G.byGhost && active === leadT && ptr.x < -999) deactivate(); G.phase = 'done'; remember('ghost'); }
+    }
+    if (G.phase === 'pulse') {
+      /* phones: the project petals pulse once in turn, and a tap icon sits by the lead petal */
+      var pt = TARGETS.filter(function (T) { return T.kind === 'petal'; }), el = now - G.m0;
+      pt.forEach(function (T, i) { var c = el - i * 450; T.m.pulse = c > 0 && c < 700 ? Math.sin(c / 700 * Math.PI) : 0; });
+      if (leadT.tip) { taphint.style.transform = 'translate(' + (leadT.tip[0] + 6).toFixed(0) + 'px,' + (leadT.tip[1] - 10).toFixed(0) + 'px)'; taphint.classList.add('on'); }
+      if (el > pt.length * 450 + 700) pt.forEach(function (T) { T.m.pulse = 0; });
+      if (el > 6000) { taphint.classList.remove('on'); G.phase = 'done'; remember('ghost'); }
+    }
+    /* the scroll nudge: after one project has been watched, or 8 s */
+    if (G.nudge === 'wait' && !scrolled && G.phase !== 'move' && G.phase !== 'rest' && (watchedOne || now > G.nudgeAt)) {
+      G.nudge = 'on'; hint.classList.add('on'); if (!reduced) flowerEl2.classList.add('breath');
+    }
+  }
   function updateTargets(cam, t, now) {
     var vw = window.innerWidth, vh = window.innerHeight;
     /* where everything is on screen this frame */
@@ -1409,7 +1563,8 @@ function logAt(stop) {
     });
 
     /* what the torch is resting on: 150 ms to light, a short grace when it leaves */
-    if (!ptr.touch && !escAt) {
+    if (G.phase === 'rest' && G.byGhost) { /* the ghost torch holds the lead card open */ }
+    else if (!ptr.touch && !escAt) {
       var hit = pick();
       if (hit !== cand) { cand = hit; candAt = now; }
       if (cand && cand !== active && now - candAt > 150) activate(cand);
@@ -1424,10 +1579,10 @@ function logAt(stop) {
     /* place the video: off the petal tip, beside the seed, never over it */
     var rw = reelW, rh = reelH, x, y;
     if (active.kind === 'petal' && vw < 700) {
-      x = (vw - rw) / 2; y = vh - rh - tagH - 92;
+      x = (vw - rw) / 2; y = vh - rh - 70;
     } else if (active.kind === 'petal') {
       var dx = active.tip[0] - center[0], dy = active.tip[1] - center[1], dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-      var off = Math.abs(dx) * rw / 2 + Math.abs(dy) * (rh + tagH + 10) / 2 + 22;
+      var off = Math.abs(dx) * rw / 2 + Math.abs(dy) * (rh + tagH + 10) / 2 + 44;
       x = active.tip[0] + dx * off - rw / 2; y = active.tip[1] + dy * off - (rh + tagH + 10) / 2;
     } else if (active.kind === 'seed') {
       var gap = 34, right = active.s >= 0;
@@ -1437,15 +1592,29 @@ function logAt(stop) {
       else if (vw - pr - gap >= rw + 12) x = pr + gap;
       else { x = active.x - rw / 2; y = active.y + active.h / 2 + 26; }
     } else { x = active.x + 24; y = active.y - rh / 2; }
-    x = clamp(x, 10, vw - rw - 10); y = clamp(y, 54, vh - rh - tagH - 40);
+    x = clamp(x, 10, vw - rw - 10); y = clamp(y, 44, vh - rh - 30);
+    if (active.kind === 'petal' && vw >= 700) {
+      /* never cover its own petal: if the clamped card overlaps it, move below, above or beside it */
+      var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+      active.pts.forEach(function (q) { bx0 = Math.min(bx0, q[0]); by0 = Math.min(by0, q[1]); bx1 = Math.max(bx1, q[0]); by1 = Math.max(by1, q[1]); });
+      bx0 -= 16; by0 -= 16; bx1 += 16; by1 += 16;
+      var hit = function (X, Y) { return X < bx1 && X + rw > bx0 && Y < by1 && Y + rh > by0; };
+      if (hit(x, y)) {
+        var opts = [[x, by1 + 8], [x, by0 - rh - 8], [bx1 + 8, y], [bx0 - rw - 8, y]];
+        for (var oi = 0; oi < opts.length; oi++) {
+          var ox = clamp(opts[oi][0], 10, vw - rw - 10), oy = opts[oi][1];
+          if (oy >= 40 && oy + rh <= vh - 24 && !hit(ox, oy)) { x = ox; y = oy; break; }
+        }
+      }
+    }
     rPos[0] = x; rPos[1] = y;
     reel.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)';
-    tag.style.transform = 'translate(' + (x + 2).toFixed(0) + 'px,' + (y + rh + 12).toFixed(0) + 'px)';
     var im = IMG[active.p.video];
     if (im && im.complete && im.naturalWidth) {
       var fi = reduced ? Math.floor(active.p.frames * 0.45) : Math.floor((now - reelT0) / 1000 * 12) % active.p.frames;
-      if (fi !== reelF) { rx_.drawImage(im, 0, fi * 108, 192, 108, 0, 0, 192, 108); reelF = fi; }
+      if (fi !== reelF) { drawBead(im, fi, active.p.frames); reelF = fi; }
     }
+    if (now - reelT0 > 2000) watchedOne = true;
   }
   var FREEZE = 9.2, lastF = 0;
   var PROF = /[?&]prof\b/.test(location.search) ? (window.__prof = []) : null;
@@ -1464,7 +1633,8 @@ function logAt(stop) {
     }
     U = clamp(U, 0, NL - 1);
     Uf += (U - Uf) * Math.min(1, dt * (5.5 + 10 * smooth(0.3, 1.5, Math.abs(U - Uf))));
-    if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); }
+    if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); flowerEl2.classList.remove('breath'); remember('scrolled'); endGuide(); }
+    guide(now);
     var cam = camAt(U, Uf);
     var fall = smooth(1.05, 1.85, U), ripe = smooth(1.15, 1.95, U), cut = smooth(2.2, 2.85, U);
     setPod(ripe, cut);

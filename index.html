@@ -1271,7 +1271,7 @@ function logAt(stop) {
   }
   function deactivate() {
     if (!active) return;
-    if (active.kind === 'seed') { active.el.classList.remove('open'); active.nm.style.visibility = ''; }
+    if (active.kind === 'seed') { active.el.classList.remove('open'); active.nm.style.visibility = ''; active.nm.classList.remove('hot'); }
     active = null; cand = null;
     reel.classList.remove('on'); tag.classList.remove('on');
   }

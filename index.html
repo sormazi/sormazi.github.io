@@ -52,7 +52,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: var(--bg); }
   body { background: var(--bg); color: var(--ink); font-family: 'Silkscreen', monospace; -webkit-font-smoothing: none; }
-  .track { height: 1450vh; }
+  .track { height: 1290vh; }
 
   .stage {
     position: fixed; inset: 0; overflow: hidden;
@@ -78,6 +78,7 @@
     image-rendering: pixelated; image-rendering: crisp-edges; will-change: transform, filter;
   }
 
+  .flower canvas { will-change: transform, filter; }
   .torch {
     position: fixed; z-index: 4; left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px;
     border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .4s;
@@ -267,13 +268,8 @@
    rank         order on the seeds, best first (seed entries only)
    section      optional, unused for now: lets petals become sections later */
 var LOG = [
-  { name: 'Crisis Bargaining Lab', repo: 'https://github.com/sormazi/crisis-bargaining-lab', video: 'assets/crisis-bargaining-lab.png', frames: 84, kind: 'own', stop: ['petal'] },
-  { name: 'Passage', repo: 'https://github.com/sormazi/passage-search', video: 'assets/passage-search.png', frames: 43, kind: 'own', stop: ['petal'] },
-  { name: 'Jev Dispatch', repo: 'https://github.com/sormazi/jev-dispatch', video: 'assets/jev-dispatch.png', frames: 57, kind: 'own', stop: ['petal'] },
-  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 89, kind: 'own', stop: ['petal', 'seed'], rank: 1 },
-  { name: 'Shootout Lab', repo: 'https://github.com/sormazi/shootout-lab', video: 'assets/shootout-lab.png', frames: 52, kind: 'own', stop: ['petal'] },
-  { name: 'Self-improving agent harnesses', repo: 'https://github.com/sormazi/algoverse-mvp', video: 'assets/agent-harnesses.png', frames: 84, kind: 'own', stop: ['petal', 'seed'], rank: 2 },
-  { name: 'Art Deco Decor', repo: 'https://github.com/sormazi/art-deco-decor', video: 'assets/art-deco-decor.png', frames: 80, kind: 'own', stop: ['petal'] }
+  { name: 'Commencement', repo: 'https://github.com/sormazi/Commencement', video: 'assets/commencement.png', frames: 89, kind: 'own', stop: ['petal'] },
+  { name: 'Self-improving agent harnesses', repo: 'https://github.com/sormazi/algoverse-mvp', video: 'assets/agent-harnesses.png', frames: 84, kind: 'own', stop: ['petal'] }
 ];
 function logAt(stop) {
   var l = LOG.filter(function (p) { return p.stop && p.stop.indexOf(stop) >= 0; });
@@ -612,7 +608,7 @@ function logAt(stop) {
         add(xx, yy2, -0.001, 0, 0.15, -1, c5, step, 5, -1);
       }
     }
-    built.ripe = ripe; built.cut = cut;
+    built.ripe = ripe; built.cut = cut; built.mode = '';
   }
 
   var DUST = [];
@@ -621,6 +617,58 @@ function logAt(stop) {
   buildPetals();
   DYN_START = N;
   buildDynamic(0, 0);
+
+  /* The pod is prepared ahead in a few ripeness states while the page is idle, then blended between
+     neighbouring states as it ripens, so it never has to be rebuilt mid-scroll.
+     Before the bracts appear (ripe < 0.06) and once the section is cut, the point layout differs,
+     so those two are kept as whole snapshots. */
+  var POD = { ready: false, levels: [0.06, 0.18, 0.32, 0.46, 0.6, 0.74, 0.87, 1], lerp: [], r0: null, b: null, cut: null };
+  var DYN_ARR = function () { return [PX, PY, PZ, NX, NY, NZ, CR, CG, CB, SP, PART, PID, GLOW]; };
+  function snapFull() { return { n: N, a: DYN_ARR().map(function (A) { return A.slice(DYN_START, N); }) }; }
+  function restoreFull(sn) { var arr = DYN_ARR(); for (var k = 0; k < arr.length; k++) arr[k].set(sn.a[k], DYN_START); N = sn.n; }
+  function snapMoving() { return [PX, PY, PZ, NX, NY, NZ, CR, CG, CB].map(function (A) { return A.slice(DYN_START, N); }); }
+  (function prepare() {
+    var steps = [function () { buildDynamic(0, 0); POD.r0 = snapFull(); }];
+    POD.levels.forEach(function (lv, i) {
+      steps.push(function () { buildDynamic(lv, 0); if (i === 0) POD.b = snapFull(); POD.lerp[i] = snapMoving(); });
+    });
+    steps.push(function () { buildDynamic(1, 0.5); POD.cut = snapFull(); });
+    steps.push(function () { buildDynamic(0, 0); built.mode = 'r0'; POD.ready = true; });
+    var i = 0;
+    function next() {
+      if (i >= steps.length) return;
+      idle(function () {
+        /* build a state, keep a copy, then put back whatever the page is showing now */
+        var pr = built.ripe, pc = built.cut, pTop = podTop, pR = podR;
+        steps[i++]();
+        if (i < steps.length) { if (pr === 0 && pc <= 0 && POD.r0) restoreFull(POD.r0); else buildDynamic(pr, pc); built.ripe = pr; built.cut = pc; podTop = pTop; podR = pR; }
+        next();
+      });
+    }
+    function idle(fn) { (window.requestIdleCallback || function (f) { return setTimeout(f, 60); })(fn, { timeout: 1500 }); }
+    setTimeout(next, 300);
+  })();
+  function setPod(ripe, cut) {
+    if (!POD.ready) {
+      var rq = Math.round(ripe * 12) / 12, cq = Math.round(cut * 12) / 12;
+      if (rq !== built.ripe || (cq > 0) !== (built.cut > 0)) buildDynamic(rq, cq);
+      return;
+    }
+    podTop = lerp(0.34, 0.40, ripe); podR = lerp(0.16, 0.19, ripe);
+    if (cut > 0.001) { if (built.mode !== 'cut') { restoreFull(POD.cut); built.mode = 'cut'; built.cut = cut; } podTop = 0.40; podR = 0.19; return; }
+    if (ripe < POD.levels[0]) { if (built.mode !== 'r0') { restoreFull(POD.r0); built.mode = 'r0'; } return; }
+    if (built.mode !== 'b') { restoreFull(POD.b); built.mode = 'b'; built.ripe = -1; }
+    if (Math.abs(ripe - built.ripe) < 0.003) return;
+    built.ripe = ripe;
+    var L = POD.levels, k = 0;
+    while (k < L.length - 2 && ripe > L[k + 1]) k++;
+    var f = clamp((ripe - L[k]) / (L[k + 1] - L[k]), 0, 1), A = POD.lerp[k], B = POD.lerp[k + 1];
+    var dst = [PX, PY, PZ, NX, NY, NZ, CR, CG, CB], n = N - DYN_START;
+    for (var q = 0; q < 9; q++) {
+      var a = A[q], b = B[q], d = dst[q];
+      for (var i = 0; i < n; i++) d[DYN_START + i] = a[i] + (b[i] - a[i]) * f;
+    }
+  }
 
   /* ========================== camera path ========================== */
   var LEVEL_NAMES = ['Flower in bloom', 'Reproductive core', 'Seed pod', 'Cross-section', 'Petal surface', 'Epidermis & pollen'];
@@ -701,7 +749,7 @@ function logAt(stop) {
     var tol = cam.tol, tremble = reduced ? 0 : 1;
     var droopA = fall * DROOP, dc = Math.cos(droopA), ds = Math.sin(droopA);
     var cutGone = smooth(0, 0.9, cut);
-    for (var b = 0; b < 5; b++) { BAND[b].z.fill(1e9); BAND[b].px.fill(0); }
+    for (var b = 0; b < 5; b++) { BAND[b].z.fill(1e9); BAND[b].px.fill(0); BAND[b].used = 0; }
     idC.fill(-1);
     for (var i = 0; i < N; i++) {
       var part = PART[i], x = PX[i], y = PY[i], z = PZ[i], nx = NX[i], ny = NY[i], nz = NZ[i];
@@ -748,6 +796,7 @@ function logAt(stop) {
       var x0 = (sxp - sz / 2 + 0.5) | 0, y0 = (syp - sz / 2 + 0.5) | 0;
       if (x0 >= W || y0 >= H || x0 + sz < 0 || y0 + sz < 0) continue;
       var L = z2 < -tol * 3 ? LN2 : (z2 < -tol ? LN : (z2 > tol * 3 ? LF2 : (z2 > tol ? LF : LC)));
+      L.used++;
       /* shading */
       var nx1 = nx * cy - nz * sy, nz1 = nx * sy + nz * cy;
       var ny2 = ny * cp + nz1 * sp, nz2 = -ny * sp + nz1 * cp;
@@ -803,7 +852,7 @@ function logAt(stop) {
         var DL = dz2 < -tol * 3 ? LN2 : (dz2 < -tol ? LN : (dz2 > tol * 3 ? LF2 : (dz2 > tol ? LF : LC)));
         var dp = dsy * W + dsx;
         if (dd >= DL.z[dp]) continue;
-        DL.z[dp] = dd; DL.px[dp] = Dp[4];
+        DL.z[dp] = dd; DL.px[dp] = Dp[4]; DL.used++;
       }
     }
     /* pinholes in the focal layer */
@@ -916,8 +965,9 @@ function logAt(stop) {
   }
   var surfCacheKey = '', surfFrame = 0;
   /* drawn a few rows at a time inside a time budget; the last finished image is shown, scaled to the current zoom */
-  var SJ = null, SJbuf = null, surfShown = 0, surfShownScy = 0.5;
-  function surfRows(cam, t, op, out, y0, y1) {
+  var SJ = null, SJbuf = null, surfShown = 0, surfShownScy = 0.5, surfRate = 0, surfLast = { t: 0, mag: 1 };
+  function surfRows(cam, t, op, out, y0, y1, step) {
+    var STEP = step || 1;
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag, scx = W / 2, scy = H * cam.scy;
     var netPx = 0.0016 * S, netW = smooth(3, 8, netPx) * (1 - smooth(70, 160, netPx));
     var subPx = 0.0045 * S, subW = smooth(6, 14, subPx) * (1 - smooth(200, 400, subPx));
@@ -928,9 +978,9 @@ function logAt(stop) {
     var drift = reduced ? 0 : 1, opThr = op * 16;
     var ER2 = EDGE_R * EDGE_R;
     var pol = POLLEN.map(function (P, i) { return [P[0] + drift * 0.00003 * Math.sin(t * 0.3 + i), P[1] + drift * 0.00002 * Math.cos(t * 0.26 + i * 2), P[2]]; });
-    for (var py = y0; py < y1; py++) {
+    for (var py = y0; py < y1; py += STEP) {
       var b = (py + 0.5 - scy) / S, row = py * W, by = (py & 3) * 4;
-      for (var px = 0; px < W; px++) {
+      for (var px = 0; px < W; px += STEP) {
         if (BAYER[by + (px & 3)] >= opThr) continue;
         var a = (px + 0.5 - scx) / S;
         var ea = a - EDGE_C[0], eb = b - EDGE_C[1], de = Math.sqrt(ea * ea + eb * eb);
@@ -1094,13 +1144,39 @@ function logAt(stop) {
       if (surfShown !== 0 || surfCacheKey !== key) { LS.px.fill(0); LS.x.putImageData(LS.im, 0, 0); surfShown = 0; surfCacheKey = key; LS.c.style.transform = ''; }
       SJ = null; return;
     }
+    /* zoom rate, smoothed, in log-magnification per second */
+    var nowS = performance.now();
+    if (surfLast.t) { var dts = Math.max(0.008, (nowS - surfLast.t) / 1000); surfRate += (Math.log(cam.mag / surfLast.mag) / dts - surfRate) * 0.35; }
+    surfLast.t = nowS; surfLast.mag = cam.mag;
+    /* an unfinished image that no longer covers the screen, or is far off, is dropped */
+    if (SJ && (cam.mag < SJ.mag * 0.985 || Math.abs(Math.log(cam.mag / SJ.mag)) > 0.45)) SJ = null;
+    var outOfView = surfShown && cam.mag < surfShown * 0.995;
+    /* the view is not covered (first image, or zoomed out past the last one): draw a quick half-resolution
+       image right now, then let the full-detail one catch up over the next frames */
+    if (!surfShown || outOfView) {
+      if (!SJbuf || SJbuf.length !== W * H) SJbuf = new Uint32Array(W * H);
+      var over0 = surfRate < -0.02 ? Math.exp(Math.max(-0.7, surfRate * 0.5)) : 1, m0 = cam.mag * over0;
+      SJbuf.fill(0);
+      surfRows({ mag: m0, scy: cam.scy }, t, op, SJbuf, 0, H, 2);
+      for (var cy2 = 0; cy2 < H; cy2 += 2) {
+        var r0 = cy2 * W;
+        for (var cx2 = 0; cx2 < W; cx2 += 2) { var v = SJbuf[r0 + cx2]; if (cx2 + 1 < W) SJbuf[r0 + cx2 + 1] = v; }
+        if (cy2 + 1 < H) SJbuf.copyWithin(r0 + W, r0, r0 + W);
+      }
+      LS.px.set(SJbuf); LS.x.putImageData(LS.im, 0, 0);
+      surfShown = m0; surfShownScy = cam.scy; surfCacheKey = ''; SJ = null;
+    }
     if (!SJ) {
       if (key === surfCacheKey && (reduced || surfFrame % 3 !== 0)) { surfScale(cam); return; }
       if (!SJbuf || SJbuf.length !== W * H) SJbuf = new Uint32Array(W * H);
       SJbuf.fill(0);
-      SJ = { mag: cam.mag, scy: cam.scy, cam: { mag: cam.mag, scy: cam.scy }, t: t, op: op, row: 0, key: key };
+      /* zooming out: draw a little wider than the current view, sized to how fast the zoom is moving,
+         so the finished image still fills the screen when it is shown */
+      var over = surfRate < -0.02 ? Math.exp(Math.max(-0.7, surfRate * 0.5)) : 1;
+      var m = cam.mag * over;
+      SJ = { mag: m, scy: cam.scy, cam: { mag: m, scy: cam.scy }, t: t, op: op, row: 0, key: key };
     }
-    var t0 = performance.now(), budget = surfShown ? 7 : 40;
+    var t0 = performance.now(), budget = surfRate < -0.02 ? 12 : 7;
     while (SJ.row < H) {
       var y1 = Math.min(H, SJ.row + 6);
       surfRows(SJ.cam, SJ.t, SJ.op, SJbuf, SJ.row, y1);
@@ -1119,7 +1195,9 @@ function logAt(stop) {
   var SEG = [1, 1, 1, 1.55, 1.75];   /* scroll length of each stretch between camera keys: the deep dive gets more room */
   /* the scroll track: plateaus where the camera holds still (landing, cross-section, microscopic), travel in between */
   var STOP_U = { landing: 0, seeds: 3, micro: 5 };
-  var PLAN = [{ hold: 0, len: 0.45 }, { from: 0, to: 3 }, { hold: 3, len: 1.0 }, { from: 3, to: 5 }, { hold: 5, len: 0.6 }];
+  var PLAN = logAt('seed').length
+    ? [{ hold: 0, len: 0.45 }, { from: 0, to: 3 }, { hold: 3, len: 1.0 }, { from: 3, to: 5 }, { hold: 5, len: 0.6 }]
+    : [{ hold: 0, len: 0.45 }, { from: 0, to: 5 }, { hold: 5, len: 0.6 }];
   PLAN.forEach(function (p) { if (p.len === undefined) { p.len = 0; for (var k = p.from; k < p.to; k++) p.len += SEG[k]; } });
   var PLAN_TOTAL = PLAN.reduce(function (a, p) { return a + p.len; }, 0);
   function travelU(p, s) {
@@ -1142,6 +1220,7 @@ function logAt(stop) {
     for (var i = 0; i < PLAN.length; i++) { if (PLAN[i].hold === u) return (acc + PLAN[i].len / 2) / PLAN_TOTAL * (document.documentElement.scrollHeight - window.innerHeight); acc += PLAN[i].len; }
     return 0;
   }
+  (function () { var tr = document.querySelector('.track'); if (tr) tr.style.height = Math.round(PLAN_TOTAL * 1100 / 6.3 + 100) + 'vh'; })();
   function onScroll() {
     var max = document.documentElement.scrollHeight - window.innerHeight;
     Ut = uFromProgress(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0);
@@ -1180,7 +1259,11 @@ function logAt(stop) {
   var tag = document.getElementById('tag'), tagName = document.getElementById('tagName'), tagLink = document.getElementById('tagLink');
   var stageEl = document.querySelector('.stage');
   var IMG = {};
-  function img(p) { if (!IMG[p.video]) { IMG[p.video] = new Image(); IMG[p.video].src = p.video; } return IMG[p.video]; }
+  function img(p) { if (!IMG[p.video]) { IMG[p.video] = new Image(); IMG[p.video].decoding = 'async'; IMG[p.video].src = p.video; } return IMG[p.video]; }
+  function idle(fn) { (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(fn, { timeout: 4000 }); }
+  window.addEventListener('load', function () {
+    LOG.forEach(function (p, i) { setTimeout(function () { idle(function () { var im = img(p); if (im.decode) im.decode().catch(function () {}); }); }, 1200 + i * 400); });
+  });
   function toScreen(cam, t, x, y, z) {
     var sway = reduced ? 0 : (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
     var yaw = cam.yaw + sway, pitch = cam.pitch, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -1277,6 +1360,8 @@ function logAt(stop) {
   }
   function jumpTo(u) { deactivate(); window.scrollTo({ top: holdScroll(u), behavior: reduced ? 'auto' : 'smooth' }); }
   var jump = document.getElementById('jump');
+  var hasSeeds = SEEDS.length > 0;
+  if (!hasSeeds) jump.style.display = 'none';
   jump.addEventListener('click', function () { jumpTo(STOP_U.seeds); });
   SEEDS.forEach(function (T) {
     T.el.addEventListener('focus', function () { activate(T); });
@@ -1294,9 +1379,9 @@ function logAt(stop) {
       T.tip = T.pts[T.pts.length - 1];
     });
     var center = toScreen(cam, t, 0, 0.3, 0);
-    jump.style.opacity = sv > 0.5 ? '0' : ''; jump.style.pointerEvents = sv > 0.5 ? 'none' : '';
+    if (hasSeeds) { jump.style.opacity = sv > 0.5 ? '0' : ''; jump.style.pointerEvents = sv > 0.5 ? 'none' : ''; }
     var sc = podR / 0.19, yc = podTop - 0.062 * sc, pl = 0, pr = 0;
-    if (sv > 0.01) { pl = toScreen(cam, t, -podR, yc, -0.001)[0]; pr = toScreen(cam, t, podR, yc, -0.001)[0]; }
+    if (hasSeeds && sv > 0.01) { pl = toScreen(cam, t, -podR, yc, -0.001)[0]; pr = toScreen(cam, t, podR, yc, -0.001)[0]; }
     SEEDS.forEach(function (T) {
       var st = T.el.style, ns = T.nm.style;
       if (sv < 0.01) { if (st.opacity !== '0') { st.opacity = '0'; st.pointerEvents = 'none'; ns.opacity = '0'; T.el.tabIndex = -1; } return; }
@@ -1315,7 +1400,7 @@ function logAt(stop) {
       ns.opacity = (0.62 * sv).toFixed(2);
     });
     /* one pulse each time the dive arrives at the seeds */
-    var atSeeds = Math.abs(U - STOP_U.seeds) < 0.04;
+    var atSeeds = hasSeeds && Math.abs(U - STOP_U.seeds) < 0.04;
     if (atSeeds && !wasAtSeeds && !reduced) SEEDS.forEach(function (T) { T.el.classList.remove('pulse'); void T.el.offsetWidth; T.el.classList.add('pulse'); });
     if (Math.abs(U - STOP_U.seeds) > 0.3) wasAtSeeds = false; else if (atSeeds) wasAtSeeds = true;
     MICRO.forEach(function (T) {
@@ -1368,36 +1453,43 @@ function logAt(stop) {
     requestAnimationFrame(frame);
     if (document.hidden) { lastF = now; return; }
     var __t0 = PROF ? performance.now() : 0;
-    var dt = Math.min(0.05, (now - (lastF || now)) / 1000); lastF = now;
+    var dt = Math.min(0.12, (now - (lastF || now)) / 1000); lastF = now;
     var t = now / 1000;
     if (reduced) { U = Ut; Uv = 0; }
     else {
       var gapU = Math.abs(Ut - U), K = 40 + 160 * smooth(0.35, 1.2, gapU), C = 2 * Math.sqrt(K);
-      var sub = dt > 0.02 ? 2 : 1;
+      var sub = Math.max(1, Math.ceil(dt / 0.012));
       for (var si = 0; si < sub; si++) { var h = dt / sub; Uv += ((Ut - U) * K - Uv * C) * h; U += Uv * h; }
       if (Math.abs(Ut - U) < 0.0003 && Math.abs(Uv) < 0.0005) { U = Ut; Uv = 0; }
     }
     U = clamp(U, 0, NL - 1);
-    Uf += (U - Uf) * Math.min(1, dt * 5.5);
+    Uf += (U - Uf) * Math.min(1, dt * (5.5 + 10 * smooth(0.3, 1.5, Math.abs(U - Uf))));
     if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); }
     var cam = camAt(U, Uf);
     var fall = smooth(1.05, 1.85, U), ripe = smooth(1.15, 1.95, U), cut = smooth(2.2, 2.85, U);
-    var rq = Math.round(ripe * 12) / 12, cq = Math.round(cut * 12) / 12;
-    if (rq !== built.ripe || (cq > 0) !== (built.cut > 0)) buildDynamic(rq, cq);
+    setPod(ripe, cut);
 
     /* 3D lotus: rendered live until the surface has fully taken over, then hidden */
     var sop = smooth(5, 9, cam.mag), show3D = sop < 0.999;
-    if (show3D && cam.mag <= FREEZE) render3D(cam, t, fall, cut);
+    var rendered3D = show3D && cam.mag <= FREEZE;
+    if (rendered3D) render3D(cam, t, fall, cut);
     var k = cam.mag / mag3D;
     var blurUnit = Math.min(9, 0.9 * Math.log(cam.mag) * 3 + 0.8) * smooth(0.03, 0.5, Uf);
     var focBlur = cam.mag > 3.5 ? Math.min(22, (cam.mag - 3.5) * 3.4) : 0;
     var oy = ((scy3D / H) * 100).toFixed(2);
     var tf = k > 1.0005 ? 'scale(' + k.toFixed(4) + ')' : '';
+    /* only touch styles that changed; a layer with nothing on it is hidden; blur moves in half-pixel steps */
     [[LF2, blurUnit * 1.9], [LF, blurUnit * 0.8], [LC, focBlur], [LN, blurUnit * 1.1], [LN2, blurUnit * 2.3]].forEach(function (p) {
-      var el = p[0].c; el.style.display = show3D ? '' : 'none';
-      if (!show3D) return;
-      el.style.transformOrigin = '50% ' + oy + '%'; el.style.transform = tf;
-      el.style.filter = p[1] > 0.05 ? 'blur(' + (p[1] / Math.sqrt(Math.max(1, k))).toFixed(2) + 'px)' : '';
+      var Lr = p[0], el = Lr.c, vis = show3D && (Lr.used !== 0 || !rendered3D);
+      var disp = vis ? '' : 'none';
+      if (Lr.sDisp !== disp) { el.style.display = disp; Lr.sDisp = disp; }
+      if (!vis) return;
+      var org = '50% ' + oy + '%';
+      if (Lr.sOrg !== org) { el.style.transformOrigin = org; Lr.sOrg = org; }
+      if (Lr.sTf !== tf) { el.style.transform = tf; Lr.sTf = tf; }
+      var bl = p[1] / Math.sqrt(Math.max(1, k)), q = bl > 0.05 ? Math.round(bl * 2) / 2 : 0;
+      var fl = q > 0 ? 'blur(' + q.toFixed(1) + 'px)' : '';
+      if (Lr.sFl !== fl) { el.style.filter = fl; Lr.sFl = fl; }
     });
     renderSurface(cam, t, sop);
     updateTargets(cam, t, now);

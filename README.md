@@ -1,7 +1,7 @@
 # cool stuff
 
 Avi Sharma's personal site, live at https://sormazi.github.io.
-A pixel lotus you scroll into. Every petal with a warm glow is a project, the lit seeds in the cross-section are the featured ones, and the microscopic level is kept for company projects.
+A pixel lotus you scroll into. Every petal with a warm glow is a project. The seed chambers in the cross-section and the microscopic level are ready for more, and light up once they have entries.
 
 ## Adding a project
 
@@ -15,7 +15,7 @@ A pixel lotus you scroll into. Every petal with a warm glow is a project, the li
 
    `stop` says where it shows up in the dive, and an entry can be in more than one place:
    - `'petal'`: one project per petal on the landing flower. Keep petal entries in order, oldest first; the oldest go on the outer petals.
-   - `'seed'`: the featured shelf in the cross-section, at most five. Add `rank: 1, 2, ...` for the order, best first.
+   - `'seed'`: the featured shelf in the cross-section, at most five. Add `rank: 1, 2, ...` for the order, best first. The cross-section only holds the camera, and the corner seed only appears, once there is at least one seed entry.
    - `'micro'`: the microscopic level, for company projects.
 
    `section` is optional and unused for now.

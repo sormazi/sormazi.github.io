@@ -906,14 +906,10 @@ if (PLAIN) (function () {
     SUN.gold = smooth(-2, 1.5, e) * (1 - smooth(5, 13, e));      /* sunrise, sunset, golden hour */
     SUN.noon = smooth(peak - 14, peak - 3, e);                   /* high noon */
     /* how the light on the lotus is coloured, blended across all of it */
-    var night = [0.76, 0.77, 0.88], blue = SUN.morn ? [0.86, 0.84, 0.98] : [0.88, 0.82, 0.95], gold = SUN.morn ? [1.08, 0.95, 0.88] : [1.12, 0.92, 0.78];
-    var day = [1.0, 1.0, 0.99], noon = [1.06, 1.05, 1.02];
-    var c = night;
-    c = mix3(c, blue, SUN.twi);
-    c = mix3(c, day, SUN.day);
-    c = mix3(c, gold, SUN.gold * 0.85);
-    c = mix3(c, noon, SUN.noon);
-    SUN.tint = c;
+    /* the flower keeps its own colours at every hour: only a little dimmer at night and a touch warmer at golden hour.
+       The sky behind carries the mood. */
+    var lvl = 0.86 + 0.14 * Math.max(SUN.day, 0.35 * SUN.twi), w = SUN.gold * 0.8;
+    SUN.tint = [lvl * (1 + 0.035 * w), lvl * (1 + 0.005 * w), lvl * (1 - 0.03 * w)];
   }
 
   /* what the weather looks like, from Open-Meteo's current conditions */
@@ -966,7 +962,7 @@ if (PLAIN) (function () {
   })();
 
   /* each frame: weather eases in, the sun moves, wind gusts, lightning now and then */
-  var phone = Math.min(window.innerWidth, window.innerHeight) < 700, gustE = 0, gustT = 0;
+  var phone = Math.min(window.innerWidth, window.innerHeight) < 700, gustE = 0, gustG = 0, gustT = 0;
   function weatherStep(t, now, dt) {
     for (var k in WXT) WX[k] += (WXT[k] - WX[k]) * Math.min(1, dt * 0.8);
     if (!SUN.at || now - SUN.at > 30000) { updateSun(); SUN.at = now; }
@@ -975,11 +971,13 @@ if (PLAIN) (function () {
     snowCover += (WX.snowDeep * 0.8 - snowCover) * Math.min(1, dt * 0.25);
     /* gusts come and go */
     if (!reduced && WX.wind + WX.gust > 0.05) {
-      if (now > gustT) { gustT = now + 1500 + Math.random() * 4500; gustE = Math.max(gustE, 0.4 + 0.6 * Math.random()); }
-      gustE *= Math.exp(-dt * 0.9);
-    } else gustE = 0;
-    var lean = (0.035 * WX.wind + 0.05 * WX.gust * gustE) * (1 - smooth(0, 0.8, U));
-    LEAN.x = WX.wdx * lean; LEAN.z = WX.wdz * lean * 0.6; LEAN.on = lean > 0.0005;
+      if (now > gustT) { gustT = now + 2500 + Math.random() * 5000; gustG = Math.max(gustG, 0.4 + 0.6 * Math.random()); }
+      gustG *= Math.exp(-dt * 0.55);                       /* the gust itself fades over a few seconds */
+      gustE += (gustG - gustE) * Math.min(1, dt * 1.1);    /* and the plant feels it rising and falling over a second or two */
+    } else { gustG = 0; gustE += (0 - gustE) * Math.min(1, dt * 1.1); }
+    var lean = (0.03 * WX.wind + 0.035 * WX.gust * gustE) * (1 - smooth(0, 0.8, U));
+    LEAN.x += (WX.wdx * lean - LEAN.x) * Math.min(1, dt * 0.7); LEAN.z += (WX.wdz * lean * 0.6 - LEAN.z) * Math.min(1, dt * 0.7);
+    LEAN.on = Math.abs(LEAN.x) + Math.abs(LEAN.z) > 0.0004;
     /* lightning: rare, soft, never under reduced motion */
     if (WX.thunder > 0.5 && !reduced) {
       if (!flashNext) flashNext = now + 4000 + Math.random() * 8000;
@@ -994,11 +992,11 @@ if (PLAIN) (function () {
   var FLV = null;
   function petalWeather(t) {
     if (!FLV || FLV.length !== PETALS.length) FLV = new Float32Array(PETALS.length);
-    var fl = reduced ? 0 : (0.025 * WX.wind + 0.05 * WX.gust * gustE), bow = -0.06 * wet;
+    /* one soft wave travels around the flower, under one cycle a second; the outer ring moves most, the inner ones barely */
+    var fl = reduced ? 0 : (0.022 * WX.wind + 0.03 * WX.gust * gustE), bow = -0.05 * wet, RING = [0.08, 0.25, 0.55, 1];
     for (var p = 0; p < PETALS.length; p++) {
-      var m = PETALS[p], ph = m.theta * 3.7 + m.whorl * 1.3;
-      FLV[p] = fl * Math.sin(t * (7 + m.whorl) + ph) * (0.4 + 0.2 * m.whorl)
-        + bow * (0.6 + 0.4 * Math.sin(t * 0.7 + ph)) * (m.whorl >= 2 ? 1 : 0.4) * (reduced ? 1 : (0.8 + 0.2 * Math.sin(t * 2.3 + ph * 2)));
+      var m = PETALS[p], wave = Math.sin(t * 3.3 - m.theta), slow = reduced ? 1 : 0.85 + 0.15 * Math.sin(t * 0.45 - m.theta);
+      FLV[p] = fl * wave * RING[m.whorl] + bow * slow * (m.whorl >= 2 ? 1 : 0.35);
     }
   }
 
@@ -1152,8 +1150,8 @@ if (PLAIN) (function () {
   function swayAt(t) {
     if (reduced) return 0;
     var base = (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - 0.75 * smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
-    var wind = (0.045 * WX.wind + 0.06 * WX.gust * gustE) * Math.sin(t * 1.3 + 2 * Math.sin(t * 0.37)) * (1 - 0.7 * smooth(0, 1.5, U));
-    return base * (1 + 0.5 * WX.wind) + wind;
+    var wind = (0.022 * WX.wind + 0.03 * WX.gust * gustE) * Math.sin(t * 0.8 + 1.5 * Math.sin(t * 0.29)) * (1 - 0.7 * smooth(0, 1.5, U));
+    return base * (1 + 0.25 * WX.wind) + wind;
   }
   /* ========================== 3D render ========================== */
   var LX = -0.42, LY = 0.72, LZ = -0.55; (function () { var l = Math.hypot(LX, LY, LZ); LX /= l; LY /= l; LZ /= l; })();
@@ -1167,13 +1165,13 @@ if (PLAIN) (function () {
     var droopA = fall * DROOP, dc = Math.cos(droopA), ds = Math.sin(droopA);
     var cutGone = smooth(0, 0.9, cut);
     /* the visitor turns the plant around its stem; it is home again before the dive goes in */
-    var homeF = 1 - smooth(0, 0.2, U), rotE = (ROT + TW) * homeF, rc = Math.cos(rotE), rs = Math.sin(rotE);
+    var homeF = 1 - smooth(0, 0.2, U), rotE = (ROT + TW) * homeF, rc = Math.cos(rotE), rs = Math.sin(rotE), rotL = ROT * homeF, rcL = Math.cos(rotL), rsL = Math.sin(rotL);
     /* while it spins, the petals trail a little behind the stem, the outer ones most */
-    var lag = reduced ? 0 : clamp(-spinS * 0.011, -0.09, 0.09) * homeF, RCW = [], RSW = [];
-    for (var wq = 0; wq < 4; wq++) { var aw = rotE + lag * (0.35 + 0.22 * wq); RCW.push(Math.cos(aw)); RSW.push(Math.sin(aw)); }
+    var lag = reduced ? 0 : clamp(-spinS * 0.005, -0.035, 0.035) * homeF, RCW = [], RSW = [];
+    for (var wq = 0; wq < 4; wq++) { var aw = rotE + lag; RCW.push(Math.cos(aw)); RSW.push(Math.sin(aw)); }
     var rotOn = Math.abs(rotE) > 1e-4 || Math.abs(lag) > 1e-4;
     /* petals close a little at night, in the cold and in heavy snow, open in the heat and when spun; they flutter in gusts and bow under rain */
-    var spread = reduced ? 0 : Math.min(0.13, Math.abs(spinS) * 0.018), wf = 1 - smooth(0, 0.3, U);
+    var spread = reduced ? 0 : Math.min(0.05, Math.abs(spinS) * 0.008), wf = 1 - smooth(0, 0.3, U);
     var closeA = (BLOOMC - spread) * wf, flOn = !reduced && (wet > 0.01 || WX.wind + WX.gust > 0.02) || wet > 0.01, closeOn = Math.abs(closeA) > 0.002 || flOn;
     if (flOn) petalWeather(t);
     if (closeOn) {
@@ -1181,8 +1179,8 @@ if (PLAIN) (function () {
       for (var pq = 0; pq < PETALS.length; pq++) { var ca0 = -(closeA + (flOn ? FLV[pq] * wf : 0)) * (0.55 + 0.25 * PETALS[pq].whorl); CLC[pq] = Math.cos(ca0); CLS[pq] = Math.sin(ca0); }
     }
     /* weather on the light */
-    var tint = SUN.tint, flat = 0.32 * smooth(0.5, 1, WX.cloud) + 0.2 * WX.fog, harsh = WX.harsh * SUN.day, bright = 1 + 0.45 * FLASH - 0.08 * smooth(0.6, 1, WX.cloud) * SUN.day;
-    var fogK = WX.fog * 0.55, fogC = mix3([46, 50, 58], [90, 96, 104], SUN.day), snowOn = snowCover > 0.02, heatSh = reduced ? 0 : WX.heat * 0.9;
+    var tint = SUN.tint, flat = 0.06 * smooth(0.5, 1, WX.cloud) + 0.04 * WX.fog, harsh = WX.harsh * SUN.day * 0.5, bright = 1 + 0.45 * FLASH - 0.03 * smooth(0.6, 1, WX.cloud) * SUN.day;
+    var fogK = 0, fogC = mix3([46, 50, 58], [90, 96, 104], SUN.day), snowOn = snowCover > 0.02, heatSh = reduced ? 0 : WX.heat * 0.9;
     var dropsOn = wet > 0.02 || FRESH_ON; DROPN = 0;
     for (var b = 0; b < 5; b++) { BAND[b].z.fill(1e9); BAND[b].px.fill(0); BAND[b].used = 0; }
     LCB[0] = W; LCB[1] = H; LCB[2] = 0; LCB[3] = 0;
@@ -1236,7 +1234,7 @@ if (PLAIN) (function () {
       if (part === 4 && tremble) { x += 0.0012 * Math.sin(t * 2.1 + PID[i] * 1.7); z += 0.0012 * Math.cos(t * 1.7 + PID[i]); }
       var wy = y;
       if (rotOn) {
-        var rcc = rc, rss = rs; if (part === 0) { var wq2 = PETALS[PID[i]].whorl; rcc = RCW[wq2]; rss = RSW[wq2]; }
+        var rcc = rc, rss = rs; if (part === 0) { rcc = RCW[0]; rss = RSW[0]; } else if (part === 1 || (part === 2 && y < -0.05)) { rcc = rcL; rss = rsL; }   /* the head twists, the stem and leaf don't */
         var rx0 = x * rcc + z * rss; z = z * rcc - x * rss; x = rx0; var rn0 = nx * rcc + nz * rss; nz = nz * rcc - nx * rss; nx = rn0;
       }
       if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }   /* leaning into the wind */
@@ -1871,7 +1869,7 @@ if (PLAIN) (function () {
   function interact() {
     var now = performance.now();
     AUTO.idleUntil = now + IDLE_MS;
-    if (AUTO.phase !== 'idle') { AUTO.card = false; AUTO.phase = 'idle'; }
+    if (AUTO.phase !== 'idle') { AUTO.card = false; AUTO.phase = 'idle'; AUTO.tw = null; }
   }
   function stepProject(dir) {
     if (!CAR.length) return;
@@ -1899,7 +1897,7 @@ if (PLAIN) (function () {
     if (onFlower(e.clientX, e.clientY)) {
       var spinning = Math.abs(rotV) > 0.4 || AUTO.phase === 'move';
       interact(); AUTO.catchT = performance.now();
-      rotTarget = null; AUTO.armed = true; userTurned = true; settled = false;
+      rotTarget = null; AUTO.armed = false; userTurned = false; settled = true;   /* caught: it stays where the hand stopped it */
     }
     drag = { x0: e.clientX, y0: e.clientY, rot0: ROT, lastX: e.clientX, lastT: performance.now(), v: 0, hist: [], moved: false, touch: e.pointerType !== 'mouse', id: e.pointerId };
     dragJustTurned = false;
@@ -1930,7 +1928,7 @@ if (PLAIN) (function () {
       /* the throw: how fast it was turning over the last moment before letting go */
       var nowU = performance.now(), hs = drag.hist, held = nowU - drag.lastT > 90, v = 0;
       if (hs.length >= 2) { var h0 = hs[0], h1 = hs[hs.length - 1]; v = (h1[1] - h0[1]) / Math.max(0.016, (h1[0] - h0[0]) / 1000); }
-      rotV = reduced || held ? 0 : clamp(v, -VMAX, VMAX); AUTO.armed = true; interact();
+      rotV = reduced || held ? 0 : clamp(v, -VMAX, VMAX); AUTO.armed = true; interact(); if (Math.abs(rotV) > 0.8) AUTO.throwT = performance.now();
       dragJustTurned = true; setTimeout(function () { dragJustTurned = false; }, 0); document.body.style.cursor = '';
     }
     drag = null;
@@ -1960,12 +1958,12 @@ if (PLAIN) (function () {
     if (AUTO.phase === 'idle' && autoOK && now > AUTO.idleUntil && Math.abs(rotV) < 0.05 && rotTarget === null && !hoverFlower && now - AUTO.leftAt > 1500) {
       AUTO.phase = 'move'; AUTO.dir = 1; AUTO.next = null;
     }
-    if (!autoOK && AUTO.phase !== 'idle' && AUTO.phase !== 'wait') { AUTO.phase = 'idle'; AUTO.idleUntil = now + (U > 0.002 ? 1500 : 4000); }
+    if (!autoOK && AUTO.phase !== 'idle' && AUTO.phase !== 'wait') { AUTO.phase = 'idle'; AUTO.tw = null; AUTO.idleUntil = now + (U > 0.002 ? 1500 : 4000); }
     if (AUTO.phase === 'pause' || AUTO.phase === 'move') {
       /* the torch resting on the flower holds it still */
       if (hoverFlower || now - AUTO.leftAt < 1200) {
         AUTO.held = true; AUTO.p0 = (AUTO.p0 || now) + dt * 1000;
-        if (AUTO.phase === 'move') { rotV *= Math.exp(-dt * 4); ROT += rotV * dt; }
+        if (AUTO.phase === 'move') { rotV *= Math.exp(-dt * 4); ROT += rotV * dt; AUTO.tw = null; }
       } else {
         AUTO.held = false;
         if (AUTO.phase === 'pause') {
@@ -1982,10 +1980,11 @@ if (PLAIN) (function () {
         }
         if (AUTO.phase === 'move') {
           if (!AUTO.next) { var o2 = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), c2 = frontT(); AUTO.next = Math.abs(frontAngle(c2)) > 0.15 ? c2 : o2[(o2.indexOf(c2) - AUTO.dir + o2.length) % o2.length]; AUTO.goal = ROT - frontAngle(AUTO.next); }
-          /* a slow, eased turn: a soft critically damped pull */
-          var Ka = 5.5, Ca = 2 * Math.sqrt(Ka), err = AUTO.goal - ROT;
-          rotV += (err * Ka - rotV * Ca) * dt; rotV = clamp(rotV, -1.1, 1.1); ROT += rotV * dt;
-          if (Math.abs(err) < 0.02 && Math.abs(rotV) < 0.12) { AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.next = null; }
+          /* one smooth ease-in, ease-out turn of about 2.5 s */
+          if (!AUTO.tw) AUTO.tw = { from: ROT, t0: now, dur: 2500 * clamp(Math.abs(AUTO.goal - ROT) / (Math.PI / 2), 0.6, 1.4) };
+          var tq = clamp((now - AUTO.tw.t0) / AUTO.tw.dur, 0, 1), eq = tq * tq * (3 - 2 * tq), prevR = ROT;
+          ROT = AUTO.tw.from + (AUTO.goal - AUTO.tw.from) * eq; rotV = (ROT - prevR) / dt;
+          if (tq >= 1) { ROT = AUTO.goal; rotV = 0; AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.next = null; AUTO.tw = null; }
         }
       }
     } else if (!dragging) {
@@ -1998,13 +1997,15 @@ if (PLAIN) (function () {
           var dec = 0.45 * sp + 0.6;             /* air drag plus a little friction in the stem */
           rotV = Math.sign(rotV) * Math.max(0, sp - dec * dt); ROT += rotV * dt;
         } else if (AUTO.armed || userTurned) {
-          var ft = frontT(); if (ft) { rotTarget = ROT - frontAngle(ft); }
+          var ahead = ROT + rotV * 0.35, ftb = null, bdb = 9;
+          CAR.forEach(function (T) { var dd = Math.abs(wrapA(T.m.theta + ahead - FRONT_THETA)); if (dd < bdb) { bdb = dd; ftb = T; } });
+          if (ftb) { rotTarget = ahead - wrapA(ftb.m.theta + ahead - FRONT_THETA); }
           AUTO.armed = false; userTurned = true; settled = false;
         } else if (sp > 0) { rotV *= Math.exp(-dt * 6); ROT += rotV * dt; if (Math.abs(rotV) < 0.01) rotV = 0; }
       }
       if (rotTarget !== null) {
         if (reduced) { ROT = rotTarget; rotV = 0; }
-        else { var Kc = 22, Cc = 2 * 0.72 * Math.sqrt(Kc); rotV += ((rotTarget - ROT) * Kc - rotV * Cc) * dt; ROT += rotV * dt; }
+        else { var Kc = 18, Cc = 2 * 0.8 * Math.sqrt(Kc); rotV += ((rotTarget - ROT) * Kc - rotV * Cc) * dt; ROT += rotV * dt; }
         var near = Math.abs(rotTarget - ROT) < 0.1 && Math.abs(rotV) < 0.8, done = Math.abs(rotTarget - ROT) < 0.003 && Math.abs(rotV) < 0.03;
         if (near || done) {
           if (done) { ROT = rotTarget; rotV = 0; rotTarget = null; }
@@ -2018,9 +2019,11 @@ if (PLAIN) (function () {
     var acc = (vel - velS) / dt; velS += (vel - velS) * Math.min(1, dt * 14);
     accS += (clamp(acc, -60, 60) - accS) * Math.min(1, dt * 10);
     if (reduced) { TW = 0; TWV = 0; spinS = 0; return; }
-    var Kt = 26, Ct = 2 * 0.2 * Math.sqrt(Kt);
-    TWV += (-Kt * TW - Ct * TWV - accS * 0.16) * dt; TW = clamp(TW + TWV * dt, -0.16, 0.16);
-    spinS += (velS - spinS) * Math.min(1, dt * 6);
+    /* the head only twists on its stem as a visitor's throw comes to rest: a few degrees, settled in about a second */
+    var thrown = AUTO.phase === 'idle' && !dragging && AUTO.throwT && now - AUTO.throwT < 6000;
+    var Kt = 40, Ct = 2 * 0.38 * Math.sqrt(Kt), drive = thrown ? clamp(accS, -25, 25) * 0.004 : 0;
+    TWV += (-Kt * TW - Ct * TWV - drive * Kt) * dt; TW = clamp(TW + TWV * dt, -0.06, 0.06);
+    spinS += ((thrown ? velS : 0) - spinS) * Math.min(1, dt * 4);
   }
   function setHash(slug) { try { if (slug) history.replaceState(null, '', '#' + slug); } catch (e) {} }
 

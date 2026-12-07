@@ -30,7 +30,7 @@
 <meta property="og:url" content="https://sormazi.github.io/">
 <meta property="og:title" content="cool stuff">
 <meta property="og:description" content="Avinav Sharma (Avi), co-founder and CEO of QQ Labs. A log of cool stuff.">
-<meta property="og:image" content="https://sormazi.github.io/share.png">
+<meta property="og:image" content="https://sormazi.github.io/share-pixel.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -38,7 +38,7 @@
 <meta name="twitter:creator" content="@sharpovf">
 <meta name="twitter:title" content="cool stuff">
 <meta name="twitter:description" content="Avinav Sharma (Avi), co-founder and CEO of QQ Labs. A log of cool stuff.">
-<meta name="twitter:image" content="https://sormazi.github.io/share.png">
+<meta name="twitter:image" content="https://sormazi.github.io/share-pixel.png">
 <meta name="theme-color" content="#07080b">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -61,7 +61,12 @@
       radial-gradient(90vmin 60vmin at 50% 100%, rgba(40,70,52,0.10), transparent 70%),
       var(--bg);
   }
-  .stars { position: absolute; inset: 0; pointer-events: none; }
+  .stars { position: absolute; inset: 0; pointer-events: none; transition: opacity 2s; }
+  .sky { position: absolute; inset: 0; pointer-events: none; }
+  .moon { position: absolute; right: 9vw; top: 9vh; width: 39px; height: 39px; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; opacity: 0; transition: opacity 2s; }
+  .tilt { position: absolute; z-index: 6; left: 12px; bottom: 64px; width: 30px; height: 30px; padding: 4px; border: 0; background: none; opacity: .55; cursor: pointer; }
+  .tilt svg { display: block; width: 22px; height: 22px; shape-rendering: crispEdges; }
+  .tilt.on { opacity: 1; filter: drop-shadow(0 0 4px rgba(232,185,58,.6)); }
   .stars i { position: absolute; width: 2px; height: 2px; background: #6d7880; }
 
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -79,10 +84,6 @@
   }
 
   .flower canvas { will-change: transform, filter; }
-  .pond, .mud { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 70%; }
-  .pond #pFar { image-rendering: auto; }
-  .pond canvas, .mud canvas { will-change: auto; }
-  #mLit { opacity: 0; }
   .stage { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .torch {
     position: fixed; z-index: 4; left: 0; top: 0; width: 420px; height: 420px; margin: -210px 0 0 -210px;
@@ -168,7 +169,8 @@
   .reel { position: absolute; z-index: 8; left: 0; top: 0; opacity: 0; pointer-events: none; transition: opacity .22s; }
   .reel .txt { padding: 2px 18px 0; text-shadow: 0 0 8px #07080b, 0 0 3px #07080b, 0 1px 0 #07080b; }
   .reel h3 { margin: 0; font-family: 'Pixelify Sans', monospace; font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: .02em; color: var(--ink-bright); }
-  .reel .desc { margin: 6px 0 0; font-family: 'Pixelify Sans', monospace; font-size: 14px; line-height: 19px; color: #c9c2b2; max-width: 34em; }
+  .reel .desc { margin: 6px 0 0; font-family: 'Pixelify Sans', monospace; font-size: 14px; line-height: 19px; color: #c9c2b2; max-width: min(34em, calc(var(--bw, 462px) - 36px)); }
+  .reel .facts { max-width: calc(var(--bw, 462px) - 36px); }
   .reel .facts { margin: 8px 0 0; font-size: 8px; letter-spacing: .16em; line-height: 12px; color: var(--ink); text-transform: uppercase; }
   .reel .facts i { font-style: normal; color: var(--ink-dim); padding: 0 6px; }
   .reel .links { display: flex; gap: 14px; align-items: center; margin-top: 10px; min-height: 16px; }
@@ -201,7 +203,7 @@
   .micro { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, rgba(255,226,140,.9) 0%, rgba(240,170,60,.3) 45%, transparent 70%); transition: opacity .3s; }
   .reel.on { opacity: 1; pointer-events: auto; }
-  .reel canvas { display: block; width: 462px; height: 273px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .reel canvas { display: block; width: var(--bw, 462px); height: calc(var(--bw, 462px) * 0.5909); image-rendering: pixelated; image-rendering: crisp-edges; }
   .jump {
     position: absolute; z-index: 6; right: 18px; bottom: 16px; width: 34px; height: 34px; padding: 0; border: 0;
     background: none; cursor: pointer; opacity: .7; transition: opacity .3s;
@@ -214,14 +216,15 @@
   }
 
   @media (max-width: 700px) {
-    .reel canvas { width: min(462px, 94vw); height: calc(min(462px, 94vw) * 0.5909); }
+    .reel { --bw: min(330px, 80vw); }
     .reel h3 { font-size: 20px; line-height: 24px; } .reel .desc { font-size: 13px; line-height: 17px; }
     .jump { bottom: 44px; right: 12px; }
     .greet { font-size: 14px; padding: 0 16px; }
     .hint { left: 50%; top: auto; bottom: 7vh; transform: translateX(-50%); width: 130px; height: 120px; }
     .marker { left: 0; right: 0; justify-content: center; bottom: 48px; }
     .foot { bottom: 1vh; font-size: 10px; line-height: 17px; letter-spacing: .08em; }
-    .hint { bottom: 104px; }
+    .hint { bottom: 60px; height: 70px; width: 110px; }
+    .hint::before { inset: -10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hint::before, .hint .wheel, .hint .swipe, .seed::before, .seed.pulse::before, .jump::before { animation: none; }
@@ -238,14 +241,12 @@
   <p class="greet" id="greet">Hi, I'm Avi! This is my log of cool stuff.</p>
 
   <div class="flower" id="flower" role="img" aria-label="A pixel-art lotus. Scroll to dive from the whole flower down to the microscopic level.">
-    <div class="pond" id="pond" aria-hidden="true"><canvas id="pFar"></canvas><canvas id="pFx"></canvas><canvas id="pMid"></canvas><canvas id="pFx2"></canvas></div>
     <canvas id="cFar2" width="220" height="240"></canvas>
     <canvas id="cFar" width="220" height="240"></canvas>
     <canvas id="cFoc" width="220" height="240"></canvas>
     <canvas id="cNear" width="220" height="240"></canvas>
     <canvas id="cNear2" width="220" height="240"></canvas>
     <canvas id="cSurf" width="220" height="240"></canvas>
-    <div class="mud" id="mud" aria-hidden="true"><canvas id="mDim"></canvas><canvas id="mLit"></canvas></div>
   </div>
   <div class="vignette" aria-hidden="true"></div>
   <div class="seeds" id="seeds"></div>
@@ -332,7 +333,11 @@ var LOG = [
   { name: 'Self-improving agent harnesses', repo: '', video: 'assets/agent-harnesses.png', frames: 150, kind: 'contribution', stop: ['petal'], slug: 'agent-harnesses',
     desc: 'When an agent rewrites its own harness, do its safety checks survive?',
     facts: ['research', 'team, equal contributors', 'private'],
-    links: [] }
+    links: [] },
+  { name: 'Grocery', repo: 'https://github.com/sormazi/grocery', video: 'assets/grocery.png', frames: 140, kind: 'own', stop: ['petal'], slug: 'grocery',
+    desc: 'A grocery list that reminds you what to buy the moment you walk into the store.',
+    facts: ['app', 'solo', 'iOS and Android'],
+    links: [{ kind: 'github', href: 'https://github.com/sormazi/grocery' }] }
 ];
 function logAt(stop) {
   var l = LOG.filter(function (p) { return p.stop && p.stop.indexOf(stop) >= 0; });
@@ -400,7 +405,9 @@ if (PLAIN) (function () {
   var LF2, LF, LC, LN, LN2, LS, BAND, idC;
   function sizeBuffers() {
     var vw = window.innerWidth, vh = window.innerHeight;
-    H = Math.max(240, Math.round(220 * vh / vw)); W = Math.max(220, Math.round(H * vw / vh)); WH = W * H;
+    /* phones draw at a lower internal resolution: fewer, slightly larger pixels */
+    var B = Math.min(vw, vh) < 700 ? 176 : 220;
+    H = Math.max(Math.round(B * 240 / 220), Math.round(B * vh / vw)); W = Math.max(B, Math.round(H * vw / vh)); WH = W * H;
     LF2 = mkLayer('cFar2'); LF = mkLayer('cFar'); LC = mkLayer('cFoc'); LN = mkLayer('cNear'); LN2 = mkLayer('cNear2'); LS = mkLayer('cSurf');
     BAND = [LF2, LF, LC, LN, LN2]; idC = new Int16Array(WH);
   }
@@ -831,22 +838,328 @@ if (PLAIN) (function () {
     return (2 * t3 - 3 * t2 + 1) * LM[k] + (t3 - 2 * t2 + t) * LMT[k] + (-2 * t3 + 3 * t2) * LM[k + 1] + (t3 - t2) * LMT[k + 1];
   }
   function remap(u) { var k = Math.floor(u), w = u - k; return k === 3 ? 3 + smooth(0, 0.5, w) : u; }
+  /* the landing flower is drawn larger than the first camera key, easing back to it as the dive starts */
+  function landK(u) { var vw = window.innerWidth, vh = window.innerHeight, ar = vw / vh, big = ar < 0.8 ? 1.07 : ar > 1.25 ? 1.12 : 1.08; return 1 + (big - 1) * (1 - smooth(0, 1, u)); }
+  function landY(u) { return (window.innerWidth / window.innerHeight < 0.8 ? 0 : 0.035) * (1 - smooth(0, 1, u)); }
   function camAt(u, uf) {
     var uo = remap(u), uof = remap(uf);
     return {
       T: [chan(function (K) { return K.T[0]; }, uo), chan(function (K) { return K.T[1]; }, uo), chan(function (K) { return K.T[2]; }, uo)],
       yaw: chan(function (K) { return K.yaw; }, uo), pitch: chan(function (K) { return K.pitch; }, uo),
-      scy: chan(function (K) { return K.scy; }, uo),
-      mag: Math.exp(monoLogMag(u)),
+      scy: chan(function (K) { return K.scy; }, uo) + landY(u),
+      mag: Math.exp(monoLogMag(u)) * landK(u),
       tol: Math.exp(chan(function (K) { return Math.log(K.tol); }, uof))
     };
   }
 
+  /* ========================== New York: the time of day and the weather ==========================
+     The sun's height over New York, worked out on the visitor's device, sets the light. Current weather
+     comes from Open-Meteo once per visit (cached 15 minutes). If it doesn't come, nothing waits on it. */
+  var NYC = { lat: 40.7128, lon: -74.006 };
+  var WX = { rain: 0, drizzle: 0, snow: 0, snowDeep: 0, wind: 0, gust: 0, wdx: 1, wdz: 0, cloud: 0.2, fog: 0, thunder: 0, heat: 0, harsh: 0, cold: 0, code: -1, ok: false };
+  var WXT = { rain: 0, drizzle: 0, snow: 0, snowDeep: 0, wind: 0, gust: 0, wdx: 1, wdz: 0, cloud: 0.2, fog: 0, thunder: 0, heat: 0, harsh: 0, cold: 0 };
+  var SUN = { elev: 30, day: 1, night: 0, gold: 0, twi: 0, noon: 0, morn: true, tint: [1, 1, 1], lift: 0 };
+  var LEAN = { on: false, x: 0, z: 0 }, FLASH = 0, flashNext = 0, wet = 0, snowCover = 0;
+  var WXQ = (function () {
+    var q = location.search, out = {};
+    if (!/[?&]prof\b/.test(q)) return out;
+    var m = /[?&]wx=([a-z-]+)/.exec(q); if (m) out.wx = m[1];
+    var h = /[?&]t=([\d.]+)/.exec(q); if (h) out.t = +h[1];
+    return out;
+  })();
+
+  /* the New York wall-clock hour right now, or the test override */
+  function nyOffsetH(d) {
+    try {
+      var parts = {}, f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+      f.formatToParts(d).forEach(function (p) { parts[p.type] = +p.value; });
+      var asUTC = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour % 24, parts.minute);
+      return Math.round((asUTC - Math.floor(d.getTime() / 60000) * 60000) / 36e5 * 4) / 4;
+    } catch (e) { return -5; }
+  }
+  function nyNow() {
+    var d = new Date();
+    if (WXQ.t === undefined) return d;
+    /* today in New York, at the requested wall-clock hour */
+    var off = nyOffsetH(d), ny = new Date(d.getTime() + off * 36e5);
+    var base = Date.UTC(ny.getUTCFullYear(), ny.getUTCMonth(), ny.getUTCDate()) - off * 36e5;
+    return new Date(base + WXQ.t * 36e5);
+  }
+  /* solar elevation in degrees (NOAA approximation) */
+  function sunElev(d) {
+    var jd = d.getTime() / 864e5 + 2440587.5, n = jd - 2451545.0;
+    var L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * Math.PI / 180;
+    var lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180, eps = (23.439 - 0.0000004 * n) * Math.PI / 180;
+    var dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+    var gmst = (18.697374558 + 24.06570982441908 * n) % 24, lst = (gmst * 15 + NYC.lon) * Math.PI / 180, ha = lst - ra;
+    var la = NYC.lat * Math.PI / 180;
+    return Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha)) * 180 / Math.PI;
+  }
+  function updateSun() {
+    var d = nyNow(), e = sunElev(d), e2 = sunElev(new Date(d.getTime() + 6e5));
+    /* the highest the sun gets today, for high noon */
+    var peak = 90 - Math.abs(NYC.lat - 23.44 * Math.sin(2 * Math.PI * (((d.getTime() / 864e5) + 2440587.5 - 2451545 - 80) / 365.25)));
+    SUN.elev = e; SUN.morn = e2 > e;
+    SUN.day = smooth(-1, 8, e);                                  /* 0 at night, 1 in full day */
+    SUN.night = 1 - smooth(-14, -4, e);                          /* deep night */
+    SUN.twi = smooth(-14, -5, e) * (1 - smooth(-1, 4, e));       /* the blue hours either side of the sun */
+    SUN.gold = smooth(-2, 1.5, e) * (1 - smooth(5, 13, e));      /* sunrise, sunset, golden hour */
+    SUN.noon = smooth(peak - 14, peak - 3, e);                   /* high noon */
+    /* how the light on the lotus is coloured, blended across all of it */
+    var night = [0.76, 0.77, 0.88], blue = SUN.morn ? [0.86, 0.84, 0.98] : [0.88, 0.82, 0.95], gold = SUN.morn ? [1.08, 0.95, 0.88] : [1.12, 0.92, 0.78];
+    var day = [1.0, 1.0, 0.99], noon = [1.06, 1.05, 1.02];
+    var c = night;
+    c = mix3(c, blue, SUN.twi);
+    c = mix3(c, day, SUN.day);
+    c = mix3(c, gold, SUN.gold * 0.85);
+    c = mix3(c, noon, SUN.noon);
+    SUN.tint = c;
+  }
+
+  /* what the weather looks like, from Open-Meteo's current conditions */
+  function readWeather(c) {
+    var code = c.weather_code | 0, w = {};
+    var rainy = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99], snowy = [71, 73, 75, 77, 85, 86];
+    var rainMM = (c.rain || 0) + (c.showers || 0), snowCM = c.snowfall || 0;
+    w.drizzle = [51, 53, 55, 56, 57].indexOf(code) >= 0 ? 0.35 + 0.15 * ((code - 51) / 2 % 3) : 0;
+    w.rain = rainy.indexOf(code) >= 0 && !w.drizzle ? clamp(0.35 + rainMM / 6, 0.35, 1) * ({ 61: 0.6, 80: 0.6, 63: 0.8, 81: 0.85, 66: 0.6, 65: 1, 67: 1, 82: 1 }[code] || 0.85) : 0;
+    w.snow = snowy.indexOf(code) >= 0 ? clamp(0.4 + snowCM / 2, 0.4, 1) * ({ 71: 0.55, 85: 0.6, 77: 0.45, 73: 0.8, 75: 1, 86: 1 }[code] || 0.7) : 0;
+    w.snowDeep = clamp(Math.max((code === 75 || code === 86) ? 0.8 : 0, smooth(0.04, 0.25, c.snow_depth || 0), snowCM >= 2 ? 1 : 0), 0, 1);
+    w.thunder = code >= 95 ? 1 : 0;
+    w.fog = code === 45 || code === 48 ? 1 : 0;
+    w.cloud = clamp((c.cloud_cover === undefined ? (code >= 3 ? 90 : code * 25) : c.cloud_cover) / 100, 0, 1);
+    w.wind = smooth(6, 55, c.wind_speed_10m || 0);
+    w.gust = smooth(20, 80, c.wind_gusts_10m || 0);
+    var to = ((c.wind_direction_10m || 0) + 180) * Math.PI / 180;   /* blowing toward */
+    w.wdx = Math.sin(to); w.wdz = Math.cos(to);
+    w.heat = smooth(30, 38, c.apparent_temperature === undefined ? c.temperature_2m || 20 : c.apparent_temperature);
+    w.cold = 1 - smooth(-12, 2, c.temperature_2m === undefined ? 10 : c.temperature_2m);
+    w.harsh = smooth(6, 9, c.uv_index || 0) * (1 - smooth(0.25, 0.6, w.cloud));
+    return w;
+  }
+  /* test states for ?prof&wx= */
+  var WX_TEST = {
+    clear: { cloud: 0 }, cloud: { cloud: 1 }, fog: { cloud: 0.9, fog: 1 }, sun: { cloud: 0, harsh: 1 }, heat: { cloud: 0.05, harsh: 0.8, heat: 1 },
+    wind: { cloud: 0.4, wind: 0.75, gust: 0.7 }, drizzle: { cloud: 1, drizzle: 0.5 }, rain: { cloud: 1, rain: 0.65, wind: 0.2 },
+    'rain-heavy': { cloud: 1, rain: 1, wind: 0.45, gust: 0.4 }, storm: { cloud: 1, rain: 1, thunder: 1, wind: 0.6, gust: 0.7 },
+    snow: { cloud: 1, snow: 0.6, cold: 0.5 }, 'snow-heavy': { cloud: 1, snow: 1, snowDeep: 1, cold: 1, wind: 0.3 }
+  };
+  function setWeather(w) { for (var k in WXT) WXT[k] = w[k] !== undefined ? w[k] : (k === 'wdx' ? 1 : k === 'cloud' ? 0.2 : 0); WX.ok = true; }
+  (function getWeather() {
+    if (WXQ.wx) { setWeather(WX_TEST[WXQ.wx] || {}); for (var k in WXT) WX[k] = WXT[k]; return; }
+    var KEY = 'lotus.wx';
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (c && Date.now() - c.at < 15 * 60000) { setWeather(c.w); for (var k2 in WXT) WX[k2] = WXT[k2]; return; }
+    } catch (e) {}
+    if (!window.fetch) return;
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + NYC.lat + '&longitude=' + NYC.lon +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,rain,showers,snowfall,snow_depth,uv_index&timezone=America%2FNew_York';
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) setTimeout(function () { ctl.abort(); }, 6000);
+    fetch(url, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.current) return;
+      var w = readWeather(j.current);
+      setWeather(w);
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), w: w })); } catch (e) {}
+    }).catch(function () {});
+  })();
+
+  /* each frame: weather eases in, the sun moves, wind gusts, lightning now and then */
+  var phone = Math.min(window.innerWidth, window.innerHeight) < 700, gustE = 0, gustT = 0;
+  function weatherStep(t, now, dt) {
+    for (var k in WXT) WX[k] += (WXT[k] - WX[k]) * Math.min(1, dt * 0.8);
+    if (!SUN.at || now - SUN.at > 30000) { updateSun(); SUN.at = now; }
+    var wetGoal = Math.max(WX.rain, WX.drizzle * 0.7, WX.thunder);
+    wet += (wetGoal - wet) * Math.min(1, dt * (wetGoal > wet ? 0.5 : 0.05));
+    snowCover += (WX.snowDeep * 0.8 - snowCover) * Math.min(1, dt * 0.25);
+    /* gusts come and go */
+    if (!reduced && WX.wind + WX.gust > 0.05) {
+      if (now > gustT) { gustT = now + 1500 + Math.random() * 4500; gustE = Math.max(gustE, 0.4 + 0.6 * Math.random()); }
+      gustE *= Math.exp(-dt * 0.9);
+    } else gustE = 0;
+    var lean = (0.035 * WX.wind + 0.05 * WX.gust * gustE) * (1 - smooth(0, 0.8, U));
+    LEAN.x = WX.wdx * lean; LEAN.z = WX.wdz * lean * 0.6; LEAN.on = lean > 0.0005;
+    /* lightning: rare, soft, never under reduced motion */
+    if (WX.thunder > 0.5 && !reduced) {
+      if (!flashNext) flashNext = now + 4000 + Math.random() * 8000;
+      if (now > flashNext) { FLASH = 1; flashNext = now + 7000 + Math.random() * 14000; }
+    }
+    FLASH *= Math.exp(-dt * (FLASH > 0.6 ? 9 : 4)); if (FLASH < 0.01) FLASH = 0;
+    /* how much the petals close: night, cold, snow; open: heat, spinning */
+    BLOOMC = 0.075 * SUN.night + 0.05 * WX.cold + 0.08 * WX.snow + 0.2 * WX.snowDeep - 0.07 * WX.heat;
+    skyStep();
+  }
+  /* per-petal flutter in gusts and the bow of rain on the petals, worked out once per frame */
+  var FLV = null;
+  function petalWeather(t) {
+    if (!FLV || FLV.length !== PETALS.length) FLV = new Float32Array(PETALS.length);
+    var fl = reduced ? 0 : (0.025 * WX.wind + 0.05 * WX.gust * gustE), bow = -0.06 * wet;
+    for (var p = 0; p < PETALS.length; p++) {
+      var m = PETALS[p], ph = m.theta * 3.7 + m.whorl * 1.3;
+      FLV[p] = fl * Math.sin(t * (7 + m.whorl) + ph) * (0.4 + 0.2 * m.whorl)
+        + bow * (0.6 + 0.4 * Math.sin(t * 0.7 + ph)) * (m.whorl >= 2 ? 1 : 0.4) * (reduced ? 1 : (0.8 + 0.2 * Math.sin(t * 2.3 + ph * 2)));
+    }
+  }
+
+  /* drops that gather on the petals and the leaf, and the dew bead on a project petal pushed to this week */
+  var DH = new Uint8Array(CAP), DHP = new Float32Array(CAP), DROPN = 0;
+  var DRX = new Float32Array(400), DRY = new Float32Array(400), DRD = new Float32Array(400), DRS = new Float32Array(400), DRL = new Int8Array(400), DRK = new Uint8Array(400);
+  function pickDropHosts() {
+    var want = phone ? 46 : 80, got = 0, tries = 0;
+    while (got < want && tries < 40000) {
+      tries++;
+      var i = Math.floor(ih(tries, 5, 17) * DYN_START);
+      var part = PART[i];
+      if (DH[i] || (part !== 0 && part !== 1)) continue;
+      if (part === 0 && (PETALS[PID[i]].whorl < 1 || NY[i] < 0.15)) continue;
+      if (part === 1 && NY[i] < 0.5) continue;
+      DH[i] = 1; DHP[i] = ih(i, 9, 3); got++;
+    }
+  }
+  /* the falling weather: rain and snow live in a box of air around the plant */
+  var RN = phone ? 260 : 620, SN = phone ? 200 : 480;
+  var PRX = new Float32Array(Math.max(RN, SN)), PRY = new Float32Array(Math.max(RN, SN)), PRZ = new Float32Array(Math.max(RN, SN)), PRS = new Float32Array(Math.max(RN, SN));
+  (function () { for (var i = 0; i < PRX.length; i++) { PRX[i] = ih(i, 1, 41) * 2 - 1; PRY[i] = ih(i, 2, 43); PRZ[i] = ih(i, 3, 47) * 2 - 1; PRS[i] = ih(i, 4, 53); } })();
+
+  /* the sky behind: stars and the moon only on clear nights, a faint wash of dawn or dusk, haze in fog */
+  var skyEl = null, moonEl = null, starsEl = null, skyKey = '';
+  function moonPhase() { var syn = 29.530588853, p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % syn) / syn; return p < 0 ? p + 1 : p; }
+  function skyInit() {
+    starsEl = document.getElementById('stars');
+    skyEl = document.createElement('div'); skyEl.className = 'sky'; skyEl.setAttribute('aria-hidden', 'true');
+    starsEl.parentNode.insertBefore(skyEl, starsEl);
+    var mc = document.createElement('canvas'); mc.width = 13; mc.height = 13; mc.className = 'moon'; mc.setAttribute('aria-hidden', 'true');
+    var x = mc.getContext('2d'), ph = moonPhase(), k = Math.cos(ph * Math.PI * 2), R = 5.5;
+    for (var y = 0; y < 13; y++) for (var xx = 0; xx < 13; xx++) {
+      var dx = xx - 6, dy = y - 6; if (dx * dx + dy * dy > R * R) continue;
+      var w = Math.sqrt(Math.max(0, R * R - dy * dy)), lit = ph < 0.5 ? dx > k * w : dx < -k * w;
+      x.fillStyle = lit ? (dx + dy > 3 ? '#cfc8b2' : '#ece6d0') : 'rgba(40,46,54,.55)'; x.fillRect(xx, y, 1, 1);
+    }
+    moonEl = mc; starsEl.parentNode.insertBefore(mc, starsEl.nextSibling);
+  }
+  function skyStep() {
+    if (!skyEl) skyInit();
+    var clearN = SUN.night * (1 - smooth(0.35, 0.8, WX.cloud)) * (1 - WX.fog);
+    var fade = 1 - smooth(0.02, 0.5, U);
+    var warm = SUN.gold, blueH = SUN.twi, day = SUN.day;
+    /* the background stays dark whatever the hour, so text is always easy to read */
+    var top = mix3(mix3([7, 8, 11], [12, 16, 26], blueH), [18, 22, 30], day * 0.6), low = mix3([7, 8, 11], SUN.morn ? [40, 22, 34] : [46, 24, 20], warm * 0.75);
+    low = mix3(low, [16, 20, 26], day * 0.5 * (1 - warm));
+    var fogc = WX.fog * 0.6 + WX.cloud * 0.08;
+    var key = [top, low].map(function (c) { return c.map(Math.round).join(','); }).join('|') + '|' + fogc.toFixed(2) + '|' + clearN.toFixed(2) + '|' + fade.toFixed(2) + '|' + FLASH.toFixed(2);
+    if (key === skyKey) return; skyKey = key;
+    skyEl.style.background = 'linear-gradient(180deg, rgb(' + top.map(Math.round) + ') 0%, rgba(7,8,11,0) 55%), radial-gradient(120vmax 45vmax at 50% 108%, rgb(' + low.map(Math.round) + ') 0%, rgba(7,8,11,0) 70%)' +
+      (fogc > 0.01 ? ', linear-gradient(180deg, rgba(120,128,138,' + (0.07 * fogc).toFixed(3) + '), rgba(120,128,138,' + (0.16 * fogc).toFixed(3) + '))' : '') +
+      (FLASH > 0.01 ? ', rgba(200,210,255,' + (0.1 * FLASH).toFixed(3) + ')' : '');
+    skyEl.style.opacity = (0.4 + 0.6 * fade).toFixed(2);
+    starsEl.style.opacity = (clearN * fade).toFixed(2);
+    moonEl.style.opacity = (clearN * fade * 0.9).toFixed(2);
+  }
+
+  var DRI = new Int32Array(400), FRESH_ON = false, hostsPicked = false;
+  /* where nothing may be drawn over: the greeting, the card, the dot arc, the footer (in buffer pixels) */
+  var NOGO = [];
+  function nogoRects() {
+    var k = W / window.innerWidth, r = [];
+    var gr = greetBox; if (gr && U < 0.4) r.push([0, 0, W, (gr + 6) * k]);
+    if (footTop && U < 0.4) r.push([0, (footTop - 6) * k, W, H]);
+    if (active && reel.classList.contains('on')) r.push([(rPos[0] - 8) * k, (rPos[1] - 8) * k, (rPos[0] + reelW + 8) * k, (rPos[1] + reelH + 8) * k]);
+    if (flowerC && U < 0.1) r.push([(flowerC[0] - Math.min(150, window.innerWidth * 0.18)) * k, (window.innerHeight * ARC_FR - 4) * k, (flowerC[0] + Math.min(150, window.innerWidth * 0.18)) * k, (window.innerHeight * ARC_FR + 30) * k]);
+    NOGO = r;
+  }
+  function nogo(x, y) { for (var q = 0; q < NOGO.length; q++) { var R = NOGO[q]; if (x >= R[0] && x < R[2] && y >= R[1] && y < R[3]) return true; } return false; }
+  var greetBox = 0, footTop = 0;
+  function measureText() { var g = document.getElementById('greet'), f = document.getElementById('foot'); greetBox = g ? g.offsetTop + g.offsetHeight : 0; footTop = f ? f.offsetTop : 0; }
+  window.addEventListener('resize', function () { setTimeout(measureText, 200); });
+  function setPx(Lr, x, y, d, col, a) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var p = y * W + x;
+    if (d > Lr.z[p]) return;
+    var old = Lr.px[p];
+    if (a >= 1 || !old) { Lr.px[p] = (a >= 1 ? 0xff000000 : ((a * 255) | 0) << 24) | (col[2] << 16) | (col[1] << 8) | col[0]; }
+    else {
+      var or = old & 255, og = (old >> 8) & 255, ob = (old >> 16) & 255;
+      Lr.px[p] = (old & 0xff000000) | (((ob + (col[2] - ob) * a) | 0) << 16) | (((og + (col[1] - og) * a) | 0) << 8) | ((or + (col[0] - or) * a) | 0);
+    }
+    Lr.used++;
+  }
+  /* water beads on petals and leaves; they grow as it rains and now and then roll off */
+  function drawDrops(t) {
+    for (var q = 0; q < DROPN; q++) {
+      var i = DRI[q], Lr = BAND[DRL[q]], kind = DH[i], ph = DHP[i];
+      var on, roll = 0;
+      if (kind === 2) on = PETALS[PID[i]].fresh ? 1 : 0;
+      else {
+        if (ph > wet * 0.95) continue;
+        var per = 7 + ph * 9, c = ((reduced ? 0.3 : t / per) + ph * 3) % 1;
+        on = smooth(0, 0.25, c); if (c > 0.85) roll = (c - 0.85) / 0.15;
+      }
+      if (on < 0.3) continue;
+      var r = Math.max(1, Math.round(DRS[q] * (kind === 2 ? 0.016 : 0.009))), x = Math.round(DRX[q] - r / 2), y = Math.round(DRY[q] - r / 2 + roll * roll * DRS[q] * 0.08);
+      if (nogo(x, y)) continue;
+      var d = DRD[q] - 0.02, a = (kind === 2 ? 0.75 : 0.6) * (1 - roll);
+      for (var yy = 0; yy < r; yy++) for (var xx = 0; xx < r; xx++) setPx(Lr, x + xx, y + yy, d, kind === 2 ? [196, 228, 246] : [180, 206, 226], a);
+      setPx(Lr, x, y, d, [250, 252, 255], 0.9 * (1 - roll));
+      if (r > 1) setPx(Lr, x + r - 1, y + r, d, [70, 84, 104], 0.5 * (1 - roll));
+    }
+  }
+  /* rain and snow falling through the depth layers, around wherever the camera is looking */
+  function precip(cam, t, S, Tx, Ty, Tz, cy, sy, cp, sp, scx, scy, tol) {
+    var rainI = Math.max(WX.rain, WX.drizzle * 0.55, WX.thunder * 0.9), snowI = WX.snow;
+    var vis = 1 - smooth(2.6, 3.4, U);
+    if ((rainI < 0.02 && snowI < 0.02) || vis < 0.02) return;
+    nogoRects();
+    var bs = 1 / Math.pow(cam.mag, 0.85), tt = reduced ? 3.7 : t;
+    var wx = WX.wdx * (0.15 + 0.6 * WX.wind + 0.4 * WX.gust * gustE), wz = WX.wdz * (0.1 + 0.3 * WX.wind);
+    function proj3(X, Y, Z) {
+      var x = X - Tx, y = Y - Ty, z = Z - Tz, x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp, d = D + z2;
+      if (d < 0.08) return null;
+      var f = S * D / d; return [scx + x1 * f, scy - y2 * f, d, z2, f];
+    }
+    function layerOf(z2) { return z2 < -tol * 3 ? LN2 : (z2 < -tol ? LN : (z2 > tol * 3 ? LF2 : (z2 > tol ? LF : LC))); }
+    if (rainI >= 0.02) {
+      var n = Math.round(RN * rainI * vis), heavy = WX.rain > 0.8 || WX.thunder > 0.5, speed = (heavy ? 1.9 : 1.4) * bs, len = (heavy ? 0.16 : 0.11) * bs * (WX.drizzle > WX.rain ? 0.55 : 1);
+      var col = mix3([120, 136, 160], [170, 186, 206], SUN.day);
+      col = [col[0] * SUN.tint[0] | 0, col[1] * SUN.tint[1] | 0, col[2] * SUN.tint[2] | 0];
+      for (var i = 0; i < n; i++) {
+        var fy = (PRY[i] + tt * speed * (0.85 + 0.3 * PRS[i]) / (2.8 * bs)) % 1;
+        var Y = Ty + (1.5 - fy * 3) * bs, X = Tx + PRX[i] * 1.8 * bs + wx * (1.5 - fy * 3) * bs * -0.5, Z = Tz + PRZ[i] * 1.4 * bs;
+        var A = proj3(X, Y, Z), B = proj3(X - wx * len, Y + len, Z - wz * len);
+        if (!A || !B) continue;
+        var Lr = layerOf(A[3]), steps = Math.min(14, Math.max(1, Math.round(Math.abs(B[1] - A[1])))), a = 0.38 + 0.25 * PRS[i];
+        for (var k = 0; k <= steps; k++) {
+          var px = Math.round(A[0] + (B[0] - A[0]) * k / steps), py = Math.round(A[1] + (B[1] - A[1]) * k / steps);
+          if (nogo(px, py)) continue;
+          setPx(Lr, px, py, A[2], col, a * (1 - k / (steps + 1) * 0.6));
+        }
+      }
+    }
+    if (snowI >= 0.02) {
+      var ns = Math.round(SN * (0.35 + 0.65 * snowI) * vis), sp2 = (0.22 + 0.2 * snowI) * bs, scol = mix3([176, 184, 196], [232, 236, 242], 0.5 + 0.5 * SUN.day);
+      scol = [scol[0] * SUN.tint[0] | 0, scol[1] * SUN.tint[1] | 0, Math.min(255, scol[2] * SUN.tint[2]) | 0];
+      for (var j = 0; j < ns; j++) {
+        var fy2 = (PRY[j] + tt * sp2 * (0.7 + 0.6 * PRS[j]) / (2.8 * bs)) % 1, sway2 = Math.sin(tt * (0.7 + PRS[j]) + j) * 0.05 * bs;
+        var Y2 = Ty + (1.5 - fy2 * 3) * bs, X2 = Tx + PRX[j] * 1.8 * bs + sway2 + wx * 0.4 * (1.5 - fy2 * 3) * bs * -0.5, Z2 = Tz + PRZ[j] * 1.4 * bs;
+        var P = proj3(X2, Y2, Z2); if (!P) continue;
+        var Ls = layerOf(P[3]), sz2 = P[4] * 0.008 * (0.7 + 0.6 * PRS[j]) > 1.6 ? 2 : 1, x0 = Math.round(P[0]), y0 = Math.round(P[1]);
+        if (nogo(x0, y0)) continue;
+        for (var yy = 0; yy < sz2; yy++) for (var xx = 0; xx < sz2; xx++) setPx(Ls, x0 + xx, y0 + yy, P[2], scol, 0.85);
+      }
+    }
+  }
+  /* the plant sways on its own, more in the wind; it keeps a little of it all the way down the dive */
+  function swayAt(t) {
+    if (reduced) return 0;
+    var base = (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - 0.75 * smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
+    var wind = (0.045 * WX.wind + 0.06 * WX.gust * gustE) * Math.sin(t * 1.3 + 2 * Math.sin(t * 0.37)) * (1 - 0.7 * smooth(0, 1.5, U));
+    return base * (1 + 0.5 * WX.wind) + wind;
+  }
   /* ========================== 3D render ========================== */
   var LX = -0.42, LY = 0.72, LZ = -0.55; (function () { var l = Math.hypot(LX, LY, LZ); LX /= l; LY /= l; LZ /= l; })();
-  var mag3D = 1, scy3D = 96;
+  var mag3D = 1, scy3D = 96, CLC = null, CLS = null, LCB = [0, 0, 0, 0], FFP = null, FFC = null, FFS = null;
   function render3D(cam, t, fall, cut) {
-    var sway = reduced ? 0 : (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
+    var sway = swayAt(t);
     var yaw = cam.yaw + sway, pitch = cam.pitch;
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag, Tx = cam.T[0], Ty = cam.T[1], Tz = cam.T[2], scx = W / 2, scy = H * cam.scy;
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -854,19 +1167,38 @@ if (PLAIN) (function () {
     var droopA = fall * DROOP, dc = Math.cos(droopA), ds = Math.sin(droopA);
     var cutGone = smooth(0, 0.9, cut);
     /* the visitor turns the plant around its stem; it is home again before the dive goes in */
-    var rotE = ROT * (1 - smooth(0, 0.2, U)), rc = Math.cos(rotE), rs = Math.sin(rotE), rotOn = Math.abs(rotE) > 1e-4;
-    /* petals close toward a bud (first-visit time-lapse, and very slightly at night) */
-    var closeA = BLOOMC * (1 - smooth(0, 0.3, U)), closeOn = closeA > 0.002;
-    /* below the waterline the stem and leaf stalks are seen through dark water */
-    var wRow = H * WATER_FR, wOn = U < 0.6 && WATER_FR < 1, wFade = 1 - smooth(0.05, 0.6, U);
+    var homeF = 1 - smooth(0, 0.2, U), rotE = (ROT + TW) * homeF, rc = Math.cos(rotE), rs = Math.sin(rotE);
+    /* while it spins, the petals trail a little behind the stem, the outer ones most */
+    var lag = reduced ? 0 : clamp(-spinS * 0.011, -0.09, 0.09) * homeF, RCW = [], RSW = [];
+    for (var wq = 0; wq < 4; wq++) { var aw = rotE + lag * (0.35 + 0.22 * wq); RCW.push(Math.cos(aw)); RSW.push(Math.sin(aw)); }
+    var rotOn = Math.abs(rotE) > 1e-4 || Math.abs(lag) > 1e-4;
+    /* petals close a little at night, in the cold and in heavy snow, open in the heat and when spun; they flutter in gusts and bow under rain */
+    var spread = reduced ? 0 : Math.min(0.13, Math.abs(spinS) * 0.018), wf = 1 - smooth(0, 0.3, U);
+    var closeA = (BLOOMC - spread) * wf, flOn = !reduced && (wet > 0.01 || WX.wind + WX.gust > 0.02) || wet > 0.01, closeOn = Math.abs(closeA) > 0.002 || flOn;
+    if (flOn) petalWeather(t);
+    if (closeOn) {
+      if (!CLC || CLC.length !== PETALS.length) { CLC = new Float32Array(PETALS.length); CLS = new Float32Array(PETALS.length); }
+      for (var pq = 0; pq < PETALS.length; pq++) { var ca0 = -(closeA + (flOn ? FLV[pq] * wf : 0)) * (0.55 + 0.25 * PETALS[pq].whorl); CLC[pq] = Math.cos(ca0); CLS[pq] = Math.sin(ca0); }
+    }
+    /* weather on the light */
+    var tint = SUN.tint, flat = 0.32 * smooth(0.5, 1, WX.cloud) + 0.2 * WX.fog, harsh = WX.harsh * SUN.day, bright = 1 + 0.45 * FLASH - 0.08 * smooth(0.6, 1, WX.cloud) * SUN.day;
+    var fogK = WX.fog * 0.55, fogC = mix3([46, 50, 58], [90, 96, 104], SUN.day), snowOn = snowCover > 0.02, heatSh = reduced ? 0 : WX.heat * 0.9;
+    var dropsOn = wet > 0.02 || FRESH_ON; DROPN = 0;
     for (var b = 0; b < 5; b++) { BAND[b].z.fill(1e9); BAND[b].px.fill(0); BAND[b].used = 0; }
+    LCB[0] = W; LCB[1] = H; LCB[2] = 0; LCB[3] = 0;
     idC.fill(-1);
+    var deep = U > 0.25;
+    if (fall > 0.001) {
+      if (!FFP || FFP.length !== PETALS.length) { FFP = new Float32Array(PETALS.length); FFC = new Float32Array(PETALS.length); FFS = new Float32Array(PETALS.length); }
+      for (var fq = 0; fq < PETALS.length; fq++) { var mq = PETALS[fq], fpq = clamp((fall - mq.delay) / 0.62, 0, 1), agq = fpq * (1.6 + mq.spin); FFP[fq] = fpq; FFC[fq] = Math.cos(agq); FFS[fq] = Math.sin(agq); }
+    }
     for (var i = 0; i < N; i++) {
-      var part = PART[i], x = PX[i], y = PY[i], z = PZ[i], nx = NX[i], ny = NY[i], nz = NZ[i];
+      var part = PART[i];
+      var x = PX[i], y = PY[i], z = PZ[i], nx = NX[i], ny = NY[i], nz = NZ[i];
       if (part === 0) {
         var m = PETALS[PID[i]];
         if (closeOn && !(fall > 0.001)) {
-          var ca = -closeA * (0.55 + 0.25 * m.whorl), cc = Math.cos(ca), cs = Math.sin(ca), cax = m.ax, caz = m.az;
+          var cc = CLC[PID[i]], cs = CLS[PID[i]], cax = m.ax, caz = m.az;
           var ux = x - m.bx, uy = y - 0.22, uz = z - m.bz, ud = ux * cax + uz * caz;
           x = m.bx + ux * cc + (-caz * uy) * cs + cax * ud * (1 - cc);
           y = 0.22 + uy * cc + (caz * ux - cax * uz) * cs;
@@ -882,10 +1214,10 @@ if (PLAIN) (function () {
             nx = nnx; ny = nny; nz = nnz;
           }
         } else if (fall > 0.001) {
-          var fp = clamp((fall - m.delay) / 0.62, 0, 1);
+          var fp = FFP[PID[i]];
           if (fp > 0) {
             if (fp > 0.7 && ih(i, PID[i], 77) < smooth(0.7, 1, fp)) continue;
-            var ag = fp * (1.6 + m.spin), c2 = Math.cos(ag), s2 = Math.sin(ag), a2x = m.ax, a2z = m.az;
+            var c2 = FFC[PID[i]], s2 = FFS[PID[i]], a2x = m.ax, a2z = m.az;
             var qx = x - m.bx, qy = y - 0.22, qz = z - m.bz, dq = qx * a2x + qz * a2z;
             x = m.bx + qx * c2 + (-a2z * qy) * s2 + a2x * dq * (1 - c2);
             y = 0.22 + qy * c2 + (a2z * qx - a2x * qz) * s2;
@@ -903,19 +1235,28 @@ if (PLAIN) (function () {
       }
       if (part === 4 && tremble) { x += 0.0012 * Math.sin(t * 2.1 + PID[i] * 1.7); z += 0.0012 * Math.cos(t * 1.7 + PID[i]); }
       var wy = y;
-      if (rotOn) { var rx0 = x * rc + z * rs; z = z * rc - x * rs; x = rx0; var rn0 = nx * rc + nz * rs; nz = nz * rc - nx * rs; nx = rn0; }
+      if (rotOn) {
+        var rcc = rc, rss = rs; if (part === 0) { var wq2 = PETALS[PID[i]].whorl; rcc = RCW[wq2]; rss = RSW[wq2]; }
+        var rx0 = x * rcc + z * rss; z = z * rcc - x * rss; x = rx0; var rn0 = nx * rcc + nz * rss; nz = nz * rcc - nx * rss; nx = rn0;
+      }
+      if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }   /* leaning into the wind */
       x -= Tx; y -= Ty; z -= Tz;
       var x1 = x * cy - z * sy, z1 = x * sy + z * cy;
       var y2 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
       var d = D + z2;
       if (d < 0.05) continue;
       var f = S * D / d, sxp = scx + x1 * f, syp = scy - y2 * f;
-      var sz = Math.max(1, Math.ceil(SP[i] * f - 0.08 - (part === 5 ? 0 : HR[i])));
+      if (heatSh) sxp += heatSh * Math.sin(syp * 0.45 + t * 7);   /* heat shimmer */
+      var L = z2 < -tol * 3 ? LN2 : (z2 < -tol ? LN : (z2 > tol * 3 ? LF2 : (z2 > tol ? LF : LC)));
+      /* the far and near layers are heavily blurred during the dive: half their points are enough there */
+      var thin = deep && (L === LF2 || L === LN2) && part !== 5;
+      if (thin && HR[i] > 0.21) continue;
+      var sz = Math.max(1, Math.ceil(SP[i] * f * (thin ? 1.35 : 1) - 0.08 - (part === 5 ? 0 : HR[i])));
       if (sz > 40) sz = 40;
       var x0 = (sxp - sz / 2 + 0.5) | 0, y0 = (syp - sz / 2 + 0.5) | 0;
       if (x0 >= W || y0 >= H || x0 + sz < 0 || y0 + sz < 0) continue;
-      var L = z2 < -tol * 3 ? LN2 : (z2 < -tol ? LN : (z2 > tol * 3 ? LF2 : (z2 > tol ? LF : LC)));
       L.used++;
+      if (L === LC) { if (x0 < LCB[0]) LCB[0] = x0; if (y0 < LCB[1]) LCB[1] = y0; if (x0 + sz > LCB[2]) LCB[2] = x0 + sz; if (y0 + sz > LCB[3]) LCB[3] = y0 + sz; }
       /* shading */
       var nx1 = nx * cy - nz * sy, nz1 = nx * sy + nz * cy;
       var ny2 = ny * cp + nz1 * sp, nz2 = -ny * sp + nz1 * cp;
@@ -939,11 +1280,14 @@ if (PLAIN) (function () {
       else if (part === 1) sh = 0.32 + 0.6 * diff;
       else sh = 0.3 + 0.72 * diff;
       sh *= clamp(1.25 - z2 * 0.5 / Math.max(1, cam.mag * 0.6), 0.55, 1.15);
+      if (flat > 0) sh += (0.66 - sh) * flat;                                      /* clouds: flatter light */
+      if (harsh > 0 && part === 0) { var rmh = 1 - Math.abs(nz2); sh += harsh * 0.34 * rmh * rmh * rmh; }   /* harsh sun: a crisp bright edge */
+      sh *= bright;
       var r0 = CR[i], g0 = CG[i], b0 = CB[i], zb = L.z, out = L.px;
-      if (wOn && (part === 1 || part === 2) && wy < 0.12 && syp > wRow) {
-        var dw = clamp((syp - wRow) / (H * 0.08), 0, 1) * wFade * WATER_MURK;
-        r0 += (14 - r0) * dw; g0 += (34 - g0) * dw; b0 += (40 - b0) * dw;
-      }
+      if (snowOn && ny > 0.45 && (part === 1 || (part === 0 && PETALS[PID[i]].whorl >= 2)) && ih((PX[i] * 26) | 0, (PZ[i] * 26) | 0, 7) * 0.75 + ih(i, 11, 7) * 0.25 < snowCover * 0.62 * (ny - 0.3)) { r0 = 226; g0 = 232; b0 = 238; if (sh < 0.8) sh = 0.8; }
+      r0 *= tint[0]; g0 *= tint[1]; b0 *= tint[2];
+      if (fogK > 0) { var fk = fogK * clamp((z2 + 1.2) / 2.4, 0.2, 1); r0 += (fogC[0] - r0) * fk; g0 += (fogC[1] - g0) * fk; b0 += (fogC[2] - b0) * fk; }
+      if (dropsOn && DH[i] && DROPN < 400) { DRX[DROPN] = sxp; DRY[DROPN] = syp; DRD[DROPN] = d; DRS[DROPN] = f; DRL[DROPN] = BAND.indexOf(L); DRK[DROPN] = i & 0xff; DRI[DROPN] = i; DROPN++; }
       if (warm > 0) { r0 += (255 - r0) * warm; g0 += (212 - g0) * warm; b0 += (128 - b0) * warm * 0.6; }
       for (var yy = y0; yy < y0 + sz; yy++) {
         if (yy < 0 || yy >= H) continue;
@@ -980,18 +1324,22 @@ if (PLAIN) (function () {
       }
     }
     /* pinholes in the focal layer */
-    var pc = LC.px, zc = LC.z;
-    for (var hy = 1; hy < H - 1; hy++) for (var hx = 1; hx < W - 1; hx++) {
+    var pc = LC.px, zc = LC.z, hy0 = Math.max(1, LCB[1]), hy1 = Math.min(H - 1, LCB[3] + 1), hx0 = Math.max(1, LCB[0]), hx1 = Math.min(W - 1, LCB[2] + 1);
+    for (var hy = hy0; hy < hy1; hy++) for (var hx = hx0; hx < hx1; hx++) {
       var hp = hy * W + hx, l = pc[hp - 1], r = pc[hp + 1], up = pc[hp - W], dn = pc[hp + W];
       if (pc[hp] === 0) {
-        var n = (l ? 1 : 0) + (r ? 1 : 0) + (up ? 1 : 0) + (dn ? 1 : 0);
-        if (n >= 3) pc[hp] = l || r || up || dn;
+        if (((l ? 1 : 0) + (r ? 1 : 0) + (up ? 1 : 0) + (dn ? 1 : 0)) >= 3) pc[hp] = l || r || up || dn;
       } else if (idC[hp] < 0) {
-        var nb = [hp - 1, hp + 1, hp - W, hp + W], cnt = 0, zs = 0, src = -1;
-        for (var q = 0; q < 4; q++) if (idC[nb[q]] >= 0) { cnt++; zs += zc[nb[q]]; src = nb[q]; }
+        var cnt = 0, zs = 0, src = -1, nq;
+        nq = hp - 1; if (idC[nq] >= 0) { cnt++; zs += zc[nq]; src = nq; }
+        nq = hp + 1; if (idC[nq] >= 0) { cnt++; zs += zc[nq]; src = nq; }
+        nq = hp - W; if (idC[nq] >= 0) { cnt++; zs += zc[nq]; src = nq; }
+        nq = hp + W; if (idC[nq] >= 0) { cnt++; zs += zc[nq]; src = nq; }
         if (cnt >= 3 && zc[hp] > zs / cnt + 0.12) { pc[hp] = pc[src]; idC[hp] = idC[src]; zc[hp] = zc[src]; }
       }
     }
+    if (DROPN) drawDrops(t);
+    precip(cam, t, S, Tx, Ty, Tz, cy, sy, cp, sp, scx, scy, tol);
     for (var b2 = 0; b2 < 5; b2++) BAND[b2].x.putImageData(BAND[b2].im, 0, 0);
     mag3D = cam.mag; scy3D = H * cam.scy;
   }
@@ -1255,17 +1603,21 @@ if (PLAIN) (function () {
       }
     }
   }
+  var surfT = '', surfO = '';
   function surfScale(cam) {
-    var k = surfShown ? cam.mag / surfShown : 1;
-    LS.c.style.transformOrigin = '50% ' + (surfShownScy * 100).toFixed(2) + '%';
-    LS.c.style.transform = Math.abs(k - 1) > 0.0005 ? 'scale(' + k.toFixed(4) + ')' : '';
+    var k = surfShown ? cam.mag / surfShown : 1, org = '50% ' + (surfShownScy * 100).toFixed(2) + '%';
+    /* the close-up drifts very gently with the plant's sway, so the dive never goes still */
+    var dr = reduced ? 0 : swayAt(performance.now() / 1000) * 40;
+    var tf = (Math.abs(dr) > 0.05 ? 'translate(' + dr.toFixed(1) + 'px,' + (dr * 0.35).toFixed(1) + 'px) ' : '') + (Math.abs(k - 1) > 0.0005 ? 'scale(' + k.toFixed(4) + ')' : '');
+    if (org !== surfO) { LS.c.style.transformOrigin = org; surfO = org; }
+    if (tf !== surfT) { LS.c.style.transform = tf; surfT = tf; }
   }
   function renderSurface(cam, t, op) {
     var key = W + ':' + cam.mag.toFixed(4) + ':' + op.toFixed(3);
     surfFrame++;
     simDrops(t);
     if (op <= 0.001) {
-      if (surfShown !== 0 || surfCacheKey !== key) { LS.px.fill(0); LS.x.putImageData(LS.im, 0, 0); surfShown = 0; surfCacheKey = key; LS.c.style.transform = ''; }
+      if (surfShown !== 0 || surfCacheKey !== key) { LS.px.fill(0); LS.x.putImageData(LS.im, 0, 0); surfShown = 0; surfCacheKey = key; LS.c.style.transform = ''; surfT = ''; }
       SJ = null; return;
     }
     /* zoom rate, smoothed, in log-magnification per second */
@@ -1316,7 +1668,7 @@ if (PLAIN) (function () {
 
   /* ========================== scroll & loop ========================== */
   var U = 0, Ut = 0, Uv = 0, Uf = 0, NL = 6;
-  var ROT = 0, BLOOMC = 0, WATER_FR = 0.74, WATER_MURK = 0.78, FRONT_THETA;   /* FRONT_THETA is set when the petals are built */
+  var ROT = 0, BLOOMC = 0, ARC_FR = 0.74, ARC_Y = -0.42, FRONT_THETA;   /* FRONT_THETA is set when the petals are built */
   var SEG = [1, 1, 1, 1.55, 1.75];   /* scroll length of each stretch between camera keys: the deep dive gets more room */
   /* the scroll track: plateaus where the camera holds still (landing, cross-section, microscopic), travel in between */
   var STOP_U = { landing: 0, seeds: 3, micro: 5 };
@@ -1365,6 +1717,7 @@ if (PLAIN) (function () {
   /* first visit only: remembered on this device */
   function seen(k) { try { return localStorage.getItem('lotus.' + k) === '1'; } catch (e) { return false; } }
   function remember(k) { try { localStorage.setItem('lotus.' + k, '1'); } catch (e) {} }
+  try { localStorage.removeItem('lotus.lapse'); } catch (e) {}   /* left over from the old first-visit time-lapse */
   [].forEach.call(document.querySelectorAll('.mail'), function (b) {
     b.addEventListener('click', function () {
       var m = b.getAttribute('data-mail');
@@ -1389,14 +1742,14 @@ if (PLAIN) (function () {
   var IMG = {};
   function img(p) { if (!IMG[p.video]) { IMG[p.video] = new Image(); IMG[p.video].decoding = 'async'; IMG[p.video].src = p.video; } return IMG[p.video]; }
   function idle(fn) { (window.requestIdleCallback || function (f) { return setTimeout(f, 200); })(fn, { timeout: 4000 }); }
-  window.addEventListener('load', function () {
-    LOG.forEach(function (p, i) { setTimeout(function () { idle(function () { var im = img(p); if (im.decode) im.decode().catch(function () {}); }); }, 1200 + i * 400); });
-  });
+  /* a project's video is fetched only when its petal comes near the front (or its card opens) */
+  function warmVideo(p) { if (IMG[p.video]) return; idle(function () { var im = img(p); if (im.decode) im.decode().catch(function () {}); }); }
   function toScreen(cam, t, x, y, z) {
-    var sway = reduced ? 0 : (0.15 * Math.sin(t * 0.33) + 0.04 * Math.sin(t * 0.71)) * (1 - smooth(0, 1.2, U)) + 0.01 * Math.sin(t * 0.4);
+    var sway = swayAt(t);
     var yaw = cam.yaw + sway, pitch = cam.pitch, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag;
-    var rotE = ROT * (1 - smooth(0, 0.2, U));
+    var rotE = (ROT + TW) * (1 - smooth(0, 0.2, U));
+    if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }
     if (Math.abs(rotE) > 1e-4) { var rc = Math.cos(rotE), rs = Math.sin(rotE), rx0 = x * rc + z * rs; z = z * rc - x * rs; x = rx0; }
     x -= cam.T[0]; y -= cam.T[1]; z -= cam.T[2];
     var x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
@@ -1493,22 +1846,36 @@ if (PLAIN) (function () {
     if (dragJustTurned) return;
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = true; escAt = null;
     var hit = pick();
-    if (hit) { activate(hit); pinned = true; } else deactivate();
+    if (U < 0.05 && onFlower(e.clientX, e.clientY)) interact();
+    if (hit) { activate(hit); pinned = true; AUTO.card = false; stat('card-' + (hit.p.slug || hit.p.name), hit); } else if (!AUTO.card) deactivate();
   }, { passive: true });
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { deactivate(); escAt = [ptr.x, ptr.y]; }
     if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && U < 0.05 && !e.altKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); stepProject(e.key === 'ArrowRight' ? 1 : -1); }
   });
 
-  /* ---------------- the flower as a carousel ---------------- */
+  /* ---------------- the flower as a carousel ----------------
+     At rest it turns on its own, pausing on each project with its card open. A click or tap catches it;
+     after that the visitor turns it with real momentum: friction slows it, a soft magnetic pull settles
+     the nearest project in front, and the head wobbles back on its stem when it stops. */
   var CAR = TARGETS.filter(function (T) { return T.kind === 'petal'; });
   var rotV = 0, rotTarget = null, drag = null, dragJustTurned = false, userTurned = false, settled = true, pinned = false;
+  var TW = 0, TWV = 0, velS = 0, accS = 0, prevROT = 0, spinS = 0;   /* head twist on the stem, measured spin */
+  var AUTO = { phase: 'wait', t0: performance.now(), idleUntil: 0, card: false, leftAt: 0, catchT: 0, armed: false };
+  var IDLE_MS = 25000, PAUSE_MS = 4000, VMAX = 14;
   function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function frontAngle(T) { return wrapA(T.m.theta + ROT - FRONT_THETA); }
   function rotFor(T) { return ROT - frontAngle(T); }
   function frontT() { var b = null, bd = 9; CAR.forEach(function (T) { var d = Math.abs(frontAngle(T)); if (d < bd) { bd = d; b = T; } }); return b; }
+  /* the visitor has taken over: the self-turning waits 25 s after the last touch */
+  function interact() {
+    var now = performance.now();
+    AUTO.idleUntil = now + IDLE_MS;
+    if (AUTO.phase !== 'idle') { AUTO.card = false; AUTO.phase = 'idle'; }
+  }
   function stepProject(dir) {
     if (!CAR.length) return;
+    interact();
     /* step from where the flower is heading, not where it happens to be mid-turn */
     var base = rotTarget !== null ? rotTarget : ROT, fa = function (T) { return wrapA(T.m.theta + base - FRONT_THETA); };
     var order = CAR.slice().sort(function (a, b) { return fa(a) - fa(b); });
@@ -1517,13 +1884,24 @@ if (PLAIN) (function () {
     rotTarget = base - fa(nx); if (nx === cur) rotTarget = base + (dir > 0 ? -1 : 1) * Math.PI * 2 / Math.max(1, CAR.length);
     rotV = 0; userTurned = true; settled = false;
   }
-  function turnTo(T, instant) { rotTarget = rotFor(T); if (instant) ROT = rotTarget; rotV = 0; userTurned = true; settled = false; }
+  function turnTo(T, instant) { rotTarget = rotFor(T); if (instant) { ROT = rotTarget; prevROT = ROT; } rotV = 0; userTurned = true; settled = false; }
   var stageEl2 = document.querySelector('.stage');
   stageEl2.style.touchAction = 'pan-y';
+  function onFlower(x, y) {   /* is this screen point on or near the flower? */
+    var c = flowerC; if (!c) return false;
+    return Math.hypot((x - c[0]) / c[2], (y - c[1]) / (c[2] * 0.8)) < 1;
+  }
+  var flowerC = null;
   window.addEventListener('pointerdown', function (e) {
     if (U > 0.05 || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (reel.contains(e.target) || e.target.closest('a,button,.foot')) return;
-    drag = { x0: e.clientX, y0: e.clientY, rot0: ROT, lastX: e.clientX, lastT: performance.now(), v: 0, moved: false, touch: e.pointerType !== 'mouse', id: e.pointerId };
+    if (reel.contains(e.target) || e.target.closest('a,button,.foot,.tilt')) return;
+    /* a hand on the flower: it stops turning */
+    if (onFlower(e.clientX, e.clientY)) {
+      var spinning = Math.abs(rotV) > 0.4 || AUTO.phase === 'move';
+      interact(); AUTO.catchT = performance.now();
+      rotTarget = null; AUTO.armed = true; userTurned = true; settled = false;
+    }
+    drag = { x0: e.clientX, y0: e.clientY, rot0: ROT, lastX: e.clientX, lastT: performance.now(), v: 0, hist: [], moved: false, touch: e.pointerType !== 'mouse', id: e.pointerId };
     dragJustTurned = false;
   }, { passive: true });
   window.addEventListener('pointermove', function (e) {
@@ -1534,46 +1912,115 @@ if (PLAIN) (function () {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   /* a vertical swipe scrolls the dive */
         if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) drag.moved = true;
       } else if (Math.abs(dx) > 5) drag.moved = true;
-      if (drag.moved) { drag.x0 = e.clientX; dx = 0; rotTarget = null; rotV = 0; userTurned = true; settled = false; if (G.phase !== 'done') endGuide(); document.body.style.cursor = 'grabbing'; }
+      if (drag.moved) {
+        drag.x0 = e.clientX; drag.rot0 = ROT; dx = 0; rotTarget = null; rotV = 0; userTurned = true; settled = false; interact();
+        if (G.phase !== 'done') endGuide(); document.body.style.cursor = 'grabbing';
+      }
       else return;
     }
     var k = 2.6 / Math.max(320, window.innerWidth), now = performance.now(), dt = Math.max(8, now - drag.lastT) / 1000;
     ROT = drag.rot0 + dx * k;
-    drag.v = drag.v * 0.6 + ((e.clientX - drag.lastX) * k / dt) * 0.4;
+    drag.hist.push([now, ROT]); while (drag.hist.length > 2 && now - drag.hist[0][0] > 90) drag.hist.shift();
     drag.lastX = e.clientX; drag.lastT = now;
   }, { passive: true });
   window.addEventListener('pointerup', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.moved) { rotV = reduced ? 0 : clamp(drag.v, -9, 9); dragJustTurned = true; setTimeout(function () { dragJustTurned = false; }, 0); document.body.style.cursor = ''; }
+    if (drag.moved) {
+      /* a finger that stopped before letting go throws nothing */
+      /* the throw: how fast it was turning over the last moment before letting go */
+      var nowU = performance.now(), hs = drag.hist, held = nowU - drag.lastT > 90, v = 0;
+      if (hs.length >= 2) { var h0 = hs[0], h1 = hs[hs.length - 1]; v = (h1[1] - h0[1]) / Math.max(0.016, (h1[0] - h0[0]) / 1000); }
+      rotV = reduced || held ? 0 : clamp(v, -VMAX, VMAX); AUTO.armed = true; interact();
+      dragJustTurned = true; setTimeout(function () { dragJustTurned = false; }, 0); document.body.style.cursor = '';
+    }
     drag = null;
   }, { passive: true });
   window.addEventListener('pointercancel', function () { drag = null; document.body.style.cursor = ''; });
 
-  function carousel(dt) {
+  function settleOn(T, byVisitor) {
+    settled = true;
+    if (!T) return;
+    activate(T); pinned = true;
+    if (byVisitor) { setHash(T.p.slug); if (deepSettle) { deepSettle = false; return; } stat('card-' + T.p.slug, T); if (navigator.vibrate && !/iPhone|iPad|iPod/.test(navigator.userAgent) && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(12); } catch (e) {} } }
+  }
+  function carousel(dt, now) {
+    if (dt <= 0) dt = 0.016;
     if (U > 0.002) {                       /* home angle before the dive goes in */
       var home = Math.round(ROT / (Math.PI * 2)) * Math.PI * 2;
-      rotTarget = home; rotV = 0; userTurned = false;
+      rotTarget = home; rotV = 0; userTurned = false; AUTO.armed = false;
+      if (AUTO.phase !== 'idle') { AUTO.phase = 'idle'; AUTO.card = false; }
+      AUTO.idleUntil = Math.max(AUTO.idleUntil, now + 1500);
     }
-    if (drag && drag.moved) return;
-    if (rotTarget === null) {
-      if (Math.abs(rotV) > 0.7) { ROT += rotV * dt; rotV *= Math.exp(-dt * 2.6); return; }
-      if (!userTurned) return;
-      var ft = frontT(); if (ft) rotTarget = ROT + (rotFor(ft) - ROT);
+    var dragging = drag && drag.moved;
+    /* --- the self-turning --- */
+    var hoverFlower = !ptr.touch && ptr.x > -999 && onFlower(ptr.x, ptr.y);
+    if (hoverFlower) AUTO.leftAt = now;
+    var autoOK = !reduced && U < 0.01 && G.phase === 'done' && !dragging && CAR.length > 1;
+    if (AUTO.phase === 'wait' && autoOK && now - AUTO.t0 > 1400) { AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.dir = 1; }
+    if (AUTO.phase === 'idle' && autoOK && now > AUTO.idleUntil && Math.abs(rotV) < 0.05 && rotTarget === null && !hoverFlower && now - AUTO.leftAt > 1500) {
+      AUTO.phase = 'move'; AUTO.dir = 1; AUTO.next = null;
     }
-    if (rotTarget !== null) {
-      if (reduced) { ROT = rotTarget; rotV = 0; }
-      else { var Kc = 34, Cc = 2 * Math.sqrt(Kc); rotV += ((rotTarget - ROT) * Kc - rotV * Cc) * dt; ROT += rotV * dt; }
-      var near = Math.abs(rotTarget - ROT) < 0.1 && Math.abs(rotV) < 0.8, done = Math.abs(rotTarget - ROT) < 0.003 && Math.abs(rotV) < 0.03;
-      if (near || done) {
-        if (done) { ROT = rotTarget; rotV = 0; rotTarget = null; }
-        if (userTurned && !settled && U < 0.01) {
-          settled = true;
-          var T = frontT();
-          if (T) { activate(T); pinned = true; setHash(T.p.slug); }
+    if (!autoOK && AUTO.phase !== 'idle' && AUTO.phase !== 'wait') { AUTO.phase = 'idle'; AUTO.idleUntil = now + (U > 0.002 ? 1500 : 4000); }
+    if (AUTO.phase === 'pause' || AUTO.phase === 'move') {
+      /* the torch resting on the flower holds it still */
+      if (hoverFlower || now - AUTO.leftAt < 1200) {
+        AUTO.held = true; AUTO.p0 = (AUTO.p0 || now) + dt * 1000;
+        if (AUTO.phase === 'move') { rotV *= Math.exp(-dt * 4); ROT += rotV * dt; }
+      } else {
+        AUTO.held = false;
+        if (AUTO.phase === 'pause') {
+          var ft0 = frontT();
+          if (!active || (AUTO.card && active !== ft0)) { if (ft0) { activate(ft0); pinned = true; AUTO.card = true; } }
+          if (now - AUTO.p0 > PAUSE_MS) {
+            /* on to the next project, always turning the same way */
+            var order = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), cur = frontT(), i = order.indexOf(cur);
+            AUTO.next = order[(i - AUTO.dir + order.length) % order.length];
+            AUTO.goal = ROT - frontAngle(AUTO.next);
+            AUTO.phase = 'move';
+            if (AUTO.card && active) deactivate(); AUTO.card = false;
+          }
         }
-        if (done) userTurned = false;
+        if (AUTO.phase === 'move') {
+          if (!AUTO.next) { var o2 = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), c2 = frontT(); AUTO.next = Math.abs(frontAngle(c2)) > 0.15 ? c2 : o2[(o2.indexOf(c2) - AUTO.dir + o2.length) % o2.length]; AUTO.goal = ROT - frontAngle(AUTO.next); }
+          /* a slow, eased turn: a soft critically damped pull */
+          var Ka = 5.5, Ca = 2 * Math.sqrt(Ka), err = AUTO.goal - ROT;
+          rotV += (err * Ka - rotV * Ca) * dt; rotV = clamp(rotV, -1.1, 1.1); ROT += rotV * dt;
+          if (Math.abs(err) < 0.02 && Math.abs(rotV) < 0.12) { AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.next = null; }
+        }
+      }
+    } else if (!dragging) {
+      /* --- the visitor's flower: momentum, friction, a magnetic settle --- */
+      if (now - AUTO.catchT < 160) { rotV *= Math.exp(-dt * 30); }   /* caught in the hand */
+      if (rotTarget === null) {
+        if (reduced) rotV = 0;
+        var sp = Math.abs(rotV);
+        if (sp > 1.3) {
+          var dec = 0.45 * sp + 0.6;             /* air drag plus a little friction in the stem */
+          rotV = Math.sign(rotV) * Math.max(0, sp - dec * dt); ROT += rotV * dt;
+        } else if (AUTO.armed || userTurned) {
+          var ft = frontT(); if (ft) { rotTarget = ROT - frontAngle(ft); }
+          AUTO.armed = false; userTurned = true; settled = false;
+        } else if (sp > 0) { rotV *= Math.exp(-dt * 6); ROT += rotV * dt; if (Math.abs(rotV) < 0.01) rotV = 0; }
+      }
+      if (rotTarget !== null) {
+        if (reduced) { ROT = rotTarget; rotV = 0; }
+        else { var Kc = 22, Cc = 2 * 0.72 * Math.sqrt(Kc); rotV += ((rotTarget - ROT) * Kc - rotV * Cc) * dt; ROT += rotV * dt; }
+        var near = Math.abs(rotTarget - ROT) < 0.1 && Math.abs(rotV) < 0.8, done = Math.abs(rotTarget - ROT) < 0.003 && Math.abs(rotV) < 0.03;
+        if (near || done) {
+          if (done) { ROT = rotTarget; rotV = 0; rotTarget = null; }
+          if (userTurned && !settled && U < 0.01) settleOn(frontT(), true);
+          if (done) userTurned = false;
+        }
       }
     }
+    /* --- what the turning does to the plant: the head twists on its stem and wobbles back; petals trail and open --- */
+    var vel = (ROT - prevROT) / dt; prevROT = ROT;
+    var acc = (vel - velS) / dt; velS += (vel - velS) * Math.min(1, dt * 14);
+    accS += (clamp(acc, -60, 60) - accS) * Math.min(1, dt * 10);
+    if (reduced) { TW = 0; TWV = 0; spinS = 0; return; }
+    var Kt = 26, Ct = 2 * 0.2 * Math.sqrt(Kt);
+    TWV += (-Kt * TW - Ct * TWV - accS * 0.16) * dt; TW = clamp(TW + TWV * dt, -0.16, 0.16);
+    spinS += (velS - spinS) * Math.min(1, dt * 6);
   }
   function setHash(slug) { try { if (slug) history.replaceState(null, '', '#' + slug); } catch (e) {} }
 
@@ -1585,7 +2032,7 @@ if (PLAIN) (function () {
     var show = 1 - smooth(0.01, 0.08, U);
     arcEl.style.opacity = show.toFixed(2);
     if (show < 0.01 || !CAR.length) return;
-    var cx = vw / 2, cy = vh * WATER_FR + 12, R = Math.min(140, vw * 0.16), ft = frontT();
+    var cx = vw / 2, cy = vh * ARC_FR, R = Math.min(140, vw * 0.16), ft = frontT();
     CAR.forEach(function (T, i) {
       var a = frontAngle(T), x = cx + Math.sin(a) * R, y = cy - Math.cos(a) * 10 + 10, back = Math.cos(a) < 0;
       var d = ARCD[i];
@@ -1604,7 +2051,7 @@ if (PLAIN) (function () {
     document.getElementById('cName').textContent = p.name;
     document.getElementById('cDesc').textContent = p.desc || '';
     var f = document.getElementById('cFacts'); f.textContent = '';
-    (p.facts || []).forEach(function (x, i) { if (i) { var sep = document.createElement('i'); sep.textContent = '\u00b7'; f.appendChild(sep); } f.appendChild(document.createTextNode(x)); });
+    factsFor(p).forEach(function (x, i) { if (i) { var sep = document.createElement('i'); sep.textContent = '\u00b7'; f.appendChild(sep); } f.appendChild(document.createTextNode(x)); });
     var l = document.getElementById('cLinks'); l.textContent = '';
     (p.links || []).forEach(function (k) {
       var a = document.createElement('a'); a.href = k.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -1613,6 +2060,7 @@ if (PLAIN) (function () {
       l.appendChild(a);
     });
   }
+  function factsFor(p) { var f = (p.facts || []).slice(); if (p.pushed) f.push(ago(p.pushed)); return f; }
   function measure() { reelW = reel.offsetWidth || reelW; reelH = reel.offsetHeight || reelH; tagW = tag.offsetWidth; tagH = tag.offsetHeight; }
   function stopVis(kind) {
     if (kind === 'petal') return 1 - smooth(0.12, 0.3, U);
@@ -1639,8 +2087,15 @@ if (PLAIN) (function () {
     return ptr.x > rPos[0] - 14 && ptr.x < rPos[0] + reelW + 14 && ptr.y > rPos[1] - 14 && ptr.y < rPos[1] + reelH + tagH + 34;
   }
   var rPos = [0, 0];
+  function sizeCard() {
+    var vw = window.innerWidth, bw = 462;
+    if (vw >= 700 && flowerC) { var room = vw / 2 - flowerC[2] * 0.62 - 20; bw = Math.round(clamp(room, 300, 462)); }
+    if (vw < 700) bw = Math.round(Math.min(330, vw * 0.8));
+    if (reel.sBw !== bw) { reel.style.setProperty('--bw', bw + 'px'); reel.sBw = bw; }
+  }
   function activate(T) {
     if (active === T) return;
+    if (T.kind === 'petal') sizeCard();
     if (active && active.kind === 'seed') active.nm.classList.remove('hot');
     active = T; img(T.p);
     fillCard(T.p);
@@ -1681,7 +2136,6 @@ if (PLAIN) (function () {
   window.addEventListener('pointerdown', function () { if (G.phase !== 'done') endGuide(); }, { passive: true });
   function guide(now) {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (LAPSE.waiting || LAPSE.on) { G.t0 = now; G.nudgeAt = now + 8000; return; }
     if (G.phase === 'wait' && now - G.t0 > 1000 && leadT && leadT.pts.length && U < 0.05) {
       if (finePointer) { G.phase = 'move'; G.m0 = now; G.from = [vw * 0.18, vh * 0.92]; ghost.classList.add('on'); }
       else { G.phase = 'pulse'; G.m0 = now; }
@@ -1692,7 +2146,7 @@ if (PLAIN) (function () {
       ghost.style.transform = 'translate(' + gx.toFixed(0) + 'px,' + gy.toFixed(0) + 'px)';
       if (G.phase === 'move' && e >= 1) { G.phase = 'rest'; G.r0 = now; G.byGhost = true; activate(leadT); }
       if (G.phase === 'rest' && now - G.r0 > 2200) { G.phase = 'fade'; G.f0 = now; ghost.classList.remove('on'); }
-      if (G.phase === 'fade' && now - G.f0 > 500) { if (G.byGhost && active === leadT && ptr.x < -999) deactivate(); G.phase = 'done'; remember('ghost'); beat(now); }
+      if (G.phase === 'fade' && now - G.f0 > 500) { if (G.byGhost && active === leadT && ptr.x < -999) deactivate(); G.phase = 'done'; remember('ghost'); }
     }
     if (G.phase === 'pulse') {
       /* phones: the project petals pulse once in turn, and a tap icon sits by the lead petal */
@@ -1700,500 +2154,95 @@ if (PLAIN) (function () {
       pt.forEach(function (T, i) { var c = el - i * 450; T.m.pulse = c > 0 && c < 700 ? Math.sin(c / 700 * Math.PI) : 0; });
       if (leadT.tip) { taphint.style.transform = 'translate(' + (leadT.tip[0] + 6).toFixed(0) + 'px,' + (leadT.tip[1] - 10).toFixed(0) + 'px)'; taphint.classList.add('on'); }
       if (el > pt.length * 450 + 700) pt.forEach(function (T) { T.m.pulse = 0; });
-      if (el > 6000) { taphint.classList.remove('on'); G.phase = 'done'; remember('ghost'); beat(now); }
+      if (el > 6000) { taphint.classList.remove('on'); G.phase = 'done'; remember('ghost'); }
     }
     /* the scroll nudge: after one project has been watched, or 8 s */
     if (G.nudge === 'wait' && !scrolled && G.phase !== 'move' && G.phase !== 'rest' && (watchedOne || now > G.nudgeAt)) {
       G.nudge = 'on'; hint.classList.add('on'); if (!reduced) flowerEl2.classList.add('breath');
     }
   }
-  /* the guide's last beat: the flower turns a few degrees sideways and back, to say it can be turned */
-  var BEAT = null;
-  function beat(now) { if (!reduced && !userTurned && !drag && U < 0.02 && CAR.length > 1) BEAT = { t0: now + 250, base: ROT }; }
-  function beatStep(now) {
-    if (!BEAT) return;
-    if (userTurned || (drag && drag.moved) || U > 0.02) { BEAT = null; return; }
-    var e = (now - BEAT.t0) / 1500; if (e < 0) return;
-    if (e >= 1) { ROT = BEAT.base; BEAT = null; return; }
-    ROT = BEAT.base + 0.14 * Math.sin(Math.PI * e) * Math.sin(Math.PI * e);
-  }
   /* deep links: #slug opens the flower turned to that project, card playing, no first-visit guide */
   function slugT(h) { h = decodeURIComponent((h || '').replace(/^#/, '')).toLowerCase(); return h ? CAR.filter(function (T) { return T.p.slug === h; })[0] || null : null; }
-  var DEEP = slugT(location.hash);
-  if (DEEP) { G.phase = 'done'; turnTo(DEEP, true); }
-  window.addEventListener('hashchange', function () { var T = slugT(location.hash); if (T && U < 0.05) { if (G.phase !== 'done') endGuide(); turnTo(T, reduced); } });
+  var DEEP = slugT(location.hash), deepSettle = !!DEEP;
+  if (DEEP) { G.phase = 'done'; turnTo(DEEP, true); interact(); stat('deep-' + DEEP.p.slug); }
+  window.addEventListener('hashchange', function () { var T = slugT(location.hash); if (T && U < 0.05) { if (G.phase !== 'done') endGuide(); interact(); turnTo(T, reduced); } });
 
-  /* ======================= the pond: the GitHub around the lotus ======================= */
-  var pondEl = document.getElementById('pond'), mudEl = document.getElementById('mud');
-  var PFAR = document.getElementById('pFar'), PMID = document.getElementById('pMid'), PFX = document.getElementById('pFx'), PFX2 = document.getElementById('pFx2');
-  var MDIM = document.getElementById('mDim'), MLIT = document.getElementById('mLit');
-  var farX = PFAR.getContext('2d'), midX = PMID.getContext('2d'), fxX = PFX.getContext('2d'), fx2X = PFX2.getContext('2d');
-  var mdX = MDIM.getContext('2d'), mlX = MLIT.getContext('2d');
-  var REFL = document.createElement('canvas'), rfX = REFL.getContext('2d');
-  var GARDEN = null, PL = null, pondRot = null, pondDirty = true, mudRot = null, mudDirty = true, lightKey = '', fxLast = 0, pondT0 = performance.now();
-  var LIGHT = null, RIPPLES = [], lastRip = 0, pondVisS = '', mudLitOn = 0, mudLitTo = 0, mudPt = null, pressT = null;
-  var LAPSE = { on: false, waiting: false, t0: 0, dur: 2300, p: 1 };
-  var nightClose = 0;
-
-  function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
-  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-  function rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a === undefined ? 1 : a) + ')'; }
-
-  /* ---- New York light and the moon ---- */
-  function nyHour() {
-    var fh = PROF && /[?&]nyh=([\d.]+)/.exec(location.search); if (fh) return +fh[1];
-    try {
-      var h = 0, m = 0;
-      new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (p) {
-        if (p.type === 'hour') h = +p.value % 24; if (p.type === 'minute') m = +p.value;
-      });
-      return h + m / 60;
-    } catch (e) { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+  /* ---------------- GitHub activity on the cards: read once from garden.json, written daily by the Action ---------------- */
+  function ago(ms) {
+    var d = Math.floor((Date.now() - ms) / 864e5);
+    return d <= 0 ? 'updated today' : d === 1 ? 'updated yesterday' : d < 60 ? 'updated ' + d + ' days ago' : d < 730 ? 'updated ' + Math.round(d / 30) + ' months ago' : 'updated ' + Math.round(d / 365) + ' years ago';
   }
-  function lightAt(h) {
-    var day = smooth(6.5, 9.5, h) * (1 - smooth(16.5, 19.5, h));
-    var dawn = Math.exp(-Math.pow((h - 6.4) / 1.2, 2)), dusk = Math.exp(-Math.pow((h - 18.8) / 1.2, 2));
-    var night = clamp(1 - day - 0.7 * (dawn + dusk), 0, 1);
-    var water = mix(mix([5, 8, 11], [11, 17, 22], day), [16, 12, 16], dawn * 0.6 + dusk * 0.4);
-    var tint = mix(mix([0.78, 0.86, 1.0], [0.9, 1.0, 1.08], day), [1.08, 0.92, 0.95], Math.max(dawn, dusk) * 0.8);
-    return { h: h, day: day, dawn: dawn, dusk: dusk, night: night, water: water, tint: tint, mist: 0.05 + 0.2 * dawn + 0.05 * day + 0.06 * dusk, moon: 1 - 0.75 * day, close: 0.07 * smooth(0.5, 1, night) };
-  }
-  function moonPhase() { var syn = 29.530588853, p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % syn) / syn; return p < 0 ? p + 1 : p; }
-
-  /* ---- garden.json becomes plants, cover, seeds, koi and dragonflies ---- */
-  function buildGarden(g) {
-    var out = { plants: [], seeds: [], cover: [], years: [], koi: 0, flies: [], top: null, ok: false, rMax: 0.6 };
-    var DAY = 864e5, now = Date.now();
-    if (!g || !g.generated || now - Date.parse(g.generated) > 14 * DAY || !g.repos) return out;
-    var LOGK = {};
-    LOG.forEach(function (p) { if (p.repo) { var k = (p.facts || [])[0]; LOGK[p.repo.split('/').pop().toLowerCase()] = /^(game|research|tool)$/.test(k) ? k : null; } });
-    function state(r) { var age = (now - Date.parse(r.pushed || r.created)) / DAY; return age <= 31 ? 'bloom' : age <= 365 ? 'closed' : 'pod'; }
-    var own = [], con = [];
-    g.repos.forEach(function (r) {
-      if (r.fork && !r.commits) { out.seeds.push({ name: r.name, h: hsh(r.name) }); return; }
-      own.push(r);
-    });
-    (g.contributions || []).forEach(function (r) { con.push(r); });
-    own.sort(function (a, b) { return Date.parse(a.created) - Date.parse(b.created); });
-    var n = own.length + con.length, sparse = own.length < 7;
-    var rMin = 0.3, rMax = sparse ? 0.45 + 0.07 * own.length : 0.6 + 1.85 * smooth(6, 36, own.length);
-    out.rMax = rMax + (con.length ? 0.32 : 0);
-    function mk(r, i, m, contribution) {
-      var base = LOGK[(r.name || '').split('/').pop().toLowerCase()] || r.kind;
-      var sp = (!contribution && (r.live || r.release)) ? 'lotus' : base === 'game' ? 'reed' : base === 'research' ? 'bud' : 'pad';
-      var h = hsh(r.name), a, rad;
-      if (contribution) { a = (i / Math.max(1, m)) * Math.PI * 2 + h * 0.5; rad = rMax + 0.12 + 0.2 * h; }
-      else if (sparse) {
-        /* a small, deliberate cluster near the stem, in front of the flower */
-        var side = i % 2 ? 1 : -1; a = Math.PI + side * (0.55 + 0.42 * Math.floor(i / 2)) + (h - 0.5) * 0.2; rad = rMin + 0.16 * Math.floor(i / 2) + 0.1 * h;
-      } else {
-        var rank = i / Math.max(1, m - 1);   /* oldest at the edges */
-        a = i * 2.39996 + (h - 0.5) * 0.5; rad = rMin + (rMax - rMin) * Math.pow(1 - rank, 0.85);
-      }
-      var st = state(r);
-      if (st === 'pod') out.seeds.push({ name: r.name, h: h * 0.97 + 0.01, plant: true });
-      return { name: r.name, sp: sp, st: st, a: a, r: rad, h: h, size: clamp(0.55 + 0.3 * Math.log10(1 + (r.commits || 0)), 0.55, 1.55),
-        t: Date.parse(r.created), contribution: !!contribution, stars: contribution || r.fork ? 0 : (r.stars || 0) };
-    }
-    own.forEach(function (r, i) { out.plants.push(mk(r, i, own.length, false)); });
-    con.forEach(function (r, i) { out.plants.push(mk(r, i, con.length, true)); });
-    /* real order of appearance for the time-lapse */
-    var ord = out.plants.slice().sort(function (a, b) { return a.t - b.t; });
-    ord.forEach(function (p, i) { p.rank = ord.length > 1 ? i / (ord.length - 1) : 0; });
-    /* stars become dragonflies near their plant (capped, so a famous upstream can't swarm the pond) */
-    var nf = 0;
-    out.plants.forEach(function (p) {
-      if (!p.stars) return;
-      var k = Math.min(2, 1 + Math.floor(Math.log10(p.stars)));
-      for (var j = 0; j < k && nf < 8; j++, nf++) out.flies.push({ p: p, ph: hsh(p.name + j) * 6.28, sp: 0.6 + hsh(j + p.name) * 0.5 });
-    });
-    /* weekly contributions become ground cover, denser in busy weeks; recent weeks lie closer to the stem */
-    var wk = (g.weeks || []).filter(function (w) { return w[1] > 0; }), total = 0;
-    wk.forEach(function (w, i) {
-      var c = w[1], rec = wk.length > 1 ? i / (wk.length - 1) : 1, h = hsh(w[0]);
-      var cnt = Math.min(70, Math.round(3 + 5 * Math.sqrt(c))); if (total + cnt > 650) cnt = Math.max(0, 650 - total); total += cnt;
-      var a = h * Math.PI * 2, rad = rMin + (rMax - rMin) * (0.15 + 0.8 * (1 - rec)) + 0.08, spread = 0.1 + 0.025 * Math.sqrt(c), pts = [];
-      for (var k = 0; k < cnt; k++) {
-        var u = hsh(w[0] + 'u' + k), v = hsh(w[0] + 'v' + k), q = Math.sqrt(u) * spread, b = v * Math.PI * 2;
-        pts.push([Math.cos(a) * 0 + Math.sin(a) * rad + Math.cos(b) * q, Math.cos(a) * rad + Math.sin(b) * q * 0.8, hsh(w[0] + 'k' + k)]);
-      }
-      out.cover.push({ pts: pts, busy: c, rank: rec, t: Date.parse(w[0]) });
-    });
-    var ys = Object.keys(g.years || {}).sort();
-    ys.forEach(function (y) { if (g.years[y] > 0) out.years.push([y, g.years[y]]); });
-    var kc = typeof g.collaborators === 'number' ? g.collaborators : own.reduce(function (s, r) { return s + (r.fork ? 0 : Math.min(3, r.collaborators || 0)); }, 0);
-    out.koi = Math.min(12, kc);
-    if (g.topThisWeek) out.top = { name: g.topThisWeek, h: hsh(g.topThisWeek) };
-    out.ok = true;
-    return out;
-  }
-
-  /* ---- layout: where the waterline, horizon, cutaway and mud sit on this screen ---- */
-  function layout() {
-    var vw = window.innerWidth, k = vw / W, cam0 = camAt(0, 0);
-    var sb = toScreen(cam0, 0, 0, -0.72, 0);
-    var yw = clamp(sb[1] / k, H * 0.5, H * 0.82), cx = sb[0] / k;
-    var hz = yw - 0.17 * H, cut = Math.min(H - 6, yw + 0.12 * H), mudTop = cut + Math.max(0.035 * H, (H - cut) * 0.36);
-    var kx = W * (vw < 700 ? 0.36 : 0.29);
-    var rM = GARDEN ? Math.max(0.6, GARDEN.rMax) : 0.6, dmin = (yw - hz) / (cut - hz - 3);
-    PL = { k: k, cx: cx, yw: yw, hz: hz, cut: cut, mudTop: mudTop, rhY: mudTop + (H - mudTop) * 0.38, kx: kx, fq: (1 - dmin) / (rM + 0.15), W: W, H: H };
-    WATER_FR = yw / H;
-    [PMID, PFX, PFX2, MDIM, MLIT].forEach(function (c) { c.width = W; c.height = H; });
-    PFAR.width = Math.ceil(W / 2); PFAR.height = Math.ceil(H / 2);
-    REFL.width = W; REFL.height = Math.ceil(yw);
-    pondDirty = mudDirty = true;
-  }
-  function rotNow() { return ROT * (1 - smooth(0, 0.2, U)); }
-  function proj(x, z, R) {
-    var rc = Math.cos(R), rs = Math.sin(R), xr = x * rc + z * rs, zr = z * rc - x * rs;
-    var d = zr >= 0 ? 1 + zr : 1 + zr * PL.fq, s = 1 / d;
-    return [PL.cx + xr * PL.kx * s, PL.hz + (PL.yw - PL.hz) * s, s, zr, xr];
-  }
-  function plantPos(p, R) {
-    var rr = p.r, ext = 0;
-    if (p.contribution && LAPSE.on) ext = (1 - smooth(p.rank * 0.6 + 0.1, p.rank * 0.6 + 0.45, LAPSE.p)) * 0.9;   /* contributions drift in from the edge */
-    return proj(Math.sin(p.a) * (rr + ext), Math.cos(p.a) * (rr + ext), R);
-  }
-
-  /* ---- pixel sprites; (x, y) is where the plant meets the water ---- */
-  function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); }
-  function shade(col, s, L, d) { /* far things sink into the water colour */
-    var f = clamp(Math.pow(s, 0.8) * 0.95, 0.12, 1), c = mix(L.water, col, f);
-    return rgb([c[0] * L.tint[0], c[1] * L.tint[1], c[2] * L.tint[2]], d === undefined ? 1 : d);
-  }
-  var PCOL = { stalk: [46, 70, 46], pad: [34, 60, 40], padHi: [52, 84, 56], padDead: [70, 58, 40], reed: [58, 82, 50], tail: [92, 62, 40],
-    fluff: [128, 116, 98], bud: [176, 104, 132], lily: [192, 184, 188], pink: [206, 122, 156], pinkHi: [232, 176, 198], pod: [104, 84, 52], podDot: [48, 38, 24], gold: [210, 170, 70] };
-  function drawPlant(c, p, x, y, s, L, grow, sc) {
-    if (grow <= 0) return;
-    x *= sc; y *= sc; s *= sc;
-    var z = s * p.size * grow, hh = Math.max(2, Math.round(13 * z)), col = function (k, a) { return shade(PCOL[k], s / sc, L, a); };
-    var st = grow < 0.85 ? 'closed' : p.st;
-    if (p.sp === 'pad') {
-      var n = 1 + Math.round(p.h * 2), wpad = Math.max(2, Math.round(7 * z));
-      for (var i = 0; i < n; i++) {
-        var ox = (i - (n - 1) / 2) * wpad * 0.9 + (hsh(p.name + i) - 0.5) * wpad, oy = (i % 2) * Math.max(1, wpad * 0.18);
-        var pw = Math.max(2, Math.round(wpad * (0.75 + 0.35 * hsh(p.name + 'w' + i)))), ph = Math.max(1, Math.round(pw * 0.32));
-        px(c, x + ox - pw / 2, y + oy - ph, pw, ph, col(st === 'pod' ? 'padDead' : 'pad'));
-        px(c, x + ox - pw / 2 + 1, y + oy - ph, Math.max(1, pw - 2), 1, col(st === 'pod' ? 'padDead' : 'padHi'));
-        if (pw > 3) px(c, x + ox + pw * 0.15, y + oy - ph, 1, ph, col('stalk'));   /* the notch */
-      }
-      if (st === 'bloom') { var fw = Math.max(1, Math.round(2 * z)); px(c, x - fw / 2, y - hh * 0.35 - fw, fw + 1, fw, col('lily')); px(c, x, y - hh * 0.35 - fw, 1, 1, col('gold')); }
-      else if (st === 'closed' && z > 0.5) { px(c, x, y - hh * 0.5, 1, Math.round(hh * 0.5), col('stalk')); px(c, x - 0.5, y - hh * 0.5 - 2, 2, 2, col('bud')); }
-      else if (st === 'pod') { px(c, x, y - hh * 0.6, 1, Math.round(hh * 0.6), col('stalk')); pod(c, x, y - hh * 0.6, z, col); }
-      return;
-    }
-    if (p.sp === 'reed') {
-      var m = 3 + Math.round(p.h * 3);
-      for (var j = 0; j < m; j++) {
-        var rx = x + (j - (m - 1) / 2) * Math.max(1, 2 * z), rh = Math.round(hh * (0.65 + 0.45 * hsh(p.name + 'r' + j))), lean = (hsh(p.name + 'l' + j) - 0.5) * 2;
-        for (var yy = 0; yy < rh; yy++) px(c, rx + lean * yy / rh * 2, y - yy, 1, 1, col('reed'));
-        if (j % 2 === 0 && st !== 'closed') {
-          var tx = rx + lean * 2, th = Math.max(2, Math.round(3 * z));
-          px(c, tx - (z > 0.8 ? 0.5 : 0), y - rh - th * 0.4, z > 0.8 ? 2 : 1, th, col(st === 'pod' ? 'fluff' : 'tail'));
-        }
-      }
-      return;
-    }
-    /* stalked flowers: research buds and the small live-site lotuses */
-    px(c, x, y - hh, 1, hh, col('stalk'));
-    var pw2 = Math.max(2, Math.round(6 * z)); px(c, x - pw2 * 0.8, y - 1, pw2, 1, col('pad'));
-    var top = y - hh;
-    if (st === 'pod') { pod(c, x, top, z, col); return; }
-    if (p.sp === 'bud') {
-      if (st === 'bloom') { var r = Math.max(1, Math.round(2.2 * z)); px(c, x - r, top - 1, 2 * r + 1, 1, col('lily')); px(c, x - r + 1, top - 2, 2 * r - 1, 1, col('lily')); px(c, x, top - 3, 1, 1, col('lily')); px(c, x, top - 1, 1, 1, col('gold')); }
-      else { var bh = Math.max(2, Math.round(3.5 * z)); px(c, x - (z > 0.9 ? 0.5 : 0), top - bh, z > 0.9 ? 2 : 1, bh, col('bud')); }
-      return;
-    }
-    /* small lotus, never rivalling the main one */
-    if (st === 'bloom') {
-      var lw = Math.max(2, Math.round(3 * z));
-      px(c, x - lw, top - 1, 2 * lw + 1, 1, col('pink')); px(c, x - lw + 1, top - 2, 2 * lw - 1, 1, col('pinkHi'));
-      px(c, x - lw, top - 3, 1, 2, col('pink')); px(c, x + lw, top - 3, 1, 2, col('pink')); px(c, x, top - 3, 1, 1, col('gold'));
-    } else { var b2 = Math.max(2, Math.round(4 * z)); px(c, x - 0.5, top - b2, 2, b2, col('pink')); px(c, x, top - b2 - 1, 1, 1, col('pinkHi')); }
-  }
-  function pod(c, x, y, z, col) {
-    var w = Math.max(2, Math.round(3 * z));
-    px(c, x - w / 2, y - 2, w + 1, 2, col('pod')); if (w > 2) px(c, x - w / 2 + 1, y - 2, 1, 1, col('podDot')); px(c, x - w / 2 + 1, y, w - 1, 1, col('pod'));
-  }
-
-  /* ---- static layers: water, sky reflections, plants and ground cover; redrawn only when the pond changes ---- */
-  function drawPond() {
-    var L = LIGHT, R = rotNow(), g = GARDEN || { plants: [], cover: [] }, lp = LAPSE.on ? LAPSE.p : 1;
-    farX.clearRect(0, 0, PFAR.width, PFAR.height); midX.clearRect(0, 0, W, H);
-    /* the water: almost black, slightly lighter toward the horizon */
-    var gr = farX.createLinearGradient(0, PL.hz / 2, 0, PL.cut / 2);
-    gr.addColorStop(0, rgb(mix(L.water, [24, 30, 36], 0.35 + 0.2 * L.day))); gr.addColorStop(0.18, rgb(L.water)); gr.addColorStop(1, rgb(mix(L.water, [0, 0, 0], 0.35)));
-    farX.fillStyle = gr; farX.fillRect(0, Math.floor(PL.hz / 2), PFAR.width, Math.ceil((PL.cut - PL.hz) / 2) + 1);
-    /* a few stars, and the moon in its real phase, with their broken reflections */
-    var sa = 0.55 * (1 - 0.85 * L.day);
-    for (var i = 0; i < 9; i++) {
-      var sx = hsh('sx' + i) * W, sy = (0.06 + hsh('sy' + i) * 0.32) * PL.hz;
-      if (Math.abs(sx - PL.cx) < W * 0.22 && sy > PL.hz * 0.12) continue;
-      farX.fillStyle = 'rgba(150,160,170,' + (sa * (0.4 + 0.6 * hsh('sa' + i))).toFixed(2) + ')';
-      farX.fillRect(Math.round(sx / 2), Math.round(sy / 2), 1, 1);
-      var ry = PL.hz + (PL.hz - sy) * 0.5; if (ry < PL.cut - 2) { farX.fillStyle = 'rgba(120,130,140,' + (sa * 0.35).toFixed(2) + ')'; farX.fillRect(Math.round(sx / 2), Math.round(ry / 2), 1, 1); }
-    }
-    var mp = moonPhase(), mR = 4, mx = W * (W > H ? 0.84 : 0.8), my = PL.hz * 0.2, kk = Math.cos(mp * Math.PI * 2);
-    for (var dy = -mR; dy <= mR; dy++) for (var dx = -mR; dx <= mR; dx++) {
-      if (dx * dx + dy * dy > mR * mR + 1) continue;
-      var w = Math.sqrt(Math.max(0, mR * mR - dy * dy)), lit = mp < 0.5 ? dx > kk * w : dx < -kk * w;
-      var a = L.moon * (lit ? 0.85 : 0.1);
-      midX.fillStyle = lit ? 'rgba(226,222,204,' + a.toFixed(2) + ')' : 'rgba(60,66,72,' + a.toFixed(2) + ')';
-      midX.fillRect(Math.round(mx + dx), Math.round(my + dy), 1, 1);
-      var rY = PL.hz + (PL.hz - my) * 0.42 + dy * 0.7;
-      if (lit && (dy & 1) === 0 && rY < PL.cut - 1) { midX.fillStyle = 'rgba(200,196,180,' + (a * 0.22).toFixed(2) + ')'; midX.fillRect(Math.round(mx + dx + Math.sin(dy * 1.7) * 1.5), Math.round(rY), 1, 1); }
-    }
-    /* thin low mist over the water */
-    var mg = midX.createLinearGradient(0, PL.hz - H * 0.05, 0, PL.hz + H * 0.09);
-    var mc = mix([150, 160, 170], [190, 160, 170], Math.max(L.dawn, L.dusk) * 0.7);
-    mg.addColorStop(0, rgb(mc, 0)); mg.addColorStop(0.5, rgb(mc, L.mist)); mg.addColorStop(1, rgb(mc, 0));
-    midX.fillStyle = mg; midX.fillRect(0, PL.hz - H * 0.05, W, H * 0.14);
-    /* ground cover: duckweed, moss and tiny pads from weekly activity */
-    g.cover.forEach(function (cv) {
-      var gw = LAPSE.on ? smooth(0.15 + 0.6 * cv.rank, 0.3 + 0.6 * cv.rank, lp) : 1; if (gw <= 0) return;
-      cv.pts.forEach(function (q, k) {
-        if (q[2] > gw) return;
-        var P = proj(q[0], q[1], R); if (P[1] > PL.cut - 1 || P[1] < PL.hz) return;
-        var far = P[2] < 0.6, c = far ? farX : midX, sc = far ? 0.5 : 1;
-        var big = cv.busy > 20 && q[2] < 0.12, colr = q[2] < 0.5 ? [38, 62, 40] : q[2] < 0.8 ? [30, 48, 34] : [48, 70, 44];
-        c.fillStyle = shade(colr, P[2], L, 0.85);
-        c.fillRect(Math.round(P[0] * sc), Math.round(P[1] * sc), big && !far ? 3 : (P[2] > 0.9 && !far ? 2 : 1), 1);
-      });
-    });
-    /* the plants, far to near */
-    var list = g.plants.map(function (p) { var P = plantPos(p, R); return { p: p, P: P }; }).sort(function (a, b) { return a.P[2] - b.P[2]; });
-    list.forEach(function (o) {
-      var P = o.P, p = o.p, grow = LAPSE.on ? smooth(0.12 + p.rank * 0.6, 0.3 + p.rank * 0.6, lp) : 1;
-      if (P[1] > PL.cut - 1) return;
-      p.sx = P[0]; p.sy = P[1]; p.ss = P[2];
-      var far = P[2] < 0.6;
-      drawPlant(far ? farX : midX, p, P[0], P[1], P[2], L, grow, far ? 0.5 : 1);
-    });
-    /* the slowly opening bud of this week's most-pushed repo is drawn live, near the stem */
-    pondRot = R; pondDirty = false;
-  }
-
-  /* ---- the mud: cutaway under the waterline, root, nodes, yearly layers, seeds ---- */
-  function drawMud(c, lit) {
-    var L = LIGHT, R = rotNow(), g = GARDEN || { plants: [], seeds: [], years: [] }, lp = LAPSE.on ? LAPSE.p : 1;
-    var boost = lit ? 2.9 : 0.62, warm = lit ? [10, 6, 0] : [0, 0, 0];
-    function col(cc, a) { return rgb([cc[0] * boost + warm[0], cc[1] * boost + warm[1], cc[2] * boost + warm[2]], a); }
-    c.clearRect(0, 0, W, H);
-    var top = Math.round(PL.cut), mt = Math.round(PL.mudTop);
-    /* the murky band */
-    if (!lit) {
-      var gm = c.createLinearGradient(0, top, 0, mt);
-      gm.addColorStop(0, 'rgba(10,18,20,0.72)'); gm.addColorStop(1, 'rgba(12,16,14,0.94)');
-      c.fillStyle = gm; c.fillRect(0, top, W, mt - top);
-      c.fillStyle = rgb(mix([24, 34, 38], L.water, 0.3), 0.9); c.fillRect(0, top, W, 1);   /* the waterline */
-    }
-    /* the mud bed with one layer per year of activity, thicker in busier years */
-    c.fillStyle = col([13, 10, 8]); c.fillRect(0, mt, W, H - mt);
-    var yy = H, ys = g.years || [];
-    for (var i = 0; i < ys.length; i++) {
-      var th = clamp(Math.round(1 + 1.2 * Math.log2(1 + ys[i][1] / 6)), 1, 6), y0 = yy - th;
-      if (y0 < PL.rhY + 3) break;
-      c.fillStyle = col(i % 2 ? [19, 15, 11] : [16, 12, 10]); c.fillRect(0, y0, W, th);
-      c.fillStyle = col([9, 7, 6]); c.fillRect(0, y0, W, 1);
-      yy = y0;
-    }
-    /* seeds: dormant repos, abandoned experiments and untouched forks */
-    (g.seeds || []).forEach(function (s, k) {
-      var sx = Math.round((0.06 + 0.88 * s.h) * W), sy = Math.round(PL.rhY + 4 + hsh(s.name + 'y') * Math.max(2, H - PL.rhY - 7));
-      var show = LAPSE.on ? smooth(0.05, 0.4, lp) : 1; if (show < 0.5) return;
-      c.fillStyle = col([30, 23, 16]); c.fillRect(sx - 1, sy, 3, 2);
-      c.fillStyle = col([44, 34, 22]); c.fillRect(sx, sy, 1, 1);
-    });
-    /* the rhizome: a segmented runner seen from the side, one node per repo, nodes slide as the plant turns */
-    var nodes = [{ x: PL.cx, y: PL.rhY, z: 0, p: null }];
-    g.plants.forEach(function (p) {
-      var rc = Math.cos(R), rs = Math.sin(R), x = Math.sin(p.a) * p.r * 0.95, z = Math.cos(p.a) * p.r * 0.95, xr = x * rc + z * rs, zr = z * rc - x * rs;
-      var on = LAPSE.on ? smooth(0.05 + p.rank * 0.45, 0.12 + p.rank * 0.45, lp) : 1;
-      nodes.push({ x: PL.cx + xr * PL.kx, y: clamp(PL.rhY - zr * (H - PL.mudTop) * 0.12, PL.mudTop + 2, H - 3), z: zr, p: p, on: on });
-    });
-    nodes.sort(function (a, b) { return a.x - b.x; });
-    var ci = nodes.findIndex(function (n) { return !n.p; });
-    var grow = LAPSE.on ? smooth(0, 0.5, lp) : 1;
-    function seg(a, b) {
-      var n = Math.max(1, Math.ceil(Math.abs(b.x - a.x))), back = Math.max(a.z, b.z) > 0.2;
-      for (var k = 0; k <= n; k++) {
-        var t = k / n, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-        c.fillStyle = col(back ? [40, 32, 24] : [62, 48, 34]); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
-        if ((Math.round(x) % 7) === 0) { c.fillStyle = col([30, 24, 18]); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); }   /* segments */
-      }
-    }
-    /* the runner grows out from the stem in both directions */
-    for (var s1 = ci; s1 > 0; s1--) { if ((ci - s1) / Math.max(1, ci) > grow) break; seg(nodes[s1], nodes[s1 - 1]); }
-    for (var s2 = ci; s2 < nodes.length - 1; s2++) { if ((s2 - ci) / Math.max(1, nodes.length - 1 - ci) > grow) break; seg(nodes[s2], nodes[s2 + 1]); }
-    /* nodes, root hairs, and thin stems rising to each plant */
-    nodes.forEach(function (n) {
-      if (!n.p || n.on <= 0) return;
-      var nx = Math.round(n.x), ny = Math.round(n.y), back = n.z > 0.2;
-      c.fillStyle = col(back ? [52, 42, 30] : [84, 66, 44]); c.fillRect(nx - 1, ny - 2, 3, 4);
-      c.fillStyle = col([36, 28, 20]); c.fillRect(nx - 1, ny + 2, 1, 2); c.fillRect(nx + 1, ny + 2, 1, 1);
-      var tx = n.p.sx !== undefined ? n.p.sx : nx, top2 = PL.cut, steps = Math.max(1, ny - 2 - top2), up = n.on;
-      for (var k = 0; k < steps * up; k++) {
-        var t = k / steps, x = nx + (tx - nx) * t * t;
-        c.fillStyle = col(back ? [24, 34, 26] : [34, 50, 36], back ? 0.7 : 1); c.fillRect(Math.round(x), ny - 2 - k, 1, 1);
-      }
-    });
-    /* my lotus: its stem goes down through the murk into the bed, where the root is cut open: segmented, with holes */
-    var sx2 = Math.round(PL.cx);
-    c.fillStyle = col([34, 52, 36]); c.fillRect(sx2 - 1, top, 3, Math.round(PL.rhY) - top);
-    c.fillStyle = col([46, 70, 48]); c.fillRect(sx2 - 1, top, 1, Math.round(PL.rhY) - top);
-    var rr = 5, cy2 = Math.round(PL.rhY);
-    for (var dy = -rr; dy <= rr; dy++) for (var dx = -rr; dx <= rr; dx++) {
-      var d2 = dx * dx + dy * dy; if (d2 > rr * rr) continue;
-      var hole = [[-2, -2], [2, -2], [-3, 1], [3, 1], [0, 3], [0, -0]].some(function (h) { return (dx - h[0]) * (dx - h[0]) + (dy - h[1]) * (dy - h[1]) < 1.2; });
-      c.fillStyle = col(hole ? [14, 11, 9] : d2 > (rr - 1) * (rr - 1) ? [70, 54, 38] : [104, 86, 62]);
-      c.fillRect(sx2 + dx, cy2 + dy, 1, 1);
-    }
-    mudRot = R; if (lit) mudDirty = false;
-  }
-
-  /* ---- live layer: the lotus reflection, torch ripples, koi, dragonflies, fireflies, this week's bud ---- */
-  var KOI = [], FIRE = [];
-  function seedLife() {
-    KOI = []; var nk = GARDEN ? GARDEN.koi : 0;
-    for (var i = 0; i < nk; i++) KOI.push({ r: 0.45 + hsh('kr' + i) * 1.1, ph: hsh('kp' + i) * 6.28, sp: (0.05 + hsh('ks' + i) * 0.05) * (i % 2 ? 1 : -1), c: i % 3 === 0 ? [168, 166, 156] : [178, 92, 46], wob: hsh('kw' + i) });
-    var nf = 4 + (GARDEN && GARDEN.ok ? Math.min(4, Math.round(GARDEN.plants.length / 10)) : 0);
-    FIRE = []; for (var j = 0; j < nf; j++) FIRE.push({ x: hsh('fx' + j), y: hsh('fy' + j), ph: hsh('fp' + j) * 6.28, sp: 0.4 + hsh('fs' + j) * 0.5 });
-  }
-  function drawFx(t, now) {
-    var L = LIGHT, R = rotNow();
-    fxX.clearRect(0, 0, W, H); fx2X.clearRect(0, 0, W, H);
-    var yw = Math.round(PL.yw), cut = Math.round(PL.cut);
-    /* the lotus reflected, broken and wavering, darker than the water above it */
-    rfX.clearRect(0, 0, REFL.width, REFL.height);
-    [LF2, LF, LC, LN, LN2].forEach(function (Lr) { if (Lr.sDisp !== 'none') rfX.drawImage(Lr.c, 0, 0, W, REFL.height, 0, 0, W, REFL.height); });
-    fxX.globalAlpha = W < H ? 0.24 : 0.32;
-    var span = Math.max(1, cut - yw);
-    for (var y = yw; y < cut - 1; y++) {
-      var depth = (y - yw) / span, src = yw - (y - yw) * 2.1;
-      if (src < 3) break;
-      if (((y * 7 + Math.floor(t * 3)) % 9) === 0) continue;   /* broken rows */
-      var off = Math.round(Math.sin(y * 0.9 + t * 1.7) * (0.6 + 2.2 * depth) + Math.sin(y * 0.31 - t * 0.9) * depth * 1.5);
-      fxX.drawImage(REFL, 0, src - 2, W, 2, off, y, W, 1);
-    }
-    fxX.globalAlpha = 1; fxX.globalCompositeOperation = 'source-atop';
-    fxX.fillStyle = rgb(mix(L.water, [10, 14, 20], 0.3), 0.62); fxX.fillRect(0, yw, W, cut - yw);
-    fxX.globalCompositeOperation = 'source-over';
-    /* koi under the surface: one for each person I have built something with, unnamed */
-    KOI.forEach(function (k) {
-      var a = k.ph + t * k.sp, P = proj(Math.sin(a) * k.r, Math.cos(a) * k.r, R), a2 = a + 0.08 * Math.sign(k.sp), P2 = proj(Math.sin(a2) * k.r, Math.cos(a2) * k.r, R);
-      if (P[1] > cut - 2 || P[1] < PL.hz + 1) return;
-      var dx = P2[0] - P[0], dy = P2[1] - P[1], dl = Math.hypot(dx, dy) || 1, len = Math.max(2, Math.round(4 * P[2]));
-      for (var i = 0; i < len; i++) { fxX.fillStyle = shade(k.c, P[2], L, (0.5 - i * 0.08) * (0.7 + 0.3 * Math.sin(t * 2 + k.wob * 9))); fxX.fillRect(Math.round(P[0] - dx / dl * i), Math.round(P[1] - dy / dl * i * 0.5), 1, 1); }
-    });
-    /* faint ripples where the torch passes over the water */
-    RIPPLES = RIPPLES.filter(function (r) { return now - r.t < 1500; });
-    RIPPLES.forEach(function (r) {
-      var e = (now - r.t) / 1500, rad = 2 + e * 12, a = 0.2 * (1 - e);
-      fxX.fillStyle = 'rgba(170,186,196,' + a.toFixed(3) + ')';
-      for (var k = 0; k < 28; k++) { var q = k / 28 * Math.PI * 2, x = r.x + Math.cos(q) * rad, y = r.y + Math.sin(q) * rad * 0.32; if (y < cut - 1 && y > PL.hz) fxX.fillRect(Math.round(x), Math.round(y), 1, 1); }
-    });
-    /* this week's most-pushed public repo: a bud near the stem, opening slowly */
-    if (GARDEN && GARDEN.top) {
-      var o = 0.1 + 0.75 * smooth(0, 1, (now - pondT0) / 60000) * (LAPSE.on ? LAPSE.p : 1);
-      var B = proj(Math.sin(2.25) * 0.24, Math.cos(2.25) * 0.24, R);
-      if (B[1] < cut - 1) {
-        var bx = Math.round(B[0]), by = Math.round(B[1]), bh = Math.round(9 * B[2]), spr = Math.round(o * 3);
-        fx2X.fillStyle = shade(PCOL.stalk, B[2], L); fx2X.fillRect(bx, by - bh, 1, bh);
-        fx2X.fillStyle = shade(PCOL.pad, B[2], L); fx2X.fillRect(bx - 3, by - 1, 4, 1);
-        fx2X.fillStyle = shade(PCOL.pink, B[2], L); fx2X.fillRect(bx - spr, by - bh - 2, 1, 2); fx2X.fillRect(bx + spr, by - bh - 2, 1, 2); fx2X.fillRect(bx, by - bh - 4 + spr, 1, 3);
-        if (o > 0.5) { fx2X.fillStyle = shade(PCOL.gold, B[2], L); fx2X.fillRect(bx, by - bh - 1, 1, 1); }
-      }
-    }
-    /* dragonflies over the repos that have stars */
-    (GARDEN ? GARDEN.flies : []).forEach(function (f) {
-      var p = f.p; if (p.sx === undefined || p.ss < 0.35) return;
-      var x = p.sx + Math.sin(t * f.sp + f.ph) * 7 * p.ss, y = p.sy - 14 * p.ss * p.size - 3 + Math.sin(t * f.sp * 2.1 + f.ph) * 2.5;
-      fx2X.fillStyle = shade([70, 128, 146], p.ss, L); fx2X.fillRect(Math.round(x) - 1, Math.round(y), 3, 1);
-      if (Math.sin(t * 40 + f.ph) > 0) { fx2X.fillStyle = shade([170, 186, 196], p.ss, L, 0.6); fx2X.fillRect(Math.round(x), Math.round(y) - 1, 1, 1); }
-    });
-    /* sparse fireflies low over the water */
-    FIRE.forEach(function (f) {
-      var b = Math.pow(Math.max(0, Math.sin(t * f.sp + f.ph)), 4) * (1 - 0.8 * L.day); if (b < 0.03) return;
-      var x = (f.x + 0.04 * Math.sin(t * 0.13 + f.ph)) * W, y = PL.hz - 4 + (f.y * 0.8) * (PL.cut - PL.hz) + 3 * Math.sin(t * 0.21 + f.ph);
-      if (Math.abs(x - PL.cx) < W * 0.12 && y < PL.yw) return;
-      fx2X.fillStyle = 'rgba(214,232,130,' + (0.85 * b).toFixed(2) + ')'; fx2X.fillRect(Math.round(x), Math.round(y), 1, 1);
-      fx2X.fillStyle = 'rgba(214,232,130,' + (0.2 * b).toFixed(2) + ')'; fx2X.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); fx2X.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
-    });
-  }
-
-  /* ---- torch over the water and the mud; on phones a long press shows the mud ---- */
-  window.addEventListener('pointermove', function (e) {
-    if (!PL || U > 0.05) return;
-    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
-      var y = e.clientY / PL.k, x = e.clientX / PL.k, now = performance.now();
-      if (y > PL.hz && y < PL.cut - 1 && now - lastRip > 260 && !reduced) { RIPPLES.push({ x: x, y: y, t: now }); lastRip = now; if (RIPPLES.length > 6) RIPPLES.shift(); }
-      mudPt = [e.clientX, e.clientY]; mudLitTo = y > PL.cut - 14 ? 1 : 0;
-    } else if (pressT && mudPt) {
-      if (Math.hypot(e.clientX - mudPt[0], e.clientY - mudPt[1]) > 12 && mudLitTo === 0) { clearTimeout(pressT); pressT = null; }
-      else if (mudLitTo) mudPt = [e.clientX, e.clientY];
-    }
-  }, { passive: true });
-  document.addEventListener('pointerleave', function () { mudLitTo = 0; });
-  window.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' || !PL || U > 0.05) return;
-    mudPt = [e.clientX, e.clientY];
-    clearTimeout(pressT);
-    pressT = setTimeout(function () { pressT = null; if (!drag || !drag.moved) mudLitTo = 1; }, 380);
-  }, { passive: true });
-  function endPress(e) { if (e.pointerType === 'mouse') return; clearTimeout(pressT); pressT = null; mudLitTo = 0; }
-  window.addEventListener('pointerup', endPress, { passive: true });
-  window.addEventListener('pointercancel', endPress, { passive: true });
-
-  /* ---- garden.json is read once; if it is missing or stale the pond is simply sparse ---- */
-  var lapseWanted = !seen('lapse') && !reduced && !DEEP;
-  if (lapseWanted) { LAPSE.waiting = true; LAPSE.p = 0; BLOOMC = 1; }
-  function startLapse() {
-    if (!LAPSE.waiting) return;
-    LAPSE.waiting = false; LAPSE.on = true; LAPSE.t0 = performance.now(); LAPSE.p = 0;
-  }
-  var gardenTimer = setTimeout(function () { if (!GARDEN) { GARDEN = buildGarden(null); seedLife(); if (PL) layout(); } startLapse(); }, 1600);
   try {
-    fetch('garden.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
-      var fresh = !GARDEN || !GARDEN.ok;
-      GARDEN = buildGarden(j); seedLife(); if (PL) layout(); pondDirty = mudDirty = true;
-      if (fresh) { clearTimeout(gardenTimer); startLapse(); }
-    });
-  } catch (e) { GARDEN = buildGarden(null); seedLife(); }
+    fetch('garden.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (g) {
+      if (!g || !g.repos || !g.generated || Date.now() - Date.parse(g.generated) > 14 * 864e5) return;
+      var by = {};
+      g.repos.forEach(function (r) { by[(r.name || '').toLowerCase()] = r; });
+      LOG.forEach(function (p) {
+        var pub = (p.links || []).filter(function (k) { return k.kind === 'github'; })[0];
+        if (!pub) return;   /* private repos never show activity */
+        var r = by[pub.href.replace(/\/+$/, '').split('/').pop().toLowerCase()];
+        if (!r || !r.pushed) return;
+        p.pushed = Date.parse(r.pushed);
+      });
+      FRESH_ON = false;
+      PETALS.forEach(function (m) {
+        m.fresh = !!(m.proj && m.proj.pushed && Date.now() - m.proj.pushed < 7 * 864e5);
+        if (m.fresh) { FRESH_ON = true; dewHost(m); }
+      });
+      if (active) fillCard(active.p);
+    }).catch(function () {});
+  } catch (e) {}
+  /* the dew bead sits near the tip of a project petal, on its upper face */
+  function dewHost(m) {
+    var best = -1, bd = -1;
+    for (var i = 0; i < DYN_START; i++) {
+      if (PART[i] !== 0 || PID[i] !== m.id || NY[i] < 0.1) continue;
+      var r = Math.hypot(PX[i] - m.bx, PZ[i] - m.bz);
+      if (r > bd && r < 0.82 * (WHORLS[m.whorl].len)) { bd = r; best = i; }
+    }
+    if (best >= 0) DH[best] = 2;
+  }
 
-  function pond(t, now) {
-    var vis = 1 - smooth(0.01, 0.32, U);
-    var vs = vis.toFixed(3) + '|' + (vis > 0.995 ? 0 : Math.round((1 - vis) * 8) / 2);
-    if (vs !== pondVisS) {
-      pondVisS = vs;
-      var disp = vis < 0.005 ? 'none' : '', bl = vis > 0.995 ? '' : 'blur(' + (Math.round((1 - vis) * 8) / 2).toFixed(1) + 'px)';
-      [pondEl, mudEl].forEach(function (el) { el.style.display = disp; el.style.opacity = vis.toFixed(3); el.style.filter = bl; el.style.transform = vis > 0.995 ? '' : 'scale(' + (1 + (1 - vis) * 0.25).toFixed(3) + ')'; });
+  /* ---------------- visitor stats (GoatCounter): only these events, nothing else ---------------- */
+  var STATS;
+  function stat(name, T) {
+    STATS = STATS || {};
+    if (!name || STATS[name]) return;
+    if (T && AUTO.card && T === active && pinned && AUTO.phase !== 'idle') return;   /* cards the carousel opens on its own don't count */
+    STATS[name] = 1;
+    var send = function () { try { window.goatcounter.count({ path: name.replace(/[^a-z0-9-]/gi, '-').toLowerCase(), title: name, event: true }); } catch (e) {} };
+    if (window.goatcounter && window.goatcounter.count) send();
+    else { var tries = 0, iv = setInterval(function () { if (window.goatcounter && window.goatcounter.count) { clearInterval(iv); send(); } else if (++tries > 30) clearInterval(iv); }, 1000); }
+  }
+
+  /* ---------------- tilt to turn, on phones, off until the visitor switches it on ---------------- */
+  var TILT = { on: false, g: 0 };
+  (function () {
+    if (!window.DeviceOrientationEvent || finePointer) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tilt'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Tilt the phone to turn the flower');
+    b.title = 'tilt to turn';
+    b.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="4" y="2" width="6" height="10" fill="none" stroke="#8f989e" stroke-width="1"/><rect x="6" y="10" width="2" height="1" fill="#8f989e"/><rect x="0" y="6" width="2" height="1" fill="#e8b93a"/><rect x="1" y="5" width="1" height="1" fill="#e8b93a"/><rect x="1" y="7" width="1" height="1" fill="#e8b93a"/><rect x="12" y="6" width="2" height="1" fill="#e8b93a"/><rect x="12" y="5" width="1" height="1" fill="#e8b93a"/><rect x="12" y="7" width="1" height="1" fill="#e8b93a"/></svg>';
+    document.getElementById('stage').appendChild(b);
+    function onOri(e) { if (typeof e.gamma === 'number') TILT.g = e.gamma; }
+    function setOn(v) {
+      TILT.on = v; b.setAttribute('aria-pressed', v ? 'true' : 'false'); b.classList.toggle('on', v);
+      if (v) window.addEventListener('deviceorientation', onOri); else { window.removeEventListener('deviceorientation', onOri); TILT.g = 0; }
     }
-    /* first visit: the pond grows from the first commit to today, then the lotus opens */
-    if (LAPSE.on) { LAPSE.p = clamp((now - LAPSE.t0) / LAPSE.dur, 0, 1); pondDirty = mudDirty = true; if (LAPSE.p >= 1) { LAPSE.on = false; remember('lapse'); } }
-    var lapseClose = LAPSE.waiting ? 1 : LAPSE.on ? 1 - smooth(0.68, 1, LAPSE.p) : 0;
-    if (!LIGHT || now - (LIGHT.at || 0) > 60000) {
-      var Lh = lightAt(nyHour()); Lh.at = now;
-      var key = Lh.h.toFixed(1);
-      if (key !== lightKey) { lightKey = key; LIGHT = Lh; pondDirty = mudDirty = true; } else LIGHT.at = now;
-    }
-    nightClose = LIGHT.close;
-    BLOOMC = Math.max(lapseClose, nightClose);
-    if (vis < 0.005) return;
-    if (!PL || PL.W !== W || PL.H !== H || Math.abs(PL.k - window.innerWidth / W) > 1e-3) layout();
-    var R = rotNow();
-    if (pondDirty || pondRot === null || Math.abs(R - pondRot) > 0.0015) drawPond();
-    if (mudDirty || mudRot === null || Math.abs(R - mudRot) > 0.0015) { drawMud(mdX, false); drawMud(mlX, true); }
-    if (now - fxLast > 44) { fxLast = now; drawFx(t, now); }
-    /* the torch lights the mud under the waterline, which fades back to dark behind it */
-    var target = LAPSE.on ? 0.85 * Math.sin(Math.PI * smooth(0, 1, LAPSE.p)) : mudLitTo;
-    mudLitOn += (target - mudLitOn) * (target > mudLitOn ? 0.18 : 0.06);
-    if (mudLitOn < 0.004) mudLitOn = 0;
-    var ms = mudLitOn.toFixed(3);
-    if (MLIT.sOp !== ms) { MLIT.style.opacity = ms; MLIT.sOp = ms; }
-    if (mudLitOn > 0) {
-      var mk = LAPSE.on ? 'none' : mudPt ? 'radial-gradient(circle at ' + mudPt[0].toFixed(0) + 'px ' + mudPt[1].toFixed(0) + 'px, #000 0, rgba(0,0,0,.7) 50px, transparent 150px)' : 'none';
-      if (MLIT.sMk !== mk) { MLIT.style.webkitMaskImage = mk; MLIT.style.maskImage = mk; MLIT.sMk = mk; }
-    }
+    b.addEventListener('click', function () {
+      if (TILT.on) { setOn(false); return; }
+      interact();
+      var R = window.DeviceOrientationEvent.requestPermission;
+      if (typeof R === 'function') R.call(window.DeviceOrientationEvent).then(function (s) { if (s === 'granted') setOn(true); }).catch(function () {});
+      else setOn(true);
+    });
+    TILT.btn = b;
+  })();
+  /* tilting the phone sideways tips the flower into turning, like a ball on a tray; it never touches scrolling */
+  function tiltStep(dt) {
+    if (!TILT.on || U > 0.02 || reduced || (drag && drag.moved)) return;
+    var g = clamp(TILT.g, -45, 45), dead = Math.abs(g) < 6 ? 0 : (g - Math.sign(g) * 6);
+    if (dead) { rotTarget = null; rotV = clamp(rotV + dead * 0.11 * dt, -VMAX * 0.5, VMAX * 0.5); AUTO.armed = true; interact(); }
   }
 
   function updateTargets(cam, t, now) {
@@ -2206,7 +2255,10 @@ if (PLAIN) (function () {
       T.tip = T.pts[T.pts.length - 1];
     });
     var center = toScreen(cam, t, 0, 0.3, 0);
+    ARC_FR = toScreen(cam, t, 0, ARC_Y, 0)[1] / vh;
+    if (pv > 0.01) { var fr = 0; CAR.forEach(function (T) { if (T.tip) fr = Math.max(fr, Math.hypot(T.tip[0] - center[0], T.tip[1] - center[1])); }); flowerC = [center[0], center[1], fr * 1.08 + 24]; } else flowerC = null;
     drawArc(vw, vh);
+    if (pv > 0.01) CAR.forEach(function (T) { if (Math.abs(frontAngle(T)) < 1.3) warmVideo(T.p); });
     if (hasSeeds) { jump.style.opacity = sv > 0.5 ? '0' : ''; jump.style.pointerEvents = sv > 0.5 ? 'none' : ''; }
     var sc = podR / 0.19, yc = podTop - 0.062 * sc, pl = 0, pr = 0;
     if (hasSeeds && sv > 0.01) { pl = toScreen(cam, t, -podR, yc, -0.001)[0]; pr = toScreen(cam, t, podR, yc, -0.001)[0]; }
@@ -2241,7 +2293,7 @@ if (PLAIN) (function () {
     else if (!ptr.touch && !escAt) {
       var hit = pick();
       if (hit !== cand) { cand = hit; candAt = now; }
-      if (cand && cand !== active && now - candAt > 150) { activate(cand); pinned = false; }
+      if (cand && cand !== active && now - candAt > 150) { activate(cand); pinned = false; AUTO.card = false; stat('card-' + (cand.p.slug || cand.p.name), cand); }
       if (active && !cand && !overUI() && !pinned) { if (!lostAt) lostAt = now; else if (now - lostAt > 220) deactivate(); }
       else lostAt = 0;
     }
@@ -2253,11 +2305,13 @@ if (PLAIN) (function () {
     /* place the video: off the petal tip, beside the seed, never over it */
     var rw = reelW, rh = reelH, x, y;
     if (active.kind === 'petal' && vw < 700) {
-      x = (vw - rw) / 2; y = vh - rh - 70;
+      x = (vw - rw) / 2; y = (hint.classList.contains('on') ? hint.offsetTop + 4 : (footTop || vh - 60)) - rh - 6;
     } else if (active.kind === 'petal') {
-      var dx = active.tip[0] - center[0], dy = active.tip[1] - center[1], dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-      var off = Math.abs(dx) * rw / 2 + Math.abs(dy) * (rh + tagH + 10) / 2 + 44;
-      x = active.tip[0] + dx * off - rw / 2; y = active.tip[1] + dy * off - (rh + tagH + 10) / 2;
+      /* beside the flower, on the side its petal points to (the roomier side for the petal in front), low enough to leave the core clear */
+      var dx = active.tip[0] - center[0], fcx = center[0];
+      var right = Math.abs(dx) > 40 ? dx > 0 : (vw - fcx) >= fcx;
+      x = right ? vw - rw - 24 : 24;
+      y = (footTop || vh - 40) - rh - 14;
     } else if (active.kind === 'seed') {
       var gap = 34, right = active.s >= 0;
       y = active.y - rh / 2;
@@ -2290,7 +2344,7 @@ if (PLAIN) (function () {
     }
     if (now - reelT0 > 2000) watchedOne = true;
   }
-  var FREEZE = 9.2, lastF = 0;
+  var FREEZE = 9.2, lastF = 0, frameN = 0;
   var PROF = /[?&]prof\b/.test(location.search) ? (window.__prof = []) : null;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -2309,14 +2363,23 @@ if (PLAIN) (function () {
     Uf += (U - Uf) * Math.min(1, dt * (5.5 + 10 * smooth(0.3, 1.5, Math.abs(U - Uf))));
     if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); flowerEl2.classList.remove('breath'); remember('scrolled'); endGuide(); }
     guide(now);
+    weatherStep(t, now, dt);
+    if (!hostsPicked) { pickDropHosts(); measureText(); hostsPicked = true; }
     var cam = camAt(U, Uf);
     var fall = smooth(1.05, 1.85, U), ripe = smooth(1.15, 1.95, U), cut = smooth(2.2, 2.85, U);
+    var __p0 = PROF ? performance.now() : 0;
     setPod(ripe, cut);
+    var __p1 = PROF ? performance.now() : 0;
 
     /* 3D lotus: rendered live until the surface has fully taken over, then hidden */
     var sop = smooth(5, 9, cam.mag), show3D = sop < 0.999;
     var rendered3D = show3D && cam.mag <= FREEZE;
-    if (rendered3D) render3D(cam, t, fall, cut);
+    var __r0 = PROF ? performance.now() : 0;
+    /* phones: while nothing moves fast, the flower is redrawn every other frame, leaving the main thread free for touch and scroll */
+    frameN++;
+    var half = phone && rendered3D && !(drag && drag.moved) && Math.abs(Uv) < 0.03 && Math.abs(velS) < 0.6 && (frameN & 1) && mag3D > 0;
+    if (rendered3D && !half) render3D(cam, t, fall, cut);
+    var __r1 = PROF ? performance.now() : 0;
     var k = cam.mag / mag3D;
     var blurUnit = Math.min(9, 0.9 * Math.log(cam.mag) * 3 + 0.8) * smooth(0.03, 0.5, Uf);
     var focBlur = cam.mag > 3.5 ? Math.min(22, (cam.mag - 3.5) * 3.4) : 0;
@@ -2335,20 +2398,26 @@ if (PLAIN) (function () {
       var fl = q > 0 ? 'blur(' + q.toFixed(1) + 'px)' : '';
       if (Lr.sFl !== fl) { el.style.filter = fl; Lr.sFl = fl; }
     });
-    pond(t, now);
     renderSurface(cam, t, sop);
-    beatStep(now);
-    carousel(dt);
+    tiltStep(dt);
+    carousel(dt, now);
     updateTargets(cam, t, now);
 
+    if (U > STOP_U.micro - 0.06) stat('dive-micro');
     var g = 1 - smooth(0.02, 0.35, U);
     greet.style.opacity = (0.88 * g).toFixed(2);
     foot.style.opacity = g.toFixed(2); foot.style.pointerEvents = g < 0.2 ? 'none' : '';
-    if (PROF) PROF.push([performance.now() - __t0, U]);
+    if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0]);
   }
+  if (PROF) window.__dbgN = N;
+  if (PROF) window.__car = function () { return { rot: ROT, v: rotV, phase: AUTO.phase, tw: TW, card: active ? active.p.name : null, pinned: pinned }; };
+  if (PROF) window.__setU = function (u) { Ut = u; U = u; Uf = u; Uv = 0; };
+  if (PROF) window.__bench = function (u, n) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; var t0 = performance.now(); for (var k = 0; k < n; k++) render3D(c, 1 + k * 0.016, fall, cut); var r = (performance.now() - t0) / n; U = U0; return r; };
   if (PROF) window.__dbg = { ts: function (x, y, z) { return toScreen(camAt(U, Uf), performance.now() / 1000, x, y, z); }, stem: (function () { var lo = 9, hi = -9; for (var i = 0; i < N; i++) if (PART[i] === 2) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); } return [lo, hi]; })(), leaf: (function () { var lo = 9, hi = -9, r = 0; for (var i = 0; i < N; i++) if (PART[i] === 1) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); r = Math.max(r, Math.hypot(PX[i], PZ[i])); } return [lo, hi, r]; })() };
   requestAnimationFrame(frame);
 })();
 </script>
+<script>if (/[?&]plain\b/.test(location.search)) window.goatcounter = { path: '/plain' };</script>
+<script data-goatcounter="https://sormazi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

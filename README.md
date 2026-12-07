@@ -1,12 +1,12 @@
 # cool stuff
 
 Avi Sharma's personal site, live at https://sormazi.github.io.
-A pixel lotus standing in a dark pond, which you can turn like a carousel and scroll into. Every petal with a warm glow is a project. The pond around it grows from my GitHub activity. The seed chambers in the cross-section and the microscopic level are ready for more, and light up once they have entries.
+A pixel lotus that turns slowly on its own, showing one project at a time, and that you can scroll into, all the way down to the microscopic level. Every petal with a warm glow is a project. The light and weather around the lotus follow New York. The seed chambers in the cross-section and the microscopic level are ready for more, and light up once they have entries.
 
 ## Adding a project
 
 1. Record a few seconds of the project in use: gameplay for a game, the main screen for an app, an animation of the method for research.
-2. Pixelate it to 192x108 frames at 12 fps and stack the frames top to bottom into one PNG in `assets/`.
+2. Pixelate it to 192x108 frames at 12 fps and stack the frames top to bottom into one PNG in `assets/`. Leave out anything private, such as saved addresses.
 3. Add an entry to `LOG` at the top of the script in `index.html`:
 
    ```js
@@ -18,46 +18,70 @@ A pixel lotus standing in a dark pond, which you can turn like a carousel and sc
    - `'seed'`: the featured shelf in the cross-section, at most five. Add `rank: 1, 2, ...` for the order, best first. The cross-section only holds the camera, and the corner seed only appears, once there is at least one seed entry.
    - `'micro'`: the microscopic level, for company projects.
 
-   Also give each entry `desc` (one line), `facts` (a short row such as `['game', 'solo', 'in progress']`) and `links` (`[{ kind: 'github' | 'play', href }]`). Only link public repos and live sites; for a private repo leave `links` empty and put `private` in the facts. The first fact (`game`, `research` or `tool`) also decides how that repo grows in the pond.
+   Also give each entry `desc` (one line), `facts` (a short row such as `['game', 'solo', 'in progress']`) and `links` (`[{ kind: 'github' | 'play', href }]`). Only link public repos and live sites; for a private repo leave `links` empty and put `private` in the facts.
 
-   `slug` is the project's address on the page. The current ones are `commencement`, `crisis-bargaining-lab` and `agent-harnesses`.
+   `slug` is the project's address on the page. The current ones are `commencement`, `crisis-bargaining-lab`, `agent-harnesses` and `grocery`.
 
    `section` is optional and unused for now.
 
-## Turning the flower
+The project videos are only downloaded when their petal comes near the front, or when their card opens.
 
-Drag sideways with the mouse (after a few pixels, so a plain click stays a click), or swipe sideways on a phone, and the whole plant turns around its stem, pond and roots included. It coasts, then settles with the nearest project in front and opens that project's card. The left and right arrow keys step from project to project. On phones a vertical swipe still scrolls the dive. A row of small dots under the flower shows one dot per project, with the front one lit. The flower turns back to its home angle before the dive goes in.
+## The carousel
 
-Hovering with the cursor (the torch) still opens any project's card: its video plays inside a dew drop, with the name, a line about it, a few facts and its links. On phones a tap does the same.
+At rest the lotus sways and turns slowly on its own. It pauses about 4 seconds on each project with its card open and its video playing, then turns to the next. The address is not changed while it turns on its own.
+
+- A click or tap on the flower catches it, like a hand would, and the visitor is in control. Holding the cursor (the torch) over the flower also holds it still. It starts turning on its own again after about 25 seconds without any interaction, from wherever it is.
+- Drag sideways with the mouse (after a few pixels, so a plain click stays a click), or swipe sideways on a phone, to turn it. A vertical swipe still scrolls the dive.
+- The physics:
+  - a throw keeps it spinning; a hard flick spins it a few times round, up to a top speed
+  - air drag and a little friction slow it down gradually
+  - once it is slow, a soft magnetic pull settles the nearest project in front and opens its card, and the address changes to that project's link without adding history entries
+  - while it spins, the petals trail slightly behind and spread open a little
+  - when it stops, the head wobbles back on its stem like a damped spring
+- The left and right arrow keys step from project to project.
+- On Android a very short vibration marks a project settling in front (iPhones don't let websites do this).
+- On phones, a small tilt button turns on tilt to turn: tilting the phone sideways sets the flower rolling. It is off until the visitor taps it (iPhones ask for permission), and it never affects scrolling.
+- A row of small dots under the flower shows one dot per project, with the front one lit. The flower turns back to its home angle before the dive goes in.
+- With reduced motion turned on, nothing turns on its own, there is no momentum, and the arrow keys and swipes step straight from project to project.
+
+Hovering with the torch still opens any project's card: its video plays inside a dew drop, with the name, a line about it, a few facts and its links. On phones a tap does the same. First-time visitors get a short guided hint, a ghost torch that lights the lead project, then a scroll nudge; both are remembered on the device and don't repeat.
+
+## New York time and weather
+
+- **Time of day.** The page works out the sun's height over New York from the visitor's clock (America/New_York), and the light blends through deep night, dawn twilight, sunrise, morning, high noon, afternoon, golden hour, sunset and dusk. Petals are cool and dim at night, warm at golden hour, bright at noon. The lotus closes slightly at night. On clear nights a few stars and the moon in its real phase show in the sky. The background always stays dark, so text is easy to read.
+- **Weather.** Current New York conditions come from Open-Meteo (free, no key) when the page opens, and are cached on the device for 15 minutes. If the request fails, the flower looks as it always does; nothing waits on it. Each visitor's browser contacts Open-Meteo directly.
+- **What the flower does:**
+  - harsh sun: a crisp bright edge on the petals
+  - scorching heat (feels like 32°C / 90°F or more): faint heat shimmer, and the petals open a little wider
+  - wind: real speed and direction set how much and which way it sways and leans; gusts make the petals flutter
+  - clouds: flatter, dimmer light
+  - fog: hazier depth
+  - rain and drizzle: pixel streaks falling through the depth layers, drops gathering on the petals and the leaf and now and then rolling off, the petals bowing slightly and springing back
+  - thunderstorms: rain plus a rare, soft flash
+  - snow: slow flakes; heavy snow or deep snow on the ground adds denser flakes, snow settling on the outer petals and the leaf, and the flower half-closing, while it keeps turning
+- Rain and snow never cover the greeting, the cards, the dot arc or the footer. With reduced motion they are still textures and there are no flashes. Phones draw fewer particles.
+- **Testing a state.** Add `?prof&wx=STATE&t=HOUR` to the address, for example `?prof&wx=snow-heavy&t=19.25` (7:15 pm in New York). States: `clear`, `cloud`, `fog`, `sun`, `heat`, `wind`, `drizzle`, `rain`, `rain-heavy`, `storm`, `snow`, `snow-heavy`. The override only works together with `?prof`.
 
 ## Deep links and the plain page
 
-- `https://sormazi.github.io/#commencement` (or `#crisis-bargaining-lab`, `#agent-harnesses`) opens the flower turned to that project with its card playing, and skips the first-visit guide. Turning the flower updates the address without adding history entries.
+- `https://sormazi.github.io/#commencement` (or `#crisis-bargaining-lab`, `#agent-harnesses`, `#grocery`) opens the flower turned to that project with its card playing, and skips the first-visit guide.
 - `https://sormazi.github.io/?plain` is a plain, readable text page in the same dark style: every project in `LOG` with its line, facts and links, and the contacts from the footer. It is built from `LOG`, so it never needs editing by hand.
 
-## The pond and garden.json
+## Link preview
 
-A GitHub Action (`.github/workflows/garden.yml`) runs `scripts/garden.py` every day at 09:17 UTC and can be run by hand from the Actions tab (Run workflow). It writes `garden.json` and commits it only when something changed. Visitors' browsers never call the GitHub API; the page reads `garden.json` once. If the file is missing or more than two weeks old, the page still works and the pond is simply sparse.
+`share-pixel.png` (1200x630) is the lotus drawn about 60 pixels tall and scaled up with hard edges, so it still reads as pixel art in a small WhatsApp or iMessage card. It has a new file name so old cached previews refresh.
 
-What `garden.json` holds:
+## GitHub activity and garden.json
 
-- every public repo I own: name, created date, my commit count, last push, primary language, stars, whether it has a live site or a release, and, for my own repos, how many people other than me have committed to them (a count, never names)
-- every public repo of someone else where I've had a pull request merged, with the same fields, marked as a contribution
-- my contributions per week, and per year
-- the public repo I pushed to most in the last 7 days
-- private repos never appear by name; with the token below, private contributions only show up inside the weekly and yearly totals
+The pond from the last version is gone. GitHub activity now shows inside the cards and petals instead:
 
-How the pond reads it:
+- each project card with a public repo shows when it was last updated, such as "updated 3 days ago"
+- if a project's repo was pushed to in the last 7 days, its petal carries a small dew drop
+- private repos never show activity
 
-- each repo is a plant; older repos sit further out, near the edges; games grow as reeds, research as lily buds, tools and apps as pads, and anything with a live site or release as a small lotus that never rivals the main one
-- size follows commits; a repo pushed in the last month blooms, a quiet one closes, and one untouched for over a year becomes a seed pod
-- contributions to other people's repos drift in at the pond's edge
-- weekly activity becomes duckweed and moss on the water, denser in busy weeks
-- stars become a few dragonflies near that repo's plant, and the people I've built with become koi, one each, unnamed
-- this week's most-pushed public repo is a bud near the stem, opening slowly
-- under the waterline the mud holds a lotus root with one node per repo and a thin stem rising to each plant, one layer per year of activity (thicker in busier years), and dark seeds for dormant repos and untouched forks; the torch lights the mud, and on phones a long press does
-- the light follows the real time in New York (dawn mist, cooler midday, deep night, when the lotus closes very slightly), and the moon in the sky and in the water is in its real phase
-- on a first visit the pond fast-forwards from the first commit to today in about two seconds, then the lotus opens; this is remembered on the device and skipped for anyone who prefers reduced motion
+A GitHub Action (`.github/workflows/garden.yml`) runs `scripts/garden.py` every day at 09:17 UTC and can be run by hand from the Actions tab (Run workflow). It writes `garden.json` and commits it only when something changed. Visitors' browsers never call the GitHub API; the page reads `garden.json` once. If the file is missing or more than two weeks old, the "updated" facts and dew drops simply don't show.
+
+`garden.json` still holds the same data as before (public repos with their dates, commits, stars, collaborator counts; contributions to other people's repos; weekly and yearly totals; this week's most-pushed public repo), in case it is useful again later. Private repos never appear by name.
 
 ### The GARDEN_TOKEN secret (optional, for the contribution calendar)
 
@@ -71,3 +95,14 @@ Without it, the weekly totals are counted from public commits. With it, they com
 6. Run the workflow once by hand from the Actions tab to check it. The `calendarSource` field in `garden.json` will say `calendar` instead of `public commits`.
 
 Never paste the token into a file in the repo, an issue or a commit message. If it ever leaks, delete it on the token page and make a new one.
+
+## Visitor stats
+
+The page loads GoatCounter (https://sormazi.goatcounter.com), which doesn't use cookies. It counts:
+
+- page views of the landing page, and of `?plain` as `/plain`
+- `card-SLUG` events: a project card opened by a visitor's own hover, tap or turn, once per project per visit; cards the carousel opens on its own don't count
+- `deep-SLUG` events: a visit that arrives on a deep link
+- `dive-micro`: the dive reaching the microscopic level, once per visit
+
+Nothing else is sent: no weather, no tilt data, no names or text. If the script is blocked, the page works the same.

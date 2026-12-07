@@ -1165,7 +1165,7 @@ if (PLAIN) (function () {
     var droopA = fall * DROOP, dc = Math.cos(droopA), ds = Math.sin(droopA);
     var cutGone = smooth(0, 0.9, cut);
     /* the visitor turns the plant around its stem; it is home again before the dive goes in */
-    var homeF = 1 - smooth(0, 0.2, U), rotE = (ROT + TW) * homeF, rc = Math.cos(rotE), rs = Math.sin(rotE), rotL = ROT * homeF, rcL = Math.cos(rotL), rsL = Math.sin(rotL);
+    var homeF = 1 - smooth(0, 0.2, U), rotE = ROT + TW * (1 - smooth(0, 0.15, U)), rc = Math.cos(rotE), rs = Math.sin(rotE), rotL = ROT, rcL = Math.cos(rotL), rsL = Math.sin(rotL);
     /* while it spins, the petals trail a little behind the stem, the outer ones most */
     var lag = reduced ? 0 : clamp(-spinS * 0.005, -0.035, 0.035) * homeF, RCW = [], RSW = [];
     for (var wq = 0; wq < 4; wq++) { var aw = rotE + lag; RCW.push(Math.cos(aw)); RSW.push(Math.sin(aw)); }
@@ -1746,7 +1746,7 @@ if (PLAIN) (function () {
     var sway = swayAt(t);
     var yaw = cam.yaw + sway, pitch = cam.pitch, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag;
-    var rotE = (ROT + TW) * (1 - smooth(0, 0.2, U));
+    var rotE = ROT + TW * (1 - smooth(0, 0.15, U));
     if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }
     if (Math.abs(rotE) > 1e-4) { var rc = Math.cos(rotE), rs = Math.sin(rotE), rx0 = x * rc + z * rs; z = z * rc - x * rs; x = rx0; }
     x -= cam.T[0]; y -= cam.T[1]; z -= cam.T[2];
@@ -1860,7 +1860,7 @@ if (PLAIN) (function () {
   var rotV = 0, rotTarget = null, drag = null, dragJustTurned = false, userTurned = false, settled = true, pinned = false;
   var TW = 0, TWV = 0, velS = 0, accS = 0, prevROT = 0, spinS = 0;   /* head twist on the stem, measured spin */
   var AUTO = { phase: 'wait', t0: performance.now(), idleUntil: 0, card: false, leftAt: 0, catchT: 0, armed: false };
-  var IDLE_MS = 25000, PAUSE_MS = 4000, VMAX = 14;
+  var IDLE_MS = 25000, PAUSE_MS = 4000, VMAX = 14, HOMEG = null;
   function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function frontAngle(T) { return wrapA(T.m.theta + ROT - FRONT_THETA); }
   function rotFor(T) { return ROT - frontAngle(T); }
@@ -1943,12 +1943,20 @@ if (PLAIN) (function () {
   }
   function carousel(dt, now) {
     if (dt <= 0) dt = 0.016;
-    if (U > 0.002) {                       /* home angle before the dive goes in */
-      var home = Math.round(ROT / (Math.PI * 2)) * Math.PI * 2;
-      rotTarget = home; rotV = 0; userTurned = false; AUTO.armed = false;
+    if (U > 0.002) {
+      /* home angle before the dive goes in: the short way (never more than half a turn), one gentle ease of about 0.7 s.
+         It always finishes by the time the camera has moved in a little, faster only if the scroll is fast. */
+      /* if it was already turning, the ease picks up that motion and blends it out, so there is no sudden stop or jolt */
+      if (!HOMEG) HOMEG = { from: ROT, to: ROT - wrapA(ROT), t0: now, p: 0, v0: reduced ? 0 : clamp(velS, -2, 2) * 0.8 };
+      var hp = reduced ? 1 : Math.min(1, Math.max(HOMEG.p, (now - HOMEG.t0) / 700, smooth(0.01, 0.3, U)));
+      HOMEG.p = hp;
+      ROT = HOMEG.from + (HOMEG.to - HOMEG.from) * hp * hp * (3 - 2 * hp) + HOMEG.v0 * 0.7 * hp * (1 - hp) * (1 - hp);
+      if (hp >= 1 && ROT !== 0) { ROT = 0; HOMEG.from = HOMEG.to = 0; prevROT = 0; velS = 0; accS = 0; }   /* the same angle, stored unwound */
+      rotTarget = null; rotV = 0; userTurned = false; AUTO.armed = false; AUTO.throwT = 0; AUTO.tw = null;
+      if (drag && drag.moved) { drag = null; document.body.style.cursor = ''; }
       if (AUTO.phase !== 'idle') { AUTO.phase = 'idle'; AUTO.card = false; }
       AUTO.idleUntil = Math.max(AUTO.idleUntil, now + 1500);
-    }
+    } else if (HOMEG) HOMEG = null;   /* back at the top before it got home: it simply carries on from where it is */
     var dragging = drag && drag.moved;
     /* --- the self-turning --- */
     var hoverFlower = !ptr.touch && ptr.x > -999 && onFlower(ptr.x, ptr.y);
@@ -2413,7 +2421,8 @@ if (PLAIN) (function () {
     if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0]);
   }
   if (PROF) window.__dbgN = N;
-  if (PROF) window.__car = function () { return { rot: ROT, v: rotV, phase: AUTO.phase, tw: TW, card: active ? active.p.name : null, pinned: pinned }; };
+  if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };
+  if (PROF) window.__car = function () { return { rot: ROT, vis: ROT + TW * (1 - smooth(0, 0.15, U)), U: U, v: rotV, phase: AUTO.phase, tw: TW, card: active ? active.p.name : null, pinned: pinned }; };
   if (PROF) window.__setU = function (u) { Ut = u; U = u; Uf = u; Uv = 0; };
   if (PROF) window.__bench = function (u, n) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; var t0 = performance.now(); for (var k = 0; k < n; k++) render3D(c, 1 + k * 0.016, fall, cut); var r = (performance.now() - t0) / n; U = U0; return r; };
   if (PROF) window.__dbg = { ts: function (x, y, z) { return toScreen(camAt(U, Uf), performance.now() / 1000, x, y, z); }, stem: (function () { var lo = 9, hi = -9; for (var i = 0; i < N; i++) if (PART[i] === 2) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); } return [lo, hi]; })(), leaf: (function () { var lo = 9, hi = -9, r = 0; for (var i = 0; i < N; i++) if (PART[i] === 1) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); r = Math.max(r, Math.hypot(PX[i], PZ[i])); } return [lo, hi, r]; })() };

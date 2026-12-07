@@ -77,13 +77,27 @@ def kind_of(r):
     return "tool"
 
 
+PEOPLE = set()
+
+
+def is_person(c):
+    login = (c.get("login") or "").lower()
+    return login and login != USER.lower() and c.get("type", "User") == "User" and not login.endswith("[bot]")
+
+
 def repo_entry(r, contribution=False):
     full = r["full_name"]
+    fork = bool(r.get("fork"))
     mine = count(f"/repos/{full}/commits?author={USER}")
     total = mine if not contribution else count(f"/repos/{full}/commits")
-    contributors, _ = safe(f"/repos/{full}/contributors?per_page=100", [])
-    collab = len([c for c in (contributors or []) if (c.get("login") or "").lower() != USER.lower()])
-    has_release = count(f"/repos/{full}/releases") > 0
+    collab = 0
+    if not contribution and not fork:
+        # people I've shared my own repos with; only a count leaves this script
+        contributors, _ = safe(f"/repos/{full}/contributors?per_page=100", [])
+        people = {c["login"].lower() for c in (contributors or []) if is_person(c)}
+        PEOPLE.update(people)
+        collab = len(people)
+    has_release = (not fork) and count(f"/repos/{full}/releases") > 0
     return {
         "name": r["name"] if not contribution else full,
         "url": r["html_url"],
@@ -91,11 +105,11 @@ def repo_entry(r, contribution=False):
         "pushed": (r.get("pushed_at") or "")[:10],
         "language": r.get("language") or "",
         "kind": kind_of(r),
-        "stars": r.get("stargazers_count", 0),
+        "stars": 0 if (contribution or fork) else r.get("stargazers_count", 0),
         "commits": mine,
         "commitsTotal": total,
         "collaborators": collab,
-        "live": bool(r.get("has_pages") or r.get("homepage")),
+        "live": (not fork) and bool(r.get("has_pages") or r.get("homepage")),
         "release": has_release,
         "fork": bool(r.get("fork")),
         "contribution": contribution,
@@ -150,10 +164,7 @@ def main():
     for it in paged(f"/search/issues?q=author:{USER}+type:pr+is:merged+-user:{USER}&per_page=100", limit=300):
         full = "/".join(it["repository_url"].split("/")[-2:])
         others[full] = True
-    for it in paged(f"/search/commits?q=author:{USER}+-user:{USER}&per_page=100", limit=300):
-        full = (it.get("repository") or {}).get("full_name")
-        if full:
-            others[full] = True
+    # (commit search is left out on purpose: it also finds copies of my commits in strangers' forks)
     contributions = []
     for full in sorted(others):
         r, _ = safe(f"/repos/{full}", None)
@@ -196,6 +207,7 @@ def main():
         "weeks": weeks,
         "years": years,
         "topThisWeek": top,
+        "collaborators": len(PEOPLE),
     }
     path = os.path.join(os.path.dirname(__file__), "..", "garden.json")
     with open(path, "w") as f:

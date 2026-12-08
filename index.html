@@ -2071,10 +2071,20 @@ if (PLAIN) (function () {
     var c = flowerC; if (!c) return false;
     return Math.hypot((x - c[0]) / c[2], (y - c[1]) / (c[2] * 0.8)) < 1;
   }
-  var flowerC = null;
+  var flowerC = null, cardTouch = null;
+  /* a finger held on the card keeps it up; lifting it lets the carousel carry on */
+  ['pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (e.pointerId === cardTouch) cardTouch = null; }, { passive: true }); });
+  function onCard() {
+    /* the mouse over the open card (resting or not), or a finger held on it */
+    if (cardTouch !== null) return true;
+    if (ptr.touch || ptr.x < -999 || !reel.classList.contains('on')) return false;
+    var r = reel.getBoundingClientRect();
+    return ptr.x >= r.left && ptr.x <= r.right && ptr.y >= r.top && ptr.y <= r.bottom;
+  }
   window.addEventListener('pointerdown', function (e) {
     if (U > 0.05 || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (reel.contains(e.target) || e.target.closest('a,button,.foot,.tilt')) return;
+    if (reel.contains(e.target)) { if (e.pointerType !== 'mouse') cardTouch = e.pointerId; return; }
+    if (e.target.closest('a,button,.foot,.tilt')) return;
     /* a hand on the flower: it stops turning */
     if (onFlower(e.clientX, e.clientY)) {
       var spinning = Math.abs(rotV) > 0.4 || AUTO.phase === 'move';
@@ -2158,6 +2168,8 @@ if (PLAIN) (function () {
       } else {
         AUTO.held = false;
         if (AUTO.phase === 'pause') {
+          /* someone reading or watching the card: it stays up for as long as they're on it, then turns on about a second after they leave */
+          if (AUTO.card && onCard()) AUTO.p0 = Math.max(AUTO.p0, now - PAUSE_MS + 1000);
           var ft0 = frontT();
           if (ft0 && active !== ft0) { activate(ft0); pinned = true; AUTO.card = true; }   /* whatever card was open (say one the torch lit before resting), the front project's card takes over */
           if (now - AUTO.p0 > PAUSE_MS) {

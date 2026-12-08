@@ -28,9 +28,9 @@ The project videos are only downloaded when their petal comes near the front, or
 
 ## The carousel
 
-At rest the lotus sways and turns slowly on its own. It pauses about 4 seconds on each project with its card open and its video playing, then turns to the next. The address is not changed while it turns on its own.
+On arrival the lotus turns through every project once, pausing about 4 seconds on each with its card open and its video playing, then comes back to the first project and stops. It doesn't keep looping. Each time the visitor comes back up to the top from the dive, it plays one round again. The address is not changed while it turns on its own.
 
-- A click or tap on the flower catches it, like a hand would, and the visitor is in control. Moving the cursor (the torch) over the flower also holds it still; a cursor left resting on the page for a couple of seconds does not, so the turning carries on. While the mouse is over the open card, or a finger is held on it on a phone, the card stays up for as long as that lasts; the turning carries on about a second after it leaves. It starts turning on its own again after about 25 seconds without any interaction, from wherever it is.
+- A click or tap on the flower catches it, like a hand would, and the visitor is in control. Moving the cursor (the torch) over the flower also holds it still; a cursor left resting on the page for a couple of seconds does not, so the turning carries on. While the mouse is over the open card, or a finger is held on it on a phone, the card stays up for as long as that lasts; the turning carries on about a second after it leaves. If the round was stopped partway, it carries on after about 25 seconds without any interaction, from wherever it is, and still ends back on the first project. Once the round has ended it stays still.
 - Drag sideways with the mouse (after a few pixels, so a plain click stays a click), or swipe sideways on a phone, to turn it. A vertical swipe still scrolls the dive.
 - The physics:
   - a throw keeps it spinning; a hard flick spins it a few times round, up to a top speed
@@ -42,9 +42,17 @@ At rest the lotus sways and turns slowly on its own. It pauses about 4 seconds o
 - On Android a very short vibration marks a project settling in front (iPhones don't let websites do this).
 - On phones, a small tilt button turns on tilt to turn: tilting the phone sideways sets the flower rolling. It is off until the visitor taps it (iPhones ask for permission), and it never affects scrolling.
 - A row of small dots under the flower shows one dot per project, with the front one lit. The flower turns back to its home angle before the dive goes in.
+- On desktop the cursor turns into a small pixel open hand with arrows either side while it is over the flower, and a closed hand while dragging.
 - With reduced motion turned on, nothing turns on its own, there is no momentum, and the arrow keys and swipes step straight from project to project.
 
-Hovering with the torch still opens any project's card: its video plays inside a dew drop, with the name, a line about it, a few facts and its links. On phones a tap does the same. First-time visitors get a short guided hint, a ghost torch that lights the lead project, then a scroll nudge; both are remembered on the device and don't repeat.
+Hovering with the torch still opens any project's card: its video plays inside a dew drop, with the name, a line about it, a few facts and its links. On phones a tap does the same.
+
+## Nudges
+
+- **First visit.** A ghost torch drifts to the lead project and opens its card, then takes hold of the flower and flicks it sideways. The flower really spins with the throw physics and settles on the next project. On phones the project petals pulse once and a pixel finger swipes under the flower instead. This is remembered on the device and shown once. It is skipped on deep links, with reduced motion, and as soon as the visitor touches, drags or scrolls.
+- **Going inside.** When the round ends, a hint comes up under the flower: "scroll to go inside" on desktop, "swipe up to go inside" on phones. It shows on every visit until the device has reached the deepest layer once. With reduced motion it appears after a few seconds. If the visitor has been at the top for 40 seconds with the flower still, it shows anyway.
+- **Coming back up.** At the microscopic level a hint at the top says "scroll back up" (or "swipe down to go back up").
+- **Depth markers.** Five small marks near the right edge, one per layer: flower, pod, cross-section, petal surface, microscopic. The current layer is lit, layers already passed this visit are half lit, the rest are dim. Hovering or focusing a mark shows its name, and clicking or tapping it goes straight to that layer. They are buttons, so Tab and Enter work. Their colour follows the sky like the other text.
 
 ## New York time and weather
 
@@ -110,5 +118,9 @@ The page loads GoatCounter (https://sormazi.goatcounter.com), which doesn't use 
 - `card-SLUG` events: a project card opened by a visitor's own hover, tap or turn, once per project per visit; cards the carousel opens on its own don't count
 - `deep-SLUG` events: a visit that arrives on a deep link
 - `dive-micro`: the dive reaching the microscopic level, once per visit
+- `depth-pod`, `depth-cross-section`, `depth-petal-surface`, `depth-microscopic`: how deep a visit got, each at most once per visit
+- `spin-drag`: the first time in a visit that the visitor drags or throws the flower
+- `round-complete`: the flower finishing its round through every project
+- `depth-marker-click`: a depth marker used to jump to a layer
 
 Nothing else is sent: no weather, no tilt data, no names or text. If the script is blocked, the page works the same.

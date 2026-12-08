@@ -70,7 +70,7 @@
   .stage .foot { text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 6px var(--halo-a); transition: color 1.5s; }
   .stage .foot a, .stage .foot button { color: var(--ink-soft); }
   .stage .foot a:hover, .stage .foot button:hover { color: var(--ink-bright); }
-  .stage .hint span { color: var(--ink); text-shadow: 0 0 4px var(--halo-a); }
+  .stage .hint span { color: var(--ink-bright); text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 6px var(--halo-a); white-space: nowrap; }
   .stage svg [fill="#8f989e"] { fill: var(--ink); }
   .stage svg [stroke="#8f989e"] { stroke: var(--ink); }
   .stage .hint svg [fill="#ece4d0"], .stage .jump svg [fill="#ece4d0"], .stage .tilt svg [fill="#ece4d0"] { fill: var(--ink-bright); }
@@ -112,6 +112,29 @@
   .marker .bar { display: inline-flex; gap: 3px; margin-left: 4px; }
   .marker .bar i { width: 10px; height: 2px; background: #252a2f; }
   .marker .bar i.on { background: var(--pink); }
+
+
+  /* the grab cursor over the flower: a pixel hand with arrows either side, closed while dragging */
+  body.cgrab, body.cgrab .stage { cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAiCAYAAAAZHFoXAAAA9UlEQVR42mNgGAUDCxipbSAXj8B/ZP63Lx8YaekBphEfA+gh/ubJJRR5ERk9BlrGyMiNAVjIo4f4uVNHGBgYGBiMzGyw6qN2jAz5GGChtQXoMYIlj/ynJCaGfAzQ3QPnTh2Bx8poKTTqgcFYCsHKd1ylAnrNSy+Ay13DpyaG+fDeWi0GBgYGBqXgayg1Ja6al1IAq5kJxTgudw39PIDuw8EOkGLi//CIAWJDHpbmYG0XaucFcmNi6McALFcPtZiAuXvoxwAsRGG5erCXRsOuHmAktS1EqE9M7Zp45LSFqD06Qa2QHx0XIneEjtj6ZMT3yEbBQAMA0aKDO93W/TMAAAAASUVORK5CYII=") 24 17, grab; }
+  body.cgrabbing, body.cgrabbing * { cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAiCAYAAAAZHFoXAAAA6ElEQVR42mNgGAWjYBSMglEwCkbBwAFGahvIxSPwH5n/7csHRlp6gGnExwB6iL95cglFXkRGj4GWMTL8YgAWooRCCqYOPcQJAXJjBJe7hnwMsKD78N5aLQYGBgYGpeBr/2mRZrHkEbz2EHLX0I8BdB8SmxbRQ/LcqSMMDAwMDEZmNkTxyQXoMTH0Y4DYkCcE0EOWEJ9SAHP30I8BpeBrDKTkgcECYO4e+jEAK09huZpQTMDUw8pvUmtiaoX8sKkH6N4WwtU2Ita+YdcWolp/gNxWKaVtrdEYwNUzIwSo1cod8jEwCgYaAABDC3okR1JwbQAAAABJRU5ErkJggg==") 24 17, grabbing !important; }
+
+  /* depth markers: one mark per layer of the dive */
+  .depth { position: absolute; z-index: 7; right: 10px; top: 42%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; transition: opacity .6s; }
+  .depth button { position: relative; display: block; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; outline: none; }
+  .depth button i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--ink-bright); opacity: .28;
+    box-shadow: 0 0 0 1px var(--halo-a); transition: opacity .4s, transform .3s; }
+  .depth button.seen i { opacity: .6; }
+  .depth button.cur i { opacity: 1; transform: scale(1.34); }
+  .depth button span { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 8px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ink-bright); text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 5px var(--halo-a); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .depth button:hover span, .depth button:focus-visible span { opacity: 1; }
+  .depth button:focus-visible i { outline: 1px solid var(--ink-bright); outline-offset: 3px; }
+  .hint span.say, .hintup span.say { display: block; }
+  .hintup { position: absolute; z-index: 6; left: 50%; top: 5vh; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; transition: opacity .8s; pointer-events: none; }
+  .hintup.on { opacity: 1; }
+  .hintup svg { display: block; shape-rendering: crispEdges; animation: driftup 1.4s steps(4) infinite; }
+  .hintup span { font-size: 8px; letter-spacing: .16em; color: #ece4d0; white-space: nowrap; text-shadow: 0 0 1px #07080b, 0 0 2px #07080b, 0 0 2px #07080b, 0 0 6px rgba(7,8,11,.9); text-align: center; line-height: 12px; }
+  @keyframes driftup { 0% { transform: translateY(3px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
 
   .hint {
     position: absolute; z-index: 6; left: 50%; top: auto; bottom: 84px; transform: translate(-50%, 0);
@@ -210,6 +233,7 @@
   .ghost.on { opacity: 1; }
   .taphint { position: absolute; z-index: 7; left: 0; top: 0; width: 28px; height: 28px; pointer-events: none; opacity: 0; transition: opacity .4s; }
   .taphint.on { opacity: 1; animation: tapBob 1.2s steps(2) infinite; }
+  .taphint.big { width: 40px; height: 40px; animation: none; }
   @keyframes tapBob { 50% { transform: translateY(3px); } }
   .micro { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; opacity: 0;
     background: radial-gradient(circle, rgba(255,226,140,.9) 0%, rgba(240,170,60,.3) 45%, transparent 70%); transition: opacity .3s; }
@@ -234,11 +258,15 @@
     .hint { left: 50%; top: auto; bottom: 7vh; transform: translateX(-50%); width: 130px; height: 120px; }
     .marker { left: 0; right: 0; justify-content: center; bottom: 48px; }
     .foot { bottom: 1vh; font-size: 10px; line-height: 17px; letter-spacing: .08em; }
-    .hint { bottom: 60px; height: 70px; width: 110px; }
+    .hint { bottom: 66px; height: 70px; width: 200px; gap: 6px; }
     .hint::before { inset: -10px; }
+    .depth { right: 2px; gap: 2px; }
+    .depth button { width: 18px; height: 18px; }
+    .depth button i { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+    .depth button span { right: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .hint::before, .hint .wheel, .hint .swipe, .seed::before, .seed.pulse::before, .jump::before { animation: none; }
+    .hint::before, .hint .wheel, .hint .swipe, .hintup svg, .seed::before, .seed.pulse::before, .jump::before { animation: none; }
   }
 </style>
 </head>
@@ -295,6 +323,14 @@
       <rect x="10" y="12" width="1" height="5" fill="#ece4d0"/><rect x="4" y="16" width="1" height="2" fill="#ece4d0"/><rect x="5" y="18" width="5" height="1" fill="#ece4d0"/>
       <rect x="4" y="7" width="1" height="2" fill="#ece4d0"/>
     </svg>
+    <span class="say" id="hintSay"></span>
+  </div>
+  <div class="hintup" id="hintUp" aria-hidden="true">
+    <svg width="21" height="27" viewBox="0 0 7 9">
+      <rect x="3" y="3" width="1" height="6" fill="#e8b93a"/><rect x="1" y="4" width="1" height="1" fill="#e8b93a"/><rect x="5" y="4" width="1" height="1" fill="#e8b93a"/>
+      <rect x="2" y="3" width="1" height="1" fill="#e8b93a"/><rect x="4" y="3" width="1" height="1" fill="#e8b93a"/><rect x="3" y="2" width="1" height="1" fill="#e8b93a"/>
+    </svg>
+    <span class="say" id="hintUpSay"></span>
   </div>
   <div class="ghost" id="ghost" aria-hidden="true"></div>
   <svg class="taphint" id="taphint" viewBox="0 0 14 14" aria-hidden="true"><rect x="5" y="1" width="2" height="7" fill="#ece4d0"/><rect x="7" y="5" width="5" height="1" fill="#ece4d0"/><rect x="4" y="7" width="1" height="4" fill="#ece4d0"/><rect x="11" y="6" width="1" height="5" fill="#ece4d0"/><rect x="5" y="11" width="6" height="1" fill="#ece4d0"/><rect x="5" y="8" width="6" height="3" fill="#8f989e"/><rect x="2" y="0" width="1" height="1" fill="#e8b93a"/><rect x="9" y="0" width="1" height="1" fill="#e8b93a"/><rect x="1" y="3" width="1" height="1" fill="#e8b93a"/></svg>
@@ -1174,9 +1210,10 @@ if (PLAIN) (function () {
     var EDGE = [0.03, 0.25, 0.5, 0.75, 0.97], MID = [0.3, 0.5, 0.7];
     /* three zones read separately: the greeting up top, the dot arc under the flower, and the bottom strip (hint, icons, footer) */
     var zTop = row(0.02, MID).concat(row(0.07, MID)), zArc = row(ARC_FR - 0.02, MID).concat(row(ARC_FR + 0.02, MID)), zLow = row(0.88, EDGE).concat(row(0.93, EDGE), row(0.98, EDGE));
-    var kTop = pickInk(zTop), kArc = pickInk(zArc), kLow = pickInk(zLow);
-    var key = kTop + '|' + kArc + '|' + kLow;
-    INKNOW = { top: kTop, arc: kArc, low: kLow, cTop: minC(INKSETS[kTop], zTop), cLow: minC(INKSETS[kLow], zLow), cArc: minC(INKSETS[kArc], zArc) };
+    var zDep = row(0.3, [0.975]).concat(row(0.42, [0.975]), row(0.54, [0.975]));
+    var kTop = pickInk(zTop), kArc = pickInk(zArc), kLow = pickInk(zLow), kDep = pickInk(zDep);
+    var key = kTop + '|' + kArc + '|' + kLow + '|' + kDep;
+    INKNOW = { top: kTop, arc: kArc, low: kLow, cTop: minC(INKSETS[kTop], zTop), cLow: minC(INKSETS[kLow], zLow), cArc: minC(INKSETS[kArc], zArc), cDep: minC(INKSETS[kDep], zDep), kDep: kDep };
     var lt = inkLimit(kTop), la = inkLimit(kArc), ll = inkLimit(kLow);
     var af = Math.round(ARC_FR * 50) / 50;
     /* the brightness floor/ceiling is drawn into the unfaded sky, so it follows the resting ink only, never the mid-dive one */
@@ -1191,6 +1228,7 @@ if (PLAIN) (function () {
     };
     setInk(st, S);
     var arcEl = st.querySelector('.arc'); if (arcEl) setInk(arcEl, INKSETS[kArc]);
+    var dEl = st.querySelector('.depth'); if (dEl) setInk(dEl, INKSETS[kDep]);
     st.style.setProperty('--greet', css(T.b)); st.style.setProperty('--greet-halo', 'rgba(' + T.h.join(',') + ',.8)');
   }
   function skyStep(now) {
@@ -2015,6 +2053,7 @@ if (PLAIN) (function () {
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = false; ptr.moveT = performance.now();
+    ptr.ctl = !!(e.target && e.target.closest && e.target.closest('a,button,.reel,.tag,.depth'));
     if (escAt && Math.hypot(ptr.x - escAt[0], ptr.y - escAt[1]) > 24) escAt = null;
     if (finePointer) { torch.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; torch.classList.add('on'); }
   }, { passive: true });
@@ -2041,8 +2080,9 @@ if (PLAIN) (function () {
   var CAR = TARGETS.filter(function (T) { return T.kind === 'petal'; });
   var rotV = 0, rotTarget = null, drag = null, dragJustTurned = false, userTurned = false, settled = true, pinned = false;
   var TW = 0, TWV = 0, velS = 0, accS = 0, prevROT = 0, spinS = 0;   /* head twist on the stem, measured spin */
-  var AUTO = { phase: 'wait', t0: performance.now(), idleUntil: 0, card: false, leftAt: 0, catchT: 0, armed: false };
-  var IDLE_MS = 25000, PAUSE_MS = 4000, VMAX = 14, HOMEG = null;
+  var AUTO = { phase: 'wait', t0: performance.now(), idleUntil: 0, card: false, leftAt: 0, catchT: 0, armed: false, dir: 1 };
+  var IDLE_MS = 25000, PAUSE_MS = 4000, VMAX = 14, HOMEG = null, DEMO = null;
+  var ROUND = { over: false, seen: {}, endT: 0 };
   function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
   function frontAngle(T) { return wrapA(T.m.theta + ROT - FRONT_THETA); }
   function rotFor(T) { return ROT - frontAngle(T); }
@@ -2104,7 +2144,7 @@ if (PLAIN) (function () {
       } else if (Math.abs(dx) > 5) drag.moved = true;
       if (drag.moved) {
         drag.x0 = e.clientX; drag.rot0 = ROT; dx = 0; rotTarget = null; rotV = 0; userTurned = true; settled = false; interact();
-        if (G.phase !== 'done') endGuide(); document.body.style.cursor = 'grabbing';
+        if (G.phase !== 'done') endGuide(); document.body.classList.add('cgrabbing'); stat('spin-drag');
       }
       else return;
     }
@@ -2121,11 +2161,11 @@ if (PLAIN) (function () {
       var nowU = performance.now(), hs = drag.hist, held = nowU - drag.lastT > 90, v = 0;
       if (hs.length >= 2) { var h0 = hs[0], h1 = hs[hs.length - 1]; v = (h1[1] - h0[1]) / Math.max(0.016, (h1[0] - h0[0]) / 1000); }
       rotV = reduced || held ? 0 : clamp(v, -VMAX, VMAX); AUTO.armed = true; interact(); if (Math.abs(rotV) > 0.8) AUTO.throwT = performance.now();
-      dragJustTurned = true; setTimeout(function () { dragJustTurned = false; }, 0); document.body.style.cursor = '';
+      dragJustTurned = true; setTimeout(function () { dragJustTurned = false; }, 0); document.body.classList.remove('cgrabbing');
     }
     drag = null;
   }, { passive: true });
-  window.addEventListener('pointercancel', function () { drag = null; document.body.style.cursor = ''; });
+  window.addEventListener('pointercancel', function () { drag = null; document.body.classList.remove('cgrabbing'); });
 
   function settleOn(T, byVisitor) {
     settled = true;
@@ -2145,7 +2185,7 @@ if (PLAIN) (function () {
       ROT = HOMEG.from + (HOMEG.to - HOMEG.from) * hp * hp * (3 - 2 * hp) + HOMEG.v0 * 0.7 * hp * (1 - hp) * (1 - hp);
       if (hp >= 1 && ROT !== 0) { ROT = 0; HOMEG.from = HOMEG.to = 0; prevROT = 0; velS = 0; accS = 0; }   /* the same angle, stored unwound */
       rotTarget = null; rotV = 0; userTurned = false; AUTO.armed = false; AUTO.throwT = 0; AUTO.tw = null;
-      if (drag && drag.moved) { drag = null; document.body.style.cursor = ''; }
+      if (drag && drag.moved) { drag = null; document.body.classList.remove('cgrabbing'); }
       if (AUTO.phase !== 'idle') { AUTO.phase = 'idle'; AUTO.card = false; }
       AUTO.idleUntil = Math.max(AUTO.idleUntil, now + 1500);
     } else if (HOMEG) HOMEG = null;   /* back at the top before it got home: it simply carries on from where it is */
@@ -2156,7 +2196,7 @@ if (PLAIN) (function () {
     if (hoverFlower) AUTO.leftAt = now;
     var autoOK = !reduced && U < 0.01 && G.phase === 'done' && !dragging && CAR.length > 1;
     if (AUTO.phase === 'wait' && autoOK && now - AUTO.t0 > 1400) { AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.dir = 1; }
-    if (AUTO.phase === 'idle' && autoOK && now > AUTO.idleUntil && Math.abs(rotV) < 0.05 && rotTarget === null && !hoverFlower && now - AUTO.leftAt > 1500) {
+    if (AUTO.phase === 'idle' && autoOK && !ROUND.over && now > AUTO.idleUntil && Math.abs(rotV) < 0.05 && rotTarget === null && !hoverFlower && now - AUTO.leftAt > 1500) {
       AUTO.phase = 'move'; AUTO.dir = 1; AUTO.next = null;
     }
     if (!autoOK && AUTO.phase !== 'idle' && AUTO.phase !== 'wait') { AUTO.phase = 'idle'; AUTO.tw = null; AUTO.idleUntil = now + (U > 0.002 ? 1500 : 4000); }
@@ -2171,7 +2211,14 @@ if (PLAIN) (function () {
           /* someone reading or watching the card: it stays up for as long as they're on it, then turns on about a second after they leave */
           if (AUTO.card && onCard()) AUTO.p0 = Math.max(AUTO.p0, now - PAUSE_MS + 1000);
           var ft0 = frontT();
-          if (ft0 && active !== ft0) { activate(ft0); pinned = true; AUTO.card = true; }   /* whatever card was open (say one the torch lit before resting), the front project's card takes over */
+          if (ft0 && active !== ft0) { activate(ft0); pinned = true; AUTO.card = true; }
+          /* one round: every project once, then back on the lead project, where it stops */
+          if (ft0 && !ROUND.over) {
+            ROUND.seen[ft0.p.slug] = 1;
+            if (ft0 === leadT && Object.keys(ROUND.seen).length >= CAR.length) {
+              ROUND.over = true; ROUND.endT = now; AUTO.phase = 'idle'; AUTO.tw = null; AUTO.idleUntil = 0; stat('round-complete');
+            }
+          }   /* whatever card was open (say one the torch lit before resting), the front project's card takes over */
           if (now - AUTO.p0 > PAUSE_MS) {
             /* on to the next project, always turning the same way */
             var order = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), cur = frontT(), i = order.indexOf(cur);
@@ -2181,7 +2228,7 @@ if (PLAIN) (function () {
             if (active) deactivate(); AUTO.card = false;
           }
         }
-        if (AUTO.phase === 'move') {
+        if (AUTO.phase === 'move' && !ROUND.over) {
           if (!AUTO.next) { var o2 = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), c2 = frontT(); AUTO.next = Math.abs(frontAngle(c2)) > 0.15 ? c2 : o2[(o2.indexOf(c2) - AUTO.dir + o2.length) % o2.length]; AUTO.goal = ROT - frontAngle(AUTO.next); }
           /* one smooth ease-in, ease-out turn of about 2.5 s */
           if (!AUTO.tw) AUTO.tw = { from: ROT, t0: now, dur: 2500 * clamp(Math.abs(AUTO.goal - ROT) / (Math.PI / 2), 0.6, 1.4) };
@@ -2203,6 +2250,7 @@ if (PLAIN) (function () {
           var ahead = ROT + rotV * 0.35, ftb = null, bdb = 9;
           CAR.forEach(function (T) { var dd = Math.abs(wrapA(T.m.theta + ahead - FRONT_THETA)); if (dd < bdb) { bdb = dd; ftb = T; } });
           if (ftb) { rotTarget = ahead - wrapA(ftb.m.theta + ahead - FRONT_THETA); }
+          if (DEMO && DEMO.m) rotTarget = ROT - frontAngle(DEMO);   /* the shown flick lands on the next project */
           AUTO.armed = false; userTurned = true; settled = false;
         } else if (sp > 0) { rotV *= Math.exp(-dt * 6); ROT += rotV * dt; if (Math.abs(rotV) < 0.01) rotV = 0; }
       }
@@ -2212,7 +2260,7 @@ if (PLAIN) (function () {
         var near = Math.abs(rotTarget - ROT) < 0.1 && Math.abs(rotV) < 0.8, done = Math.abs(rotTarget - ROT) < 0.003 && Math.abs(rotV) < 0.03;
         if (near || done) {
           if (done) { ROT = rotTarget; rotV = 0; rotTarget = null; }
-          if (userTurned && !settled && U < 0.01) settleOn(frontT(), true);
+          if (userTurned && !settled && U < 0.01) { settleOn(frontT(), !DEMO); DEMO = null; }
           if (done) userTurned = false;
         }
       }
@@ -2331,28 +2379,43 @@ if (PLAIN) (function () {
 
   /* ---------------- first-visit guidance ---------------- */
   var ghost = document.getElementById('ghost'), taphint = document.getElementById('taphint'), flowerEl2 = document.getElementById('flower');
-  var G = { phase: seen('ghost') || reduced ? 'done' : 'wait', t0: performance.now(), from: null, nudgeAt: performance.now() + 8000, nudge: seen('scrolled') ? 'done' : 'wait' };
+  /* the first-visit guide: the ghost torch opens the lead project's card, then grabs the flower and flicks it round once
+     (on phones a pixel finger swipes it); both are remembered on the device and shown only once */
+  var G = { phase: (seen('ghost') && seen('flick')) || reduced ? 'done' : 'wait', skipCard: seen('ghost'), t0: performance.now(), from: null };
   var leadT = TARGETS.filter(function (T) { return T.kind === 'petal' && T.p.lead; })[0] || TARGETS.filter(function (T) { return T.kind === 'petal'; })[0];
-  function endGuide() {
-    if (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade') { ghost.classList.remove('on'); if (G.byGhost && active) deactivate(); }
-    if (G.phase !== 'done') { G.phase = 'done'; remember('ghost'); }
-    taphint.classList.remove('on');
+  var FLICK = { move: 1, rest: 1, fade: 1, grab: 1, sweep: 1, swipe0: 1 };
+  function endGuide(byHand) {
+    var ph = G.phase;
+    if (FLICK[ph]) { ghost.classList.remove('on'); if (G.byGhost && active && (ph === 'rest' || ph === 'move' || ph === 'fade' || ph === 'grab')) deactivate(); }
+    if (byHand && (ph === 'grab' || ph === 'sweep' || ph === 'swipe0' || ph === 'spin')) { DEMO = null; AUTO.idleUntil = Math.min(AUTO.idleUntil, performance.now() + IDLE_MS); }   /* a hand on the screen takes over as the visitor's own */
+    else if (ph === 'grab' || ph === 'sweep' || ph === 'swipe0' || ph === 'spin') {
+      /* stopped partway through the flick: it settles on the nearest project and carries on from there */
+      AUTO.phase = 'idle'; AUTO.armed = true; DEMO = DEMO || true; AUTO.idleUntil = performance.now() + 2500;
+    }
+    if (ph !== 'done') { G.phase = 'done'; remember('ghost'); remember('flick'); }
+    taphint.classList.remove('on', 'big');
   }
-  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade')) { G.byGhost = false; ghost.classList.remove('on'); G.phase = 'done'; remember('ghost'); } }, { passive: true });
-  window.addEventListener('pointerdown', function () { if (G.phase !== 'done') endGuide(); }, { passive: true });
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && FLICK[G.phase]) { G.byGhost = G.byGhost && G.phase !== 'rest'; endGuide(); } }, { passive: true });
+  window.addEventListener('pointerdown', function () { if (G.phase !== 'done') endGuide(true); }, { passive: true });
+  function grabPoint() { var c = flowerC || [window.innerWidth / 2, window.innerHeight / 2, 200]; return finePointer ? [c[0] - c[2] * 0.42, c[1] + c[2] * 0.04] : [c[0] - c[2] * 0.4, c[1] + c[2] * 0.3]; }
+  function placeG(x, y) {
+    if (finePointer) ghost.style.transform = 'translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)';
+    else taphint.style.transform = 'translate(' + (x - 10).toFixed(0) + 'px,' + (y - 2).toFixed(0) + 'px)';
+  }
+  function nextAfter(T) { var o = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), i = o.indexOf(T); return o[(i - 1 + o.length) % o.length]; }
   function guide(now) {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (G.phase === 'wait' && now - G.t0 > 1000 && leadT && leadT.pts.length && U < 0.05) {
-      if (finePointer) { G.phase = 'move'; G.m0 = now; G.from = [vw * 0.18, vh * 0.92]; ghost.classList.add('on'); }
+    if (G.phase === 'wait' && now - G.t0 > 1000 && leadT && leadT.pts.length && U < 0.05 && flowerC) {
+      if (G.skipCard) { G.phase = finePointer ? 'grab' : 'swipe0'; G.g0 = now; G.from = finePointer ? [vw * 0.18, vh * 0.92] : grabPoint(); if (finePointer) ghost.classList.add('on'); else { placeG(G.from[0], G.from[1]); taphint.classList.add('on'); } }
+      else if (finePointer) { G.phase = 'move'; G.m0 = now; G.from = [vw * 0.18, vh * 0.92]; ghost.classList.add('on'); }
       else { G.phase = 'pulse'; G.m0 = now; }
     }
-    if (G.phase === 'move' || G.phase === 'rest' || G.phase === 'fade') {
+    if (G.phase === 'move' || G.phase === 'rest') {
       var tgt = leadT.pts[Math.floor(leadT.pts.length * 0.45)], e = smooth(0, 1, (now - G.m0) / 1600);
       var gx = G.from[0] + (tgt[0] - G.from[0]) * e, gy = G.from[1] + (tgt[1] - G.from[1]) * e + Math.sin(e * Math.PI) * -40;
-      ghost.style.transform = 'translate(' + gx.toFixed(0) + 'px,' + gy.toFixed(0) + 'px)';
-      if (G.phase === 'move' && e >= 1) { G.phase = 'rest'; G.r0 = now; G.byGhost = true; activate(leadT); }
-      if (G.phase === 'rest' && now - G.r0 > 2200) { G.phase = 'fade'; G.f0 = now; ghost.classList.remove('on'); }
-      if (G.phase === 'fade' && now - G.f0 > 500) { if (G.byGhost && active === leadT && ptr.x < -999) deactivate(); G.phase = 'done'; remember('ghost'); }
+      placeG(gx, gy); G.at = [gx, gy];
+      if (G.phase === 'move' && e >= 1) { G.phase = 'rest'; G.r0 = now; G.byGhost = true; activate(leadT); ROUND.seen[leadT.p.slug] = 1; }
+      if (G.phase === 'rest' && now - G.r0 > 2200) { G.phase = 'grab'; G.g0 = now; G.from = G.at; }
     }
     if (G.phase === 'pulse') {
       /* phones: the project petals pulse once in turn, and a tap icon sits by the lead petal */
@@ -2360,17 +2423,85 @@ if (PLAIN) (function () {
       pt.forEach(function (T, i) { var c = el - i * 450; T.m.pulse = c > 0 && c < 700 ? Math.sin(c / 700 * Math.PI) : 0; });
       if (leadT.tip) { taphint.style.transform = 'translate(' + (leadT.tip[0] + 6).toFixed(0) + 'px,' + (leadT.tip[1] - 10).toFixed(0) + 'px)'; taphint.classList.add('on'); }
       if (el > pt.length * 450 + 700) pt.forEach(function (T) { T.m.pulse = 0; });
-      if (el > 6000) { taphint.classList.remove('on'); G.phase = 'done'; remember('ghost'); }
+      if (el > 5000) { G.phase = 'swipe0'; G.g0 = now; G.from = grabPoint(); placeG(G.from[0], G.from[1]); }
     }
-    /* the scroll nudge: after one project has been watched, or 8 s */
-    if (G.nudge === 'wait' && !scrolled && G.phase !== 'move' && G.phase !== 'rest' && (watchedOne || now > G.nudgeAt)) {
-      G.nudge = 'on'; hint.classList.add('on'); if (!reduced) flowerEl2.classList.add('breath');
+    if (G.phase === 'grab') {
+      /* the torch drifts to the left side of the flower, as if taking hold of a petal */
+      var gp = grabPoint(), eg = smooth(0, 1, (now - G.g0) / 800);
+      placeG(G.from[0] + (gp[0] - G.from[0]) * eg, G.from[1] + (gp[1] - G.from[1]) * eg);
+      if (eg >= 1) { G.phase = 'sweep'; G.s0 = now + 150; G.rot0 = ROT; G.p0 = gp; G.next = nextAfter(frontT()); }
     }
+    if (G.phase === 'swipe0') {
+      /* phones: the finger appears under the flower, then swipes */
+      if (now >= G.g0) { placeG(G.from[0], G.from[1]); taphint.classList.add('on', 'big'); }
+      if (now - G.g0 > 700) { G.phase = 'sweep'; G.s0 = now; G.rot0 = ROT; G.p0 = G.from; G.next = nextAfter(frontT()); }
+    }
+    if (G.phase === 'sweep' && now >= G.s0) {
+      /* a quick sideways pull that turns the flower like a real drag, then lets go: the throw does the rest */
+      var r = flowerC ? flowerC[2] : 200, D = r * 0.85, Ts = 520, es = clamp((now - G.s0) / Ts, 0, 1), dx = D * es * es;
+      /* the same small turn on every screen size, so the throw always lands on the next project */
+      placeG(G.p0[0] + dx, G.p0[1] - Math.sin(es * Math.PI) * 6);
+      ROT = G.rot0 + 0.42 * es * es;
+      if (es >= 1) {
+        if (G.byGhost && active) deactivate();
+        DEMO = G.next;
+        rotV = 2 * 0.42 / (Ts / 1000); AUTO.phase = 'idle'; AUTO.tw = null; AUTO.idleUntil = now + 1e9; AUTO.armed = true; AUTO.throwT = now; userTurned = false;
+        ghost.classList.remove('on'); taphint.classList.remove('on', 'big');
+        G.phase = 'spin'; remember('ghost'); remember('flick');
+      }
+    }
+    if (G.phase === 'spin' && !DEMO && rotTarget === null && Math.abs(rotV) < 0.02) {
+      /* landed: the round carries on from this project */
+      G.phase = 'done'; AUTO.idleUntil = 0; AUTO.phase = 'pause'; AUTO.dir = 1; AUTO.p0 = now; AUTO.card = true; pinned = true;
+    }
+    /* the scroll nudges: down once a round has finished (until this device has reached the deepest layer once), back up at the bottom */
+    if (U < 0.01) { if (!G.top) { G.top = true; topSince = now; if (DIVED) { DIVED = false; if (!reduced) ROUND = { over: false, seen: {}, endT: 0 }; } } }
+    else G.top = false;
+    if (U > 0.5) DIVED = true;
+    var wantDown = !BOTTOM && U < 0.01 && G.phase === 'done' && !(drag && drag.moved) &&
+      ((ROUND.over && now - ROUND.endT > 700) || (reduced && now - topSince > 3000) || (AUTO.phase === 'idle' && now - topSince > 40000));
+    if (wantDown !== hintOn) { hintOn = wantDown; hint.classList.toggle('on', wantDown); flowerEl2.classList.toggle('breath', wantDown && !reduced); }
+    var wantUp = U > 4.9;
+    if (wantUp && !BOTTOM) { BOTTOM = true; remember('bottom'); }
+    if (wantUp !== upOn) { upOn = wantUp; hintUp.classList.toggle('on', wantUp); }
+    if (U > 1.9) stat('depth-pod'); if (U > 2.9) stat('depth-cross-section'); if (U > 3.9) stat('depth-petal-surface'); if (U > 4.9) stat('depth-microscopic');
+    depthStep();
   }
+  var hintUp = document.getElementById('hintUp'), hintOn = false, upOn = false, BOTTOM = seen('bottom'), DIVED = false, topSince = performance.now();
+  (function () {
+    var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    document.getElementById('hintSay').textContent = coarse ? 'swipe up to go inside' : 'scroll to go inside';
+    document.getElementById('hintUpSay').textContent = coarse ? 'swipe down to go back up' : 'scroll back up';
+  })();
+
+  /* ---------------- depth markers: one mark per layer, the current one lit; a click goes there ---------------- */
+  var LAYERS = [{ u: 0, name: 'flower' }, { u: 2, name: 'pod' }, { u: 3, name: 'cross-section' }, { u: 4, name: 'petal surface' }, { u: 5, name: 'microscopic' }];
+  var depthEl = document.createElement('nav'); depthEl.className = 'depth'; depthEl.setAttribute('aria-label', 'Layers of the flower');
+  LAYERS.forEach(function (L, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Go to the ' + L.name);
+    b.innerHTML = '<i></i><span>' + L.name + '</span>';
+    b.addEventListener('click', function () { stat('depth-marker-click'); deactivate(); window.scrollTo({ top: scrollForU(L.u), behavior: reduced ? 'auto' : 'smooth' }); });
+    depthEl.appendChild(b); L.b = b; L.seen = i === 0; L.cls = '';
+  });
+  stageEl2.appendChild(depthEl);
+  function scrollForU(u) {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (u <= 0) return 0;
+    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].hold === u) return holdScroll(u);
+    var lo = 0, hi = 1;
+    for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (uFromProgress(m) < u) lo = m; else hi = m; }
+    return hi * max;
+  }
+  function depthStep() {
+    var cur = 0, bd = 9;
+    LAYERS.forEach(function (L, i) { var d = Math.abs(U - L.u); if (d < bd) { bd = d; cur = i; } if (d < 0.3) L.seen = true; });
+    LAYERS.forEach(function (L, i) { var c = i === cur ? 'cur' : L.seen ? 'seen' : ''; if (c !== L.cls) { L.b.className = c; L.cls = c; } });
+  }
+
   /* deep links: #slug opens the flower turned to that project, card playing, no first-visit guide */
   function slugT(h) { h = decodeURIComponent((h || '').replace(/^#/, '')).toLowerCase(); return h ? CAR.filter(function (T) { return T.p.slug === h; })[0] || null : null; }
   var DEEP = slugT(location.hash), deepSettle = !!DEEP;
-  if (DEEP) { G.phase = 'done'; turnTo(DEEP, true); interact(); stat('deep-' + DEEP.p.slug); }
+  if (DEEP) { G.phase = 'done'; turnTo(DEEP, true); interact(); stat('deep-' + DEEP.p.slug); ROUND.over = true; ROUND.endT = performance.now() + 5000; }
   window.addEventListener('hashchange', function () { var T = slugT(location.hash); if (T && U < 0.05) { if (G.phase !== 'done') endGuide(); interact(); turnTo(T, reduced); } });
 
   /* ---------------- GitHub activity on the cards: read once from garden.json, written daily by the Action ---------------- */
@@ -2550,7 +2681,7 @@ if (PLAIN) (function () {
     }
     if (now - reelT0 > 2000) watchedOne = true;
   }
-  var FREEZE = 9.2, lastF = 0, frameN = 0;
+  var FREEZE = 9.2, lastF = 0, frameN = 0, grabOn = false;
   var PROF = /[?&]prof\b/.test(location.search) ? (window.__prof = []) : null;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -2567,7 +2698,7 @@ if (PLAIN) (function () {
     }
     U = clamp(U, 0, NL - 1);
     Uf += (U - Uf) * Math.min(1, dt * (5.5 + 10 * smooth(0.3, 1.5, Math.abs(U - Uf))));
-    if (U > 0.02 && !scrolled) { scrolled = true; hint.classList.remove('on'); flowerEl2.classList.remove('breath'); remember('scrolled'); endGuide(); }
+    if (U > 0.02 && !scrolled) { scrolled = true; remember('scrolled'); endGuide(); }
     guide(now);
     weatherStep(t, now, dt);
     if (!hostsPicked) { pickDropHosts(); measureText(); hostsPicked = true; }
@@ -2607,6 +2738,9 @@ if (PLAIN) (function () {
     renderSurface(cam, t, sop);
     tiltStep(dt);
     carousel(dt, now);
+    /* the open-hand cursor over the flower on the landing view (not over cards, links or buttons) */
+    var wantGrab = finePointer && !ptr.touch && ptr.x > -999 && !ptr.ctl && U < 0.05 && !(drag && drag.moved) && onFlower(ptr.x, ptr.y) && !overUI();
+    if (wantGrab !== grabOn) { grabOn = wantGrab; document.body.classList.toggle('cgrab', wantGrab); }
     updateTargets(cam, t, now);
 
     if (U > STOP_U.micro - 0.06) stat('dive-micro');
@@ -2632,6 +2766,7 @@ if (PLAIN) (function () {
   };
   if (PROF) window.__car = function () { return { rot: ROT, vis: ROT + TW * (1 - smooth(0, 0.15, U)), U: U, v: rotV, phase: AUTO.phase, tw: TW, card: active ? active.p.name : null, pinned: pinned }; };
   if (PROF) window.__setU = function (u) { Ut = u; U = u; Uf = u; Uv = 0; };
+  if (PROF) { window.__G = function () { return [G.phase, String(DEMO && DEMO.p ? DEMO.p.slug : DEMO), AUTO.phase, +ROT.toFixed(2), +rotV.toFixed(2), HOMEG ? +HOMEG.p.toFixed(2) : null, rotTarget === null ? null : +rotTarget.toFixed(2)]; }; window.__U = function () { return U; }; window.__go = function (u) { window.scrollTo(0, scrollForU(u)); }; }
   if (PROF) window.__bench = function (u, n) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; var t0 = performance.now(); for (var k = 0; k < n; k++) render3D(c, 1 + k * 0.016, fall, cut); var r = (performance.now() - t0) / n; U = U0; return r; };
   if (PROF) window.__dbg = { ts: function (x, y, z) { return toScreen(camAt(U, Uf), performance.now() / 1000, x, y, z); }, stem: (function () { var lo = 9, hi = -9; for (var i = 0; i < N; i++) if (PART[i] === 2) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); } return [lo, hi]; })(), leaf: (function () { var lo = 9, hi = -9, r = 0; for (var i = 0; i < N; i++) if (PART[i] === 1) { lo = Math.min(lo, PY[i]); hi = Math.max(hi, PY[i]); r = Math.max(r, Math.hypot(PX[i], PZ[i])); } return [lo, hi, r]; })() };
   requestAnimationFrame(frame);

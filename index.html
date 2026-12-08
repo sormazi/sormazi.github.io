@@ -63,6 +63,17 @@
   }
   .stars { position: absolute; inset: 0; pointer-events: none; transition: opacity 2s; }
   .sky { position: absolute; inset: 0; pointer-events: none; }
+  .skyc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+  /* text and icons take their colours from the sky behind them (set by the script); these are the night values */
+  .stage { --ink-soft: #c9c2b2; --ink-faint: #262b31; --halo: #07080b; --halo-a: rgba(7,8,11,.85); --greet: #ece4d0; --greet-halo: rgba(7,8,11,.8); }
+  .stage .greet { color: var(--greet); text-shadow: 0 0 1px var(--greet-halo), 0 0 2px var(--greet-halo), 0 0 6px var(--greet-halo); transition: color 1.5s; }
+  .stage .foot { text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 6px var(--halo-a); transition: color 1.5s; }
+  .stage .foot a, .stage .foot button { color: var(--ink-soft); }
+  .stage .foot a:hover, .stage .foot button:hover { color: var(--ink-bright); }
+  .stage .hint span { color: var(--ink); text-shadow: 0 0 4px var(--halo-a); }
+  .stage svg [fill="#8f989e"] { fill: var(--ink); }
+  .stage svg [stroke="#8f989e"] { stroke: var(--ink); }
+  .stage .hint svg [fill="#ece4d0"], .stage .jump svg [fill="#ece4d0"], .stage .tilt svg [fill="#ece4d0"] { fill: var(--ink-bright); }
   .moon { position: absolute; right: 9vw; top: 9vh; width: 39px; height: 39px; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; opacity: 0; transition: opacity 2s; }
   .tilt { position: absolute; z-index: 6; left: 12px; bottom: 64px; width: 30px; height: 30px; padding: 4px; border: 0; background: none; opacity: .55; cursor: pointer; }
   .tilt svg { display: block; width: 22px; height: 22px; shape-rendering: crispEdges; }
@@ -167,9 +178,9 @@
   .tag a:hover svg rect, .tag a:focus-visible svg rect { fill: var(--ink-bright); }
   /* project card: a dew bead holding the video, with the project written under it */
   .reel { position: absolute; z-index: 8; left: 0; top: 0; opacity: 0; pointer-events: none; transition: opacity .22s; }
-  .reel .txt { padding: 2px 18px 0; text-shadow: 0 0 8px #07080b, 0 0 3px #07080b, 0 1px 0 #07080b; }
+  .reel .txt { padding: 2px 18px 0; text-shadow: 0 0 1px var(--halo, #07080b), 0 0 2px var(--halo, #07080b), 0 0 3px var(--halo, #07080b), 0 0 8px var(--halo-a, #07080b); }
   .reel h3 { margin: 0; font-family: 'Pixelify Sans', monospace; font-weight: 400; font-size: 24px; line-height: 28px; letter-spacing: .02em; color: var(--ink-bright); }
-  .reel .desc { margin: 6px 0 0; font-family: 'Pixelify Sans', monospace; font-size: 14px; line-height: 19px; color: #c9c2b2; max-width: min(34em, calc(var(--bw, 462px) - 36px)); }
+  .reel .desc { margin: 6px 0 0; font-family: 'Pixelify Sans', monospace; font-size: 14px; line-height: 19px; color: var(--ink-soft, #c9c2b2); max-width: min(34em, calc(var(--bw, 462px) - 36px)); }
   .reel .facts { max-width: calc(var(--bw, 462px) - 36px); }
   .reel .facts { margin: 8px 0 0; font-size: 8px; letter-spacing: .16em; line-height: 12px; color: var(--ink); text-transform: uppercase; }
   .reel .facts i { font-style: normal; color: var(--ink-dim); padding: 0 6px; }
@@ -181,8 +192,8 @@
   .flower.breath { animation: floBreath 3.4s ease-in-out infinite; transform-origin: 50% 44%; }
   @keyframes floBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
   .arc { position: absolute; z-index: 6; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity .3s; }
-  .arc i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; background: #4d555b; box-shadow: 0 0 0 1px #07080b; transition: background .2s; }
-  .arc i.back { background: #262b31; }
+  .arc i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; background: var(--ink-dim); box-shadow: 0 0 0 1px var(--halo, #07080b); transition: background .2s; }
+  .arc i.back { background: var(--ink-faint, #262b31); }
   .arc i.on { background: #e8b93a; box-shadow: 0 0 6px 1px rgba(232,185,58,.6); }
   html.plain .stage, html.plain .track, html.plain .torch { display: none !important; }
   html.plain body { overflow: auto; }
@@ -479,6 +490,9 @@ if (PLAIN) (function () {
     }
     tube([[0, 0.2, 0], [0.02, -0.35, 0.02], [-0.3, -0.85, 0.08], [-0.14, -1.75, 0.04]], 0.03, 2);
     tube([[LCt[0], LCt[1] - 0.02, LCt[2]], [0.26, -0.7, 0.42], [0.06, -1.1, 0.28], [0.12, -1.8, 0.2]], 0.027, 2);
+    /* both carry on down past the bottom of any screen, so the plant never looks cut off against a lit sky */
+    tube([[-0.14, -1.75, 0.04], [-0.12, -2.0, 0.035], [-0.15, -3.1, 0.03], [-0.12, -4.6, 0.02]], 0.03, 2);
+    tube([[0.12, -1.8, 0.2], [0.14, -2.05, 0.17], [0.15, -3.2, 0.16], [0.15, -4.6, 0.15]], 0.027, 2);
   }
 
   /* ---------------------------- petals ---------------------------- */
@@ -986,7 +1000,7 @@ if (PLAIN) (function () {
     FLASH *= Math.exp(-dt * (FLASH > 0.6 ? 9 : 4)); if (FLASH < 0.01) FLASH = 0;
     /* how much the petals close: night, cold, snow; open: heat, spinning */
     BLOOMC = 0.075 * SUN.night + 0.05 * WX.cold + 0.08 * WX.snow + 0.2 * WX.snowDeep - 0.07 * WX.heat;
-    skyStep();
+    skyStep(now);
   }
   /* per-petal flutter in gusts and the bow of rain on the petals, worked out once per frame */
   var FLV = null;
@@ -1021,12 +1035,36 @@ if (PLAIN) (function () {
   (function () { for (var i = 0; i < PRX.length; i++) { PRX[i] = ih(i, 1, 41) * 2 - 1; PRY[i] = ih(i, 2, 43); PRZ[i] = ih(i, 3, 47) * 2 - 1; PRS[i] = ih(i, 4, 53); } })();
 
   /* the sky behind: stars and the moon only on clear nights, a faint wash of dawn or dusk, haze in fog */
-  var skyEl = null, moonEl = null, starsEl = null, skyKey = '';
+  /* ========================== the sky: the whole background follows New York's day ==========================
+     Drawn as a pixel gradient in steps, with ordered dither between the steps, at a low resolution. Redrawn only
+     when its colours change (the sun moves slowly); stars twinkle on their own small canvas a few times a second. */
+  var skyEl = null, moonEl = null, starsEl = null, skyKey = '', skyC = null, skyX = null, starC = null, starX = null, starT = 0, STARS = null;
+  var SKYNOW = { top: [5, 7, 14], mid: [8, 10, 22], low: [10, 12, 26], glowC: [0, 0, 0], glow: 0, day: 0 };
   function moonPhase() { var syn = 29.530588853, p = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % syn) / syn; return p < 0 ? p + 1 : p; }
+  /* keyed to the sun's height in degrees: top of the sky, horizon (morning), horizon (evening), glow colour (morning, evening), glow strength */
+  var SKYK = [
+    [-90, [4, 6, 14], [9, 11, 24], [9, 11, 24], [0, 0, 0], [0, 0, 0], 0],              /* deep night */
+    [-15, [7, 10, 26], [18, 22, 48], [18, 22, 48], [30, 34, 70], [30, 34, 70], 0.1],    /* first light, last light */
+    [-8, [14, 24, 60], [50, 58, 112], [56, 50, 104], [88, 80, 140], [96, 70, 120], 0.3], /* blue hour */
+    [-3, [32, 46, 96], [156, 110, 140], [168, 96, 112], [226, 150, 160], [236, 130, 120], 0.6],   /* dawn, dusk */
+    [0, [58, 84, 140], [236, 150, 112], [242, 128, 84], [255, 176, 120], [255, 150, 90], 1],      /* sunrise, sunset */
+    [5, [86, 128, 184], [242, 198, 146], [240, 180, 122], [255, 214, 150], [255, 196, 128], 0.7], /* golden hour */
+    [15, [92, 152, 216], [176, 208, 232], [184, 206, 226], [255, 240, 210], [255, 236, 200], 0.15], /* morning, afternoon */
+    [35, [84, 152, 222], [186, 218, 242], [186, 218, 242], [255, 255, 240], [255, 255, 240], 0.05] /* high noon */
+  ];
+  function skyAt(e, morn) {
+    var a = SKYK[0], b = SKYK[0], f = 0;
+    if (e >= SKYK[SKYK.length - 1][0]) { a = b = SKYK[SKYK.length - 1]; }
+    else for (var k = 0; k < SKYK.length - 1; k++) if (e >= SKYK[k][0] && e < SKYK[k + 1][0]) { a = SKYK[k]; b = SKYK[k + 1]; f = smooth(0, 1, (e - a[0]) / (b[0] - a[0])); break; }
+    var hz = morn ? 2 : 3, gc = morn ? 4 : 5;
+    return { top: mix3(a[1], b[1], f), low: mix3(a[hz], b[hz], f), glowC: mix3(a[gc], b[gc], f), glow: a[6] + (b[6] - a[6]) * f };
+  }
   function skyInit() {
-    starsEl = document.getElementById('stars');
+    starsEl = document.getElementById('stars'); starsEl.style.display = 'none';
+    skyC = document.createElement('canvas'); skyC.className = 'skyc'; skyC.setAttribute('aria-hidden', 'true'); skyX = skyC.getContext('2d');
+    starC = document.createElement('canvas'); starC.className = 'skyc'; starC.setAttribute('aria-hidden', 'true'); starX = starC.getContext('2d');
     skyEl = document.createElement('div'); skyEl.className = 'sky'; skyEl.setAttribute('aria-hidden', 'true');
-    starsEl.parentNode.insertBefore(skyEl, starsEl);
+    starsEl.parentNode.insertBefore(skyC, starsEl); starsEl.parentNode.insertBefore(starC, starsEl); starsEl.parentNode.insertBefore(skyEl, starsEl);
     var mc = document.createElement('canvas'); mc.width = 13; mc.height = 13; mc.className = 'moon'; mc.setAttribute('aria-hidden', 'true');
     var x = mc.getContext('2d'), ph = moonPhase(), k = Math.cos(ph * Math.PI * 2), R = 5.5;
     for (var y = 0; y < 13; y++) for (var xx = 0; xx < 13; xx++) {
@@ -1034,26 +1072,148 @@ if (PLAIN) (function () {
       var w = Math.sqrt(Math.max(0, R * R - dy * dy)), lit = ph < 0.5 ? dx > k * w : dx < -k * w;
       x.fillStyle = lit ? (dx + dy > 3 ? '#cfc8b2' : '#ece6d0') : 'rgba(40,46,54,.55)'; x.fillRect(xx, y, 1, 1);
     }
-    moonEl = mc; starsEl.parentNode.insertBefore(mc, starsEl.nextSibling);
+    moonEl = mc; starsEl.parentNode.insertBefore(mc, starsEl);
   }
-  function skyStep() {
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  function lum(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+  function contrast(a, b) { var la = lum(a), lb = lum(b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); }
+  function skyColors() {
+    var sk = skyAt(SUN.elev, SUN.morn), top = sk.top, low = sk.low, gc = sk.glowC, glow = sk.glow;
+    /* clouds grey and mute it, fog makes it hazy and pale */
+    var cg = smooth(0.35, 1, WX.cloud) * 0.75;
+    var grey = function (c, k) { var m = (c[0] + c[1] + c[2]) / 3 * (0.92 - 0.12 * k); return mix3(c, [m * 0.97, m, m * 1.04], k); };
+    top = grey(top, cg); low = grey(low, cg); glow *= 1 - 0.75 * cg;
+    if (WX.fog > 0.01) { var fp = mix3([62, 66, 74], [196, 200, 206], SUN.day); top = mix3(top, fp, 0.5 * WX.fog); low = mix3(low, fp, 0.6 * WX.fog); glow *= 1 - 0.6 * WX.fog; }
+    return { top: top, low: low, glowC: gc, glow: glow };
+  }
+  function skyPx(c, u, v) {
+    /* the vertical gradient, then the glow low on the sun's side */
+    var sunX = SUN.morn ? 0.78 : 0.22, g = smooth(0, 1, v * 1.05), col = mix3(c.top, c.low, g);
+    var gd = Math.hypot((u - sunX) * 0.9, (1 - v) * 1.6), gk = c.glow * Math.max(0, 1 - gd / 0.9);
+    return mix3(col, c.glowC, gk * gk * 0.85);
+  }
+  function drawSky(c) {
+    var sw = Math.max(96, Math.round(W / 1.5)), shh = Math.max(128, Math.round(H / 1.5));
+    if (skyC.width !== sw || skyC.height !== shh) { skyC.width = sw; skyC.height = shh; }
+    var im = skyX.createImageData(sw, shh), d = im.data, sunX = SUN.morn ? 0.78 : 0.22, steps = 20;
+    for (var y = 0; y < shh; y++) {
+      var v = y / (shh - 1), zrow = [];
+      for (var zi = 0; zi < INKZ.length; zi++) { var z = INKZ[zi]; if (v >= z.v0 - INKF && v <= z.v1 + INKF) zrow.push(z); }
+      for (var x = 0; x < sw; x++) {
+        var u = x / (sw - 1), zr = null, zw = 0;
+        for (zi = 0; zi < zrow.length; zi++) {
+          z = zrow[zi];
+          var wv = 1 - Math.max(0, z.v0 - v, v - z.v1) / INKF, wu = 1 - Math.max(0, z.u0 - u, u - z.u1) / INKF, w = Math.min(wv, wu);
+          if (w > zw) { zw = w; zr = z; }
+        }
+        var col = skyPx(c, u, v);
+        /* banded, with ordered dither between bands */
+        var th = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16, p = (y * sw + x) * 4;
+        for (var ch = 0; ch < 3; ch++) {
+          var q = col[ch] / 255 * steps, lo = Math.floor(q);
+          d[p + ch] = Math.round(Math.min(steps, lo + (q - lo > th ? 1 : 0)) / steps * 255);
+        }
+        if (zr) inkClamp(d, p, zr, zw);
+        d[p + 3] = 255;
+      }
+    }
+    skyX.putImageData(im, 0, 0);
+  }
+  /* the dots of the arc are small marks, not text: their colour flips with the sky and they keep at least 3:1 (they carry a ring too).
+     behind text, keep the sky on the readable side of the text colour: a tiny floor or ceiling on brightness,
+     only in the strips where text sits, so 4.5:1 holds even where the sky passes through mid grey */
+  var INKZ = [], INKF = 0.07, INKZK = '';
+  function inkLimit(k) {
+    var S = INKSETS[k], ls = [lum(S.b), lum(S.i), lum(S.s)];
+    return (k === 1 || k === 3) ? { dark: true, L: 4.6 * (Math.max.apply(null, ls) + 0.05) - 0.05 } : { dark: false, L: (Math.min.apply(null, ls) + 0.05) / 4.6 - 0.05 };
+  }
+  function inkClamp(d, p, z, w) {
+    /* w is 1 inside the text strip and eases to 0 across a feather, so there is no hard edge */
+    var c = [d[p], d[p + 1], d[p + 2]], L = lum(c), Lt = w >= 1 ? z.L : Math.exp(Math.log(Math.max(L, 1e-4)) * (1 - w) + Math.log(Math.max(z.L, 1e-4)) * w);
+    if (z.dark ? L >= Lt : L <= Lt) return;
+    /* lift toward white or sink toward black (keeps the hue, unlike scaling), by bisection on the mix */
+    var to = z.dark ? 255 : 0, a = 0, b = 1;
+    for (var it = 0; it < 9; it++) { var m = (a + b) / 2, L2 = lum([c[0] + (to - c[0]) * m, c[1] + (to - c[1]) * m, c[2] + (to - c[2]) * m]); if (z.dark ? L2 < Lt : L2 > Lt) a = m; else b = m; }
+    for (var ch = 0; ch < 3; ch++) d[p + ch] = Math.round(c[ch] + (to - c[ch]) * b);
+  }
+  function drawStars(now, amt) {
+    var sw = Math.max(96, Math.round(W / 1.5)), shh = Math.max(128, Math.round(H / 1.5));
+    if (starC.width !== sw || starC.height !== shh) { starC.width = sw; starC.height = shh; STARS = null; }
+    if (!STARS) { STARS = []; for (var i = 0; i < 90; i++) STARS.push([ih(i, 5, 61) * sw | 0, Math.pow(ih(i, 6, 67), 1.4) * shh * 0.8 | 0, ih(i, 7, 71), 0.4 + ih(i, 8, 73) * 1.3]); }
+    starX.clearRect(0, 0, sw, shh);
+    if (amt < 0.02) return;
+    var t = now / 1000;
+    for (var k = 0; k < STARS.length; k++) {
+      var s = STARS[k], tw = reduced ? 0.75 : 0.45 + 0.55 * Math.round((0.5 + 0.5 * Math.sin(t * s[3] + s[2] * 20)) * 3) / 3;   /* twinkle in pixel steps */
+      var a = amt * tw * (0.35 + 0.65 * s[2]);
+      starX.fillStyle = 'rgba(' + (s[2] > 0.85 ? '236,230,210' : '200,210,224') + ',' + a.toFixed(2) + ')';
+      starX.fillRect(s[0], s[1], 1, 1);
+      if (s[2] > 0.93 && a > 0.4) { starX.fillStyle = 'rgba(200,210,224,' + (a * 0.35).toFixed(2) + ')'; starX.fillRect(s[0] - 1, s[1], 3, 1); starX.fillRect(s[0], s[1] - 1, 1, 3); }
+    }
+  }
+  /* text colours that read on the sky behind them: light on dark skies, dark on bright ones, always with a soft halo */
+  var INK_N = { b: [236, 228, 208], i: [143, 152, 158], d: [77, 85, 91], s: [201, 194, 178], f: [38, 43, 49], h: [7, 8, 11] };
+  var INK_D = { b: [18, 21, 27], i: [40, 46, 54], d: [74, 82, 92], s: [30, 34, 40], f: [120, 130, 142], h: [236, 240, 246] };
+  var inkKey = '', INKNOW = null;
+  var INK_W = { b: [255, 255, 250], i: [248, 248, 244], d: [200, 204, 210], s: [252, 252, 248], f: [120, 126, 134], h: [0, 0, 0] };
+  var INK_K = { b: [0, 0, 0], i: [6, 7, 9], d: [44, 48, 56], s: [3, 4, 6], f: [90, 96, 106], h: [255, 255, 255] };
+  var INKSETS = [INK_N, INK_D, INK_W, INK_K];
+  function minC(ink, bgs) { return Math.min.apply(null, bgs.map(function (c) { return Math.min(contrast(ink.b, c), contrast(ink.i, c), contrast(ink.s, c)); })); }
+  function pickInk(bgs) {
+    /* the usual light or dark set, whichever reads better on every background in this zone;
+       where the sky is mid-bright (around sunrise and sunset) and neither reaches 4.5:1, pure white or black text instead */
+    var n = minC(INK_N, bgs), dd = minC(INK_D, bgs);
+    /* a margin over 4.5 because the drawn sky is banded and dithered around these sample colours */
+    if (Math.max(n, dd) >= 5.2) return dd > n ? 1 : 0;
+    return minC(INK_K, bgs) > minC(INK_W, bgs) ? 3 : 2;
+  }
+  function applyInk(fade, c) {
+    var bg = [7, 8, 11];
+    var at = function (v) { return mix3(bg, mix3(c.top, c.low, smooth(0, 1, v * 1.05)), fade); };
+    var row = function (v, us) { return us.map(function (u) { return mix3(bg, skyPx(c, u, v), fade); }); };
+    var EDGE = [0.03, 0.25, 0.5, 0.75, 0.97], MID = [0.3, 0.5, 0.7];
+    /* three zones read separately: the greeting up top, the dot arc under the flower, and the bottom strip (hint, icons, footer) */
+    var zTop = row(0.02, MID).concat(row(0.07, MID)), zArc = row(ARC_FR - 0.02, MID).concat(row(ARC_FR + 0.02, MID)), zLow = row(0.88, EDGE).concat(row(0.93, EDGE), row(0.98, EDGE));
+    var kTop = pickInk(zTop), kArc = pickInk(zArc), kLow = pickInk(zLow);
+    var key = kTop + '|' + kArc + '|' + kLow;
+    INKNOW = { top: kTop, arc: kArc, low: kLow, cTop: minC(INKSETS[kTop], zTop), cLow: minC(INKSETS[kLow], zLow), cArc: minC(INKSETS[kArc], zArc) };
+    var lt = inkLimit(kTop), la = inkLimit(kArc), ll = inkLimit(kLow);
+    var af = Math.round(ARC_FR * 50) / 50;
+    /* the brightness floor/ceiling is drawn into the unfaded sky, so it follows the resting ink only, never the mid-dive one */
+    if (fade >= 0.98) { INKZK = kTop + '|' + kLow; INKZ = [{ v0: 0, v1: 0.09, u0: 0.12, u1: 0.88, dark: lt.dark, L: lt.L, k: kTop }, { v0: 0.86, v1: 1, u0: 0, u1: 1, dark: ll.dark, L: ll.L, k: kLow }]; }
+    key += '|' + af;
+    if (key === inkKey) return; inkKey = key;
+    var st = document.getElementById('stage'), S = INKSETS[kLow], T = INKSETS[kTop], css = function (a) { return 'rgb(' + a.join(',') + ')'; };
+    var setInk = function (el, S) {
+      el.style.setProperty('--ink-bright', css(S.b)); el.style.setProperty('--ink', css(S.i)); el.style.setProperty('--ink-dim', css(S.d));
+      el.style.setProperty('--ink-soft', css(S.s)); el.style.setProperty('--ink-faint', css(S.f)); el.style.setProperty('--halo', css(S.h));
+      el.style.setProperty('--halo-a', 'rgba(' + S.h.join(',') + ',.85)');
+    };
+    setInk(st, S);
+    var arcEl = st.querySelector('.arc'); if (arcEl) setInk(arcEl, INKSETS[kArc]);
+    st.style.setProperty('--greet', css(T.b)); st.style.setProperty('--greet-halo', 'rgba(' + T.h.join(',') + ',.8)');
+  }
+  function skyStep(now) {
     if (!skyEl) skyInit();
-    var clearN = SUN.night * (1 - smooth(0.35, 0.8, WX.cloud)) * (1 - WX.fog);
     var fade = 1 - smooth(0.02, 0.5, U);
-    var warm = SUN.gold, blueH = SUN.twi, day = SUN.day;
-    /* the background stays dark whatever the hour, so text is always easy to read */
-    var top = mix3(mix3([7, 8, 11], [12, 16, 26], blueH), [18, 22, 30], day * 0.6), low = mix3([7, 8, 11], SUN.morn ? [40, 22, 34] : [46, 24, 20], warm * 0.75);
-    low = mix3(low, [16, 20, 26], day * 0.5 * (1 - warm));
-    var fogc = WX.fog * 0.6 + WX.cloud * 0.08;
-    var key = [top, low].map(function (c) { return c.map(Math.round).join(','); }).join('|') + '|' + fogc.toFixed(2) + '|' + clearN.toFixed(2) + '|' + fade.toFixed(2) + '|' + FLASH.toFixed(2);
-    if (key === skyKey) return; skyKey = key;
-    skyEl.style.background = 'linear-gradient(180deg, rgb(' + top.map(Math.round) + ') 0%, rgba(7,8,11,0) 55%), radial-gradient(120vmax 45vmax at 50% 108%, rgb(' + low.map(Math.round) + ') 0%, rgba(7,8,11,0) 70%)' +
-      (fogc > 0.01 ? ', linear-gradient(180deg, rgba(120,128,138,' + (0.07 * fogc).toFixed(3) + '), rgba(120,128,138,' + (0.16 * fogc).toFixed(3) + '))' : '') +
-      (FLASH > 0.01 ? ', rgba(200,210,255,' + (0.1 * FLASH).toFixed(3) + ')' : '');
-    skyEl.style.opacity = (0.4 + 0.6 * fade).toFixed(2);
-    starsEl.style.opacity = (clearN * fade).toFixed(2);
-    moonEl.style.opacity = (clearN * fade * 0.9).toFixed(2);
+    var c = skyColors();
+    applyInk(fade, c);
+    SKYNOW = { top: c.top, low: c.low, glowC: c.glowC, glow: c.glow, day: SUN.day };
+    var key = [c.top, c.low, c.glowC].map(function (q) { return q.map(Math.round).join(','); }).join('|') + '|' + c.glow.toFixed(2) + '|' + (SUN.morn ? 1 : 0) + '|' + W + 'x' + H + '|' + INKZK;
+    if (key !== skyKey && (fade > 0.02 || !skyKey)) { skyKey = key; drawSky(c); }
+    var fs = fade.toFixed(3);
+    if (skyC.sOp !== fs) { skyC.style.opacity = fs; starC.style.opacity = fs; skyC.sOp = fs; }
+    /* stars every night: dimmer behind cloud, never fully gone; the moon when it's mostly clear */
+    var starA = SUN.night * (1 - 0.65 * smooth(0.4, 1, WX.cloud)) * (1 - 0.55 * WX.fog);
+    if (now - starT > 450 || !now) { starT = now; drawStars(now, starA); }
+    var moonA = (SUN.night * (1 - smooth(0.5, 0.95, WX.cloud)) * (1 - WX.fog) * fade * 0.9).toFixed(2);
+    if (moonEl.sOp !== moonA) { moonEl.style.opacity = moonA; moonEl.sOp = moonA; }
+    var fk = FLASH.toFixed(2);
+    if (skyEl.sF !== fk) { skyEl.sF = fk; skyEl.style.background = FLASH > 0.01 ? 'rgba(200,210,255,' + (0.12 * FLASH).toFixed(3) + ')' : 'none'; }
+    var vg = ((1 - 0.85 * SUN.day * fade)).toFixed(2);
+    if (vignetteEl && vignetteEl.sOp !== vg) { vignetteEl.style.opacity = vg; vignetteEl.sOp = vg; }
   }
+  var vignetteEl = document.querySelector('.vignette');
 
   var DRI = new Int32Array(400), FRESH_ON = false, hostsPicked = false;
   /* where nothing may be drawn over: the greeting, the card, the dot arc, the footer (in buffer pixels) */
@@ -1155,6 +1315,16 @@ if (PLAIN) (function () {
   }
   /* ========================== 3D render ========================== */
   var LX = -0.42, LY = 0.72, LZ = -0.55; (function () { var l = Math.hypot(LX, LY, LZ); LX /= l; LY /= l; LZ /= l; })();
+  var LX0 = LX, LY0 = LY, LZ0 = LZ;
+  /* the key light follows the sun: from the east (screen right) in the morning, from the west (left) in the evening,
+     from above at noon, where it is exactly the light the flower has always had; at night the moon lights it from above */
+  function sunLight() {
+    var e = SUN.elev, hi = smooth(-4, 40, e) * 0.35 + SUN.noon * 0.65, nightK = SUN.night;
+    var side = SUN.morn ? 0.75 : -0.85, ly = 0.25 + 0.47 * smooth(-4, 30, e);
+    var x = side + (LX0 - side) * hi, y = ly + (LY0 - ly) * hi, z = LZ0;
+    x += (LX0 - x) * nightK; y += (LY0 - y) * nightK;
+    var l = Math.hypot(x, y, z); LX = x / l; LY = y / l; LZ = z / l;
+  }
   var mag3D = 1, scy3D = 96, CLC = null, CLS = null, LCB = [0, 0, 0, 0], FFP = null, FFC = null, FFS = null;
   function render3D(cam, t, fall, cut) {
     var sway = swayAt(t);
@@ -1182,6 +1352,12 @@ if (PLAIN) (function () {
     var tint = SUN.tint, flat = 0.06 * smooth(0.5, 1, WX.cloud) + 0.04 * WX.fog, harsh = WX.harsh * SUN.day * 0.5, bright = 1 + 0.45 * FLASH - 0.03 * smooth(0.6, 1, WX.cloud) * SUN.day;
     var fogK = 0, fogC = mix3([46, 50, 58], [90, 96, 104], SUN.day), snowOn = snowCover > 0.02, heatSh = reduced ? 0 : WX.heat * 0.9;
     var dropsOn = wet > 0.02 || FRESH_ON; DROPN = 0;
+    sunLight();
+    /* the sky lights the edges and fills the shadows; at high noon in clear weather neither shows, so noon looks as it always has */
+    var noonQ = SUN.noon * (1 - WX.cloud * 0.5), skyLit = (1 - noonQ) * (1 - smooth(0.4, 3, U));
+    var rimC = SKYNOW.glow > 0.08 ? mix3(SKYNOW.low, SKYNOW.glowC, 0.6) : (SUN.night > 0.5 ? [190, 200, 214] : mix3(SKYNOW.low, SKYNOW.top, 0.3));
+    var rimK = skyLit * (0.18 + 0.22 * SKYNOW.glow) * (1 - 0.4 * WX.cloud), rimSide = SUN.morn ? 1 : -1;
+    var shC = SKYNOW.top, shK = skyLit * 0.16;
     for (var b = 0; b < 5; b++) { BAND[b].z.fill(1e9); BAND[b].px.fill(0); BAND[b].used = 0; }
     LCB[0] = W; LCB[1] = H; LCB[2] = 0; LCB[3] = 0;
     idC.fill(-1);
@@ -1237,7 +1413,7 @@ if (PLAIN) (function () {
         var rcc = rc, rss = rs; if (part === 0) { rcc = RCW[0]; rss = RSW[0]; } else if (part === 1 || (part === 2 && y < -0.05)) { rcc = rcL; rss = rsL; }   /* the head twists, the stem and leaf don't */
         var rx0 = x * rcc + z * rss; z = z * rcc - x * rss; x = rx0; var rn0 = nx * rcc + nz * rss; nz = nz * rcc - nx * rss; nx = rn0;
       }
-      if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }   /* leaning into the wind */
+      if (LEAN.on) { var hb = (y + 4.6) * 0.44; x += LEAN.x * hb; z += LEAN.z * hb; }   /* leaning into the wind */
       x -= Tx; y -= Ty; z -= Tz;
       var x1 = x * cy - z * sy, z1 = x * sy + z * cy;
       var y2 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
@@ -1284,6 +1460,11 @@ if (PLAIN) (function () {
       var r0 = CR[i], g0 = CG[i], b0 = CB[i], zb = L.z, out = L.px;
       if (snowOn && ny > 0.45 && (part === 1 || (part === 0 && PETALS[PID[i]].whorl >= 2)) && ih((PX[i] * 26) | 0, (PZ[i] * 26) | 0, 7) * 0.75 + ih(i, 11, 7) * 0.25 < snowCover * 0.62 * (ny - 0.3)) { r0 = 226; g0 = 232; b0 = 238; if (sh < 0.8) sh = 0.8; }
       r0 *= tint[0]; g0 *= tint[1]; b0 *= tint[2];
+      if (rimK > 0.002 && (part === 0 || part === 1)) {
+        var rmq = 1 - Math.abs(nz2), rk = rmq * rmq * rmq * rimK * clamp(0.55 + 0.6 * nx1 * rimSide, 0, 1.15);
+        r0 += (rimC[0] - r0) * rk; g0 += (rimC[1] - g0) * rk; b0 += (rimC[2] - b0) * rk;
+      }
+      if (shK > 0.002 && sh < 0.6 && part !== 5) { var sk2 = (0.6 - sh) / 0.6 * shK; r0 += (shC[0] - r0) * sk2; g0 += (shC[1] - g0) * sk2; b0 += (shC[2] - b0) * sk2; }
       if (fogK > 0) { var fk = fogK * clamp((z2 + 1.2) / 2.4, 0.2, 1); r0 += (fogC[0] - r0) * fk; g0 += (fogC[1] - g0) * fk; b0 += (fogC[2] - b0) * fk; }
       if (dropsOn && DH[i] && DROPN < 400) { DRX[DROPN] = sxp; DRY[DROPN] = syp; DRD[DROPN] = d; DRS[DROPN] = f; DRL[DROPN] = BAND.indexOf(L); DRK[DROPN] = i & 0xff; DRI[DROPN] = i; DROPN++; }
       if (warm > 0) { r0 += (255 - r0) * warm; g0 += (212 - g0) * warm; b0 += (128 - b0) * warm * 0.6; }
@@ -1747,7 +1928,7 @@ if (PLAIN) (function () {
     var yaw = cam.yaw + sway, pitch = cam.pitch, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     var S = S0 * (Math.min(H, W * 240 / 220) / 240) * cam.mag;
     var rotE = ROT + TW * (1 - smooth(0, 0.15, U));
-    if (LEAN.on) { var hb = y + 1.8; x += LEAN.x * hb; z += LEAN.z * hb; }
+    if (LEAN.on) { var hb = (y + 4.6) * 0.44; x += LEAN.x * hb; z += LEAN.z * hb; }
     if (Math.abs(rotE) > 1e-4) { var rc = Math.cos(rotE), rs = Math.sin(rotE), rx0 = x * rc + z * rs; z = z * rc - x * rs; x = rx0; }
     x -= cam.T[0]; y -= cam.T[1]; z -= cam.T[2];
     var x1 = x * cy - z * sy, z1 = x * sy + z * cy, y2 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp;
@@ -2422,6 +2603,19 @@ if (PLAIN) (function () {
   }
   if (PROF) window.__dbgN = N;
   if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };
+  if (PROF) window.__ink = function () { return INKNOW; };
+  if (PROF) window.__skyT = function () { var t0 = performance.now(); drawSky(skyColors()); return performance.now() - t0; };
+  if (PROF) window.__inkPx = function () {
+    /* the real drawn sky pixels in each text strip against that strip's text colours */
+    var sw = skyC.width, shh = skyC.height, d = skyX.getImageData(0, 0, sw, shh).data, out = [];
+    INKZ.forEach(function (z) {
+      var S = INKSETS[z.k], m = 99;
+      for (var y = Math.max(0, Math.ceil(z.v0 * (shh - 1))); y <= Math.min(shh - 1, Math.floor(z.v1 * (shh - 1))); y++)
+        for (var x = Math.ceil(z.u0 * (sw - 1)); x <= Math.floor(z.u1 * (sw - 1)); x++) { var p = (y * sw + x) * 4, c = [d[p], d[p + 1], d[p + 2]]; m = Math.min(m, contrast(S.b, c), contrast(S.i, c), contrast(S.s, c)); }
+      out.push(+m.toFixed(2));
+    });
+    return out;
+  };
   if (PROF) window.__car = function () { return { rot: ROT, vis: ROT + TW * (1 - smooth(0, 0.15, U)), U: U, v: rotV, phase: AUTO.phase, tw: TW, card: active ? active.p.name : null, pinned: pinned }; };
   if (PROF) window.__setU = function (u) { Ut = u; U = u; Uf = u; Uv = 0; };
   if (PROF) window.__bench = function (u, n) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; var t0 = performance.now(); for (var k = 0; k < n; k++) render3D(c, 1 + k * 0.016, fall, cut); var r = (performance.now() - t0) / n; U = U0; return r; };

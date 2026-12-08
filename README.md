@@ -48,14 +48,20 @@ Hovering with the torch still opens any project's card: its video plays inside a
 
 ## New York time and weather
 
-- **Time of day.** The page works out the sun's height over New York from the visitor's clock (America/New_York), and the light blends through deep night, dawn twilight, sunrise, morning, high noon, afternoon, golden hour, sunset and dusk. Petals are cool and dim at night, warm at golden hour, bright at noon. The lotus closes slightly at night. On clear nights a few stars and the moon in its real phase show in the sky. The background always stays dark, so text is easy to read.
+- **Time of day.** The page works out the sun's height over New York from the visitor's clock (America/New_York), so everyone sees New York's sky whatever their own time zone. The whole background, edge to edge, is that sky: a pixel-banded gradient that moves through night, blue hour, dawn, sunrise, golden morning, daylight blue, afternoon, golden hour, sunset and dusk, with a soft glow low on the sun's side.
+  - Stars come out every night and twinkle in pixel steps; behind cloud they are dimmer. When it is mostly clear the moon shows in its real phase.
+  - Clouds turn the sky grey and muted, fog makes it hazy and pale.
+  - The sky fades back to the dark background as you scroll into the dive, so the pod, cross-section, petal surface and microscopic level look the same as before.
+  - The flower keeps its colours. The sky only lights it: an edge light in the sky's colour, light that comes from the east (screen right) in the morning, the west in the evening and from above at noon, shadows tinted by the sky, and slightly closed petals at night. At clear noon it looks as it always has.
+  - The stems and the leaf stalk always run off the bottom of the screen, on phones too, so the plant never looks cut off.
+  - Text switches between light and dark with the sky: the greeting, footer, dot arc, hint, icons and tilt button. Each strip of text (the greeting at the top, the bottom strip with the hint, icons and footer) picks its own colour, and the sky right behind it is kept on the readable side of that colour, so text stays at 4.5:1 contrast or more at every hour and in every weather. The dots of the arc keep at least 3:1. Cards keep their dark backing, and `?plain` stays dark.
 - **Weather.** Current New York conditions come from Open-Meteo (free, no key) when the page opens, and are cached on the device for 15 minutes. If the request fails, the flower looks as it always does; nothing waits on it. Each visitor's browser contacts Open-Meteo directly.
 - **What the flower does:**
   - harsh sun: a crisp bright edge on the petals
   - scorching heat (feels like 32°C / 90°F or more): faint heat shimmer, and the petals open a little wider
   - wind: real speed and direction set how much and which way it sways and leans; gusts make the petals flutter
-  - clouds: flatter, dimmer light
-  - fog: hazier depth
+  - clouds: flatter, dimmer light, and a grey sky
+  - fog: hazier depth and a pale sky
   - rain and drizzle: pixel streaks falling through the depth layers, drops gathering on the petals and the leaf and now and then rolling off, the petals bowing slightly and springing back
   - thunderstorms: rain plus a rare, soft flash
   - snow: slow flakes; heavy snow or deep snow on the ground adds denser flakes, snow settling on the outer petals and the leaf, and the flower half-closing, while it keeps turning

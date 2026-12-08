@@ -30,7 +30,7 @@ The project videos are only downloaded when their petal comes near the front, or
 
 At rest the lotus sways and turns slowly on its own. It pauses about 4 seconds on each project with its card open and its video playing, then turns to the next. The address is not changed while it turns on its own.
 
-- A click or tap on the flower catches it, like a hand would, and the visitor is in control. Holding the cursor (the torch) over the flower also holds it still. It starts turning on its own again after about 25 seconds without any interaction, from wherever it is.
+- A click or tap on the flower catches it, like a hand would, and the visitor is in control. Moving the cursor (the torch) over the flower also holds it still; a cursor left resting on the page for a couple of seconds does not, so the turning carries on. It starts turning on its own again after about 25 seconds without any interaction, from wherever it is.
 - Drag sideways with the mouse (after a few pixels, so a plain click stays a click), or swipe sideways on a phone, to turn it. A vertical swipe still scrolls the dive.
 - The physics:
   - a throw keeps it spinning; a hard flick spins it a few times round, up to a top speed

@@ -2009,11 +2009,12 @@ if (PLAIN) (function () {
 
   /* pointer and torch */
   var torch = document.getElementById('torch');
-  var ptr = { x: -9999, y: -9999, touch: false }, escAt = null;
+  var ptr = { x: -9999, y: -9999, touch: false, moveT: 0 }, escAt = null, REST_MS = 2500;
+  function ptrResting() { return performance.now() - ptr.moveT > REST_MS; }   /* a mouse left lying on the page is not pointing at anything */
   var finePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
   window.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-    ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = false;
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.touch = false; ptr.moveT = performance.now();
     if (escAt && Math.hypot(ptr.x - escAt[0], ptr.y - escAt[1]) > 24) escAt = null;
     if (finePointer) { torch.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; torch.classList.add('on'); }
   }, { passive: true });
@@ -2140,7 +2141,8 @@ if (PLAIN) (function () {
     } else if (HOMEG) HOMEG = null;   /* back at the top before it got home: it simply carries on from where it is */
     var dragging = drag && drag.moved;
     /* --- the self-turning --- */
-    var hoverFlower = !ptr.touch && ptr.x > -999 && onFlower(ptr.x, ptr.y);
+    /* only a cursor that is actually being moved over the flower holds it; one left resting there does not stop the turning */
+    var hoverFlower = !ptr.touch && ptr.x > -999 && !ptrResting() && onFlower(ptr.x, ptr.y);
     if (hoverFlower) AUTO.leftAt = now;
     var autoOK = !reduced && U < 0.01 && G.phase === 'done' && !dragging && CAR.length > 1;
     if (AUTO.phase === 'wait' && autoOK && now - AUTO.t0 > 1400) { AUTO.phase = 'pause'; AUTO.p0 = now; AUTO.dir = 1; }
@@ -2157,14 +2159,14 @@ if (PLAIN) (function () {
         AUTO.held = false;
         if (AUTO.phase === 'pause') {
           var ft0 = frontT();
-          if (!active || (AUTO.card && active !== ft0)) { if (ft0) { activate(ft0); pinned = true; AUTO.card = true; } }
+          if (ft0 && active !== ft0) { activate(ft0); pinned = true; AUTO.card = true; }   /* whatever card was open (say one the torch lit before resting), the front project's card takes over */
           if (now - AUTO.p0 > PAUSE_MS) {
             /* on to the next project, always turning the same way */
             var order = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), cur = frontT(), i = order.indexOf(cur);
             AUTO.next = order[(i - AUTO.dir + order.length) % order.length];
             AUTO.goal = ROT - frontAngle(AUTO.next);
             AUTO.phase = 'move';
-            if (AUTO.card && active) deactivate(); AUTO.card = false;
+            if (active) deactivate(); AUTO.card = false;
           }
         }
         if (AUTO.phase === 'move') {
@@ -2482,7 +2484,7 @@ if (PLAIN) (function () {
 
     /* what the torch is resting on: 150 ms to light, a short grace when it leaves */
     if (G.phase === 'rest' && G.byGhost) { /* the ghost torch holds the lead card open */ }
-    else if (!ptr.touch && !escAt) {
+    else if (!ptr.touch && !escAt && !(ptrResting() && (AUTO.phase === 'pause' || AUTO.phase === 'move'))) {
       var hit = pick();
       if (hit !== cand) { cand = hit; candAt = now; }
       if (cand && cand !== active && now - candAt > 150) { activate(cand); pinned = false; AUTO.card = false; stat('card-' + (cand.p.slug || cand.p.name), cand); }

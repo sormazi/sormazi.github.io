@@ -65,9 +65,11 @@
   .sky { position: absolute; inset: 0; pointer-events: none; }
   .skyc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
   /* text and icons take their colours from the sky behind them (set by the script); these are the night values */
-  .stage { --ink-soft: #c9c2b2; --ink-faint: #262b31; --halo: #07080b; --halo-a: rgba(7,8,11,.85); --greet: #ece4d0; --greet-halo: rgba(7,8,11,.8); }
+  .stage { --ink-soft: #c9c2b2; --ink-faint: #262b31; --halo: #07080b; --halo-a: rgba(7,8,11,.85); --greet: #ece4d0; --greet-halo: rgba(7,8,11,.8); --greet-line: #07080b; }
   .stage .greet { color: var(--greet); text-shadow: 0 0 1px var(--greet-halo), 0 0 2px var(--greet-halo), 0 0 6px var(--greet-halo); transition: color 1.5s; }
-  .stage .foot { text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 6px var(--halo-a); transition: color 1.5s; }
+  /* grown, the greeting and the footer get a hard one-pixel outline in the sky's opposite colour, like game text */
+  .stage .greet.grown { text-shadow: 1px 0 0 var(--greet-line), -1px 0 0 var(--greet-line), 0 1px 0 var(--greet-line), 0 -1px 0 var(--greet-line), 1px 1px 0 var(--greet-line), -1px -1px 0 var(--greet-line), 1px -1px 0 var(--greet-line), -1px 1px 0 var(--greet-line), 0 0 6px var(--greet-halo); }
+  .stage .foot { text-shadow: 1px 0 0 var(--halo), -1px 0 0 var(--halo), 0 1px 0 var(--halo), 0 -1px 0 var(--halo), 1px 1px 0 var(--halo), -1px -1px 0 var(--halo), 1px -1px 0 var(--halo), -1px 1px 0 var(--halo), 0 0 6px var(--halo-a); transition: color 1.5s; }
   .stage .foot a, .stage .foot button { color: var(--ink-soft); }
   .stage .foot a:hover, .stage .foot button:hover { color: var(--ink-bright); }
   .stage .hint span { color: var(--ink-bright); text-shadow: 0 0 1px var(--halo), 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 6px var(--halo-a); white-space: nowrap; }
@@ -82,9 +84,18 @@
 
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .greet {
-    position: absolute; z-index: 5; top: 3.2vh; left: 0; right: 0; text-align: center; pointer-events: none;
-    font-family: 'Pixelify Sans', monospace; font-size: 16px; letter-spacing: .04em; color: var(--ink-bright); opacity: .88;
+    position: absolute; z-index: 5; top: 58px; left: 0; right: 0; text-align: center; pointer-events: none;
+    font-family: 'Pixelify Sans', monospace; font-size: 16px; line-height: 1.3; letter-spacing: .04em; color: var(--ink-bright);
   }
+  .greet .avi { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
+  .greet.grown { font-size: 28px; }
+  /* the greeting's block and seed: small pixel-art pieces, sized in whole pixels so they stay crisp */
+  .gblock { position: absolute; z-index: 7; width: 36px; height: 36px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; line-height: 0; }
+  .gblock svg, .gseed svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+  .gblock .used { display: none; } .gblock.spent .fresh { display: none; } .gblock.spent .used { display: block; }
+  .gblock:focus-visible { outline: 1px solid var(--greet); outline-offset: 3px; }
+  .gblock i { position: absolute; width: 3px; height: 3px; background: #e8b93a; opacity: 0; }
+  .gseed { position: absolute; z-index: 7; width: 18px; height: 24px; pointer-events: none; opacity: 0; will-change: transform, opacity; }
 
   .flower { position: absolute; inset: 0; overflow: hidden; }
   .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
@@ -162,7 +173,7 @@
 
   .foot {
     position: absolute; z-index: 6; left: 0; right: 0; bottom: 1.6vh; text-align: center; padding: 0 12px;
-    font-size: 12px; letter-spacing: .1em; line-height: 20px; color: var(--ink);
+    font-size: 14px; letter-spacing: .08em; line-height: 22px; color: var(--ink-bright);
   }
   .foot a, .foot button { color: #b9b4a8; text-decoration: none; font: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; }
   .foot a:hover, .foot button:hover { color: var(--ink-bright); }
@@ -248,14 +259,19 @@
     background: radial-gradient(circle, rgba(232,185,58,.18) 0%, transparent 65%); animation: breathe 3.6s ease-in-out infinite;
   }
 
+  /* in-between widths: the footer one size down so it stays on one line */
+  @media (min-width: 701px) and (max-width: 1180px) { .foot { font-size: 13px; letter-spacing: .05em; } }
   @media (max-width: 700px) {
     .reel { --bw: min(330px, 80vw); }
     .reel h3 { font-size: 20px; line-height: 24px; } .reel .desc { font-size: 13px; line-height: 17px; }
     .jump { bottom: 44px; right: 12px; }
-    .greet { font-size: 14px; padding: 0 16px; }
+    .greet { font-size: 14px; padding: 0 16px; top: 50px; }
+    .greet.grown .g1, .greet.grown .g2 { display: block; }
+    .greet.grown { font-size: 24px; } .greet.grown .g2 { font-size: 17px; margin-top: 4px; }
+    .gblock { width: 24px; height: 24px; } .gseed { width: 12px; height: 16px; }
     .hint { left: 50%; top: auto; bottom: 7vh; transform: translateX(-50%); width: 130px; height: 120px; }
     .marker { left: 0; right: 0; justify-content: center; bottom: 48px; }
-    .foot { bottom: 1vh; font-size: 10px; line-height: 17px; letter-spacing: .08em; }
+    .foot { bottom: 1vh; font-size: 11px; line-height: 18px; letter-spacing: .06em; }
     .hint { bottom: 66px; height: 70px; width: 200px; gap: 6px; }
     .hint::before { inset: -10px; }
     .depth { right: 2px; gap: 2px; }
@@ -275,7 +291,9 @@
   <div class="stars" id="stars" aria-hidden="true"></div>
   <h1 class="sr">Avinav Sharma</h1>
   <nav class="sr" aria-label="Featured projects"><ul id="projList"></ul></nav>
-  <p class="greet" id="greet">Hi, I'm Avi! This is my log of cool stuff.</p>
+  <p class="greet" id="greet"><span class="g1">Hi, I'm <span class="avi" id="avi">Avi</span>!</span> <span class="g2">This is my log of cool stuff.</span></p>
+  <button type="button" class="gblock" id="gblock" aria-label="Play the greeting again" title="Play the greeting again" hidden></button>
+  <div class="gseed" id="gseed" aria-hidden="true"></div>
 
   <div class="flower" id="flower" role="img" aria-label="A pixel-art lotus. Scroll to dive from the whole flower down to the microscopic level.">
     <canvas id="cFar2" width="220" height="240"></canvas>
@@ -890,7 +908,7 @@ if (PLAIN) (function () {
   function remap(u) { var k = Math.floor(u), w = u - k; return k === 3 ? 3 + smooth(0, 0.5, w) : u; }
   /* the landing flower is drawn larger than the first camera key, easing back to it as the dive starts */
   function landK(u) { var vw = window.innerWidth, vh = window.innerHeight, ar = vw / vh, big = ar < 0.8 ? 1.07 : ar > 1.25 ? 1.12 : 1.08; return 1 + (big - 1) * (1 - smooth(0, 1, u)); }
-  function landY(u) { return (window.innerWidth / window.innerHeight < 0.8 ? 0 : 0.035) * (1 - smooth(0, 1, u)); }
+  function landY(u) { return (window.innerWidth / window.innerHeight < 0.8 ? 0 : 0.06) * (1 - smooth(0, 1, u)); }
   function camAt(u, uf) {
     var uo = remap(u), uof = remap(uf);
     return {
@@ -1209,15 +1227,16 @@ if (PLAIN) (function () {
     var row = function (v, us) { return us.map(function (u) { return mix3(bg, skyPx(c, u, v), fade); }); };
     var EDGE = [0.03, 0.25, 0.5, 0.75, 0.97], MID = [0.3, 0.5, 0.7];
     /* three zones read separately: the greeting up top, the dot arc under the flower, and the bottom strip (hint, icons, footer) */
-    var zTop = row(0.02, MID).concat(row(0.07, MID)), zArc = row(ARC_FR - 0.02, MID).concat(row(ARC_FR + 0.02, MID)), zLow = row(0.88, EDGE).concat(row(0.93, EDGE), row(0.98, EDGE));
+    var gu = [GZ.u0, (GZ.u0 * 3 + GZ.u1) / 4, (GZ.u0 + GZ.u1) / 2, (GZ.u0 + GZ.u1 * 3) / 4, GZ.u1];
+    var zTop = row(GZ.v0 + (GZ.v1 - GZ.v0) * 0.2, gu).concat(row(GZ.v0 + (GZ.v1 - GZ.v0) * 0.8, gu)), zArc = row(ARC_FR - 0.02, MID).concat(row(ARC_FR + 0.02, MID)), zLow = row(0.88, EDGE).concat(row(0.93, EDGE), row(0.98, EDGE));
     var zDep = row(0.3, [0.975]).concat(row(0.42, [0.975]), row(0.54, [0.975]));
     var kTop = pickInk(zTop), kArc = pickInk(zArc), kLow = pickInk(zLow), kDep = pickInk(zDep);
-    var key = kTop + '|' + kArc + '|' + kLow + '|' + kDep;
+    var key = kTop + '|' + kArc + '|' + kLow + '|' + kDep + '|' + GZ.key;
     INKNOW = { top: kTop, arc: kArc, low: kLow, cTop: minC(INKSETS[kTop], zTop), cLow: minC(INKSETS[kLow], zLow), cArc: minC(INKSETS[kArc], zArc), cDep: minC(INKSETS[kDep], zDep), kDep: kDep };
     var lt = inkLimit(kTop), la = inkLimit(kArc), ll = inkLimit(kLow);
     var af = Math.round(ARC_FR * 50) / 50;
     /* the brightness floor/ceiling is drawn into the unfaded sky, so it follows the resting ink only, never the mid-dive one */
-    if (fade >= 0.98) { INKZK = kTop + '|' + kLow; INKZ = [{ v0: 0, v1: 0.09, u0: 0.12, u1: 0.88, dark: lt.dark, L: lt.L, k: kTop }, { v0: 0.86, v1: 1, u0: 0, u1: 1, dark: ll.dark, L: ll.L, k: kLow }]; }
+    if (fade >= 0.98) { INKZK = kTop + '|' + kLow + '|' + GZ.key; INKZ = [{ v0: Math.max(0, GZ.v0 - 0.012), v1: GZ.v1 + 0.012, u0: Math.max(0, GZ.u0 - 0.02), u1: Math.min(1, GZ.u1 + 0.02), dark: lt.dark, L: lt.L, k: kTop }, { v0: 0.86, v1: 1, u0: 0, u1: 1, dark: ll.dark, L: ll.L, k: kLow }]; }
     key += '|' + af;
     if (key === inkKey) return; inkKey = key;
     var st = document.getElementById('stage'), S = INKSETS[kLow], T = INKSETS[kTop], css = function (a) { return 'rgb(' + a.join(',') + ')'; };
@@ -1229,7 +1248,7 @@ if (PLAIN) (function () {
     setInk(st, S);
     var arcEl = st.querySelector('.arc'); if (arcEl) setInk(arcEl, INKSETS[kArc]);
     var dEl = st.querySelector('.depth'); if (dEl) setInk(dEl, INKSETS[kDep]);
-    st.style.setProperty('--greet', css(T.b)); st.style.setProperty('--greet-halo', 'rgba(' + T.h.join(',') + ',.8)');
+    st.style.setProperty('--greet', css(T.b)); st.style.setProperty('--greet-halo', 'rgba(' + T.h.join(',') + ',.8)'); st.style.setProperty('--greet-line', css(T.h));
   }
   function skyStep(now) {
     if (!skyEl) skyInit();
@@ -1237,7 +1256,7 @@ if (PLAIN) (function () {
     var c = skyColors();
     var ck = [c.top, c.low, c.glowC].map(function (q) { return q.map(Math.round).join(','); }).join('|') + '|' + c.glow.toFixed(2) + '|' + (SUN.morn ? 1 : 0) + '|' + W + 'x' + H;
     /* the text colours only need working out again when the sky, the dive fade or the arc's height changes */
-    var ik = ck + '|' + fade.toFixed(3) + '|' + Math.round(ARC_FR * 50);
+    var ik = ck + '|' + fade.toFixed(3) + '|' + Math.round(ARC_FR * 50) + '|' + GZ.key;
     if (ik !== inkInKey) { inkInKey = ik; applyInk(fade, c); }
     SKYNOW = { top: c.top, low: c.low, glowC: c.glowC, glow: c.glow, day: SUN.day };
     var key = ck + '|' + INKZK;
@@ -1268,8 +1287,17 @@ if (PLAIN) (function () {
     NOGO = r;
   }
   function nogo(x, y) { for (var q = 0; q < NOGO.length; q++) { var R = NOGO[q]; if (x >= R[0] && x < R[2] && y >= R[1] && y < R[3]) return true; } return false; }
-  var greetBox = 0, footTop = 0;
-  function measureText() { var g = document.getElementById('greet'), f = document.getElementById('foot'); greetBox = g ? g.offsetTop + g.offsetHeight : 0; footTop = f ? f.offsetTop : 0; }
+  var DEPR = null, greetBox = 0, footTop = 0, GZ = { v0: 0.06, v1: 0.11, u0: 0.2, u1: 0.8, key: '' };
+  function measureText() {
+    var g = document.getElementById('greet'), f = document.getElementById('foot');
+    greetBox = g ? g.offsetTop + g.offsetHeight : 0; footTop = f ? f.offsetTop : 0;
+    var dq = document.querySelector('.depth'); if (dq) { var dr = dq.getBoundingClientRect(); DEPR = dr.width ? [dr.left, dr.top, dr.right, dr.bottom] : null; }
+    if (!g) return;
+    /* where the greeting's letters actually are, as fractions of the screen, for its text colour and the calm sky behind it */
+    var vw = window.innerWidth, vh = window.innerHeight, x0 = vw, x1 = 0, y0 = vh, y1 = 0;
+    [].forEach.call(g.querySelectorAll('.g1, .g2'), function (e) { var r = e.getBoundingClientRect(); if (r.width) { x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom); } });
+    if (x1 > x0) { GZ = { v0: y0 / vh, v1: y1 / vh, u0: x0 / vw, u1: x1 / vw }; GZ.key = [GZ.v0, GZ.v1, GZ.u0, GZ.u1].map(function (q) { return q.toFixed(3); }).join(','); }
+  }
   window.addEventListener('resize', function () { setTimeout(measureText, 200); });
   function setPx(Lr, x, y, d, col, a) {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
@@ -2013,6 +2041,86 @@ if (PLAIN) (function () {
   onScroll();
 
   var greet = document.getElementById('greet'), foot = document.getElementById('foot'), hint = document.getElementById('hint');
+
+  /* ---------------- the greeting: "Avi" hops into a block, a lotus seed drops out, Avi powers up and the line grows ----------------
+     Plays on every visit. The empty block stays above the line and plays it again when clicked. With reduced motion the
+     line is simply shown at its full size. Built from page elements and the browser's own animations, so it costs the flower nothing. */
+  var gblock = document.getElementById('gblock'), gseed = document.getElementById('gseed'), aviEl = document.getElementById('avi');
+  gblock.innerHTML = '<span class="fresh"><svg viewBox="0 0 12 12"><rect x="1" y="0" width="1" height="1" fill="#2a180c"/><rect x="2" y="0" width="1" height="1" fill="#2a180c"/><rect x="3" y="0" width="1" height="1" fill="#2a180c"/><rect x="4" y="0" width="1" height="1" fill="#2a180c"/><rect x="5" y="0" width="1" height="1" fill="#2a180c"/><rect x="6" y="0" width="1" height="1" fill="#2a180c"/><rect x="7" y="0" width="1" height="1" fill="#2a180c"/><rect x="8" y="0" width="1" height="1" fill="#2a180c"/><rect x="9" y="0" width="1" height="1" fill="#2a180c"/><rect x="10" y="0" width="1" height="1" fill="#2a180c"/><rect x="0" y="1" width="1" height="1" fill="#2a180c"/><rect x="1" y="1" width="1" height="1" fill="#e8b97a"/><rect x="2" y="1" width="1" height="1" fill="#e8b97a"/><rect x="3" y="1" width="1" height="1" fill="#e8b97a"/><rect x="4" y="1" width="1" height="1" fill="#e8b97a"/><rect x="5" y="1" width="1" height="1" fill="#e8b97a"/><rect x="6" y="1" width="1" height="1" fill="#e8b97a"/><rect x="7" y="1" width="1" height="1" fill="#e8b97a"/><rect x="8" y="1" width="1" height="1" fill="#e8b97a"/><rect x="9" y="1" width="1" height="1" fill="#e8b97a"/><rect x="10" y="1" width="1" height="1" fill="#e8b97a"/><rect x="11" y="1" width="1" height="1" fill="#2a180c"/><rect x="0" y="2" width="1" height="1" fill="#2a180c"/><rect x="1" y="2" width="1" height="1" fill="#e8b97a"/><rect x="2" y="2" width="1" height="1" fill="#c98b4a"/><rect x="3" y="2" width="1" height="1" fill="#c98b4a"/><rect x="4" y="2" width="1" height="1" fill="#c98b4a"/><rect x="5" y="2" width="1" height="1" fill="#c98b4a"/><rect x="6" y="2" width="1" height="1" fill="#c98b4a"/><rect x="7" y="2" width="1" height="1" fill="#c98b4a"/><rect x="8" y="2" width="1" height="1" fill="#c98b4a"/><rect x="9" y="2" width="1" height="1" fill="#c98b4a"/><rect x="10" y="2" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="2" width="1" height="1" fill="#2a180c"/><rect x="0" y="3" width="1" height="1" fill="#2a180c"/><rect x="1" y="3" width="1" height="1" fill="#e8b97a"/><rect x="2" y="3" width="1" height="1" fill="#c98b4a"/><rect x="3" y="3" width="1" height="1" fill="#c98b4a"/><rect x="4" y="3" width="1" height="1" fill="#c98b4a"/><rect x="5" y="3" width="1" height="1" fill="#c98b4a"/><rect x="6" y="3" width="1" height="1" fill="#e2508f"/><rect x="7" y="3" width="1" height="1" fill="#c98b4a"/><rect x="8" y="3" width="1" height="1" fill="#c98b4a"/><rect x="9" y="3" width="1" height="1" fill="#c98b4a"/><rect x="10" y="3" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="3" width="1" height="1" fill="#2a180c"/><rect x="0" y="4" width="1" height="1" fill="#2a180c"/><rect x="1" y="4" width="1" height="1" fill="#e8b97a"/><rect x="2" y="4" width="1" height="1" fill="#c98b4a"/><rect x="3" y="4" width="1" height="1" fill="#e2508f"/><rect x="4" y="4" width="1" height="1" fill="#c98b4a"/><rect x="5" y="4" width="1" height="1" fill="#c98b4a"/><rect x="6" y="4" width="1" height="1" fill="#e2508f"/><rect x="7" y="4" width="1" height="1" fill="#c98b4a"/><rect x="8" y="4" width="1" height="1" fill="#c98b4a"/><rect x="9" y="4" width="1" height="1" fill="#e2508f"/><rect x="10" y="4" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="4" width="1" height="1" fill="#2a180c"/><rect x="0" y="5" width="1" height="1" fill="#2a180c"/><rect x="1" y="5" width="1" height="1" fill="#e8b97a"/><rect x="2" y="5" width="1" height="1" fill="#c98b4a"/><rect x="3" y="5" width="1" height="1" fill="#c98b4a"/><rect x="4" y="5" width="1" height="1" fill="#e2508f"/><rect x="5" y="5" width="1" height="1" fill="#c98b4a"/><rect x="6" y="5" width="1" height="1" fill="#ffd0e2"/><rect x="7" y="5" width="1" height="1" fill="#c98b4a"/><rect x="8" y="5" width="1" height="1" fill="#e2508f"/><rect x="9" y="5" width="1" height="1" fill="#c98b4a"/><rect x="10" y="5" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="5" width="1" height="1" fill="#2a180c"/><rect x="0" y="6" width="1" height="1" fill="#2a180c"/><rect x="1" y="6" width="1" height="1" fill="#e8b97a"/><rect x="2" y="6" width="1" height="1" fill="#c98b4a"/><rect x="3" y="6" width="1" height="1" fill="#c98b4a"/><rect x="4" y="6" width="1" height="1" fill="#c98b4a"/><rect x="5" y="6" width="1" height="1" fill="#e2508f"/><rect x="6" y="6" width="1" height="1" fill="#ffd0e2"/><rect x="7" y="6" width="1" height="1" fill="#e2508f"/><rect x="8" y="6" width="1" height="1" fill="#c98b4a"/><rect x="9" y="6" width="1" height="1" fill="#c98b4a"/><rect x="10" y="6" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="6" width="1" height="1" fill="#2a180c"/><rect x="0" y="7" width="1" height="1" fill="#2a180c"/><rect x="1" y="7" width="1" height="1" fill="#e8b97a"/><rect x="2" y="7" width="1" height="1" fill="#c98b4a"/><rect x="3" y="7" width="1" height="1" fill="#c98b4a"/><rect x="4" y="7" width="1" height="1" fill="#c98b4a"/><rect x="5" y="7" width="1" height="1" fill="#c98b4a"/><rect x="6" y="7" width="1" height="1" fill="#e2508f"/><rect x="7" y="7" width="1" height="1" fill="#c98b4a"/><rect x="8" y="7" width="1" height="1" fill="#c98b4a"/><rect x="9" y="7" width="1" height="1" fill="#c98b4a"/><rect x="10" y="7" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="7" width="1" height="1" fill="#2a180c"/><rect x="0" y="8" width="1" height="1" fill="#2a180c"/><rect x="1" y="8" width="1" height="1" fill="#e8b97a"/><rect x="2" y="8" width="1" height="1" fill="#c98b4a"/><rect x="3" y="8" width="1" height="1" fill="#c98b4a"/><rect x="4" y="8" width="1" height="1" fill="#c98b4a"/><rect x="5" y="8" width="1" height="1" fill="#c98b4a"/><rect x="6" y="8" width="1" height="1" fill="#c98b4a"/><rect x="7" y="8" width="1" height="1" fill="#c98b4a"/><rect x="8" y="8" width="1" height="1" fill="#c98b4a"/><rect x="9" y="8" width="1" height="1" fill="#c98b4a"/><rect x="10" y="8" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="8" width="1" height="1" fill="#2a180c"/><rect x="0" y="9" width="1" height="1" fill="#2a180c"/><rect x="1" y="9" width="1" height="1" fill="#e8b97a"/><rect x="2" y="9" width="1" height="1" fill="#c98b4a"/><rect x="3" y="9" width="1" height="1" fill="#c98b4a"/><rect x="4" y="9" width="1" height="1" fill="#c98b4a"/><rect x="5" y="9" width="1" height="1" fill="#c98b4a"/><rect x="6" y="9" width="1" height="1" fill="#c98b4a"/><rect x="7" y="9" width="1" height="1" fill="#c98b4a"/><rect x="8" y="9" width="1" height="1" fill="#c98b4a"/><rect x="9" y="9" width="1" height="1" fill="#c98b4a"/><rect x="10" y="9" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="9" width="1" height="1" fill="#2a180c"/><rect x="0" y="10" width="1" height="1" fill="#2a180c"/><rect x="1" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="2" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="3" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="4" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="5" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="6" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="7" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="8" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="9" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="10" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="11" y="10" width="1" height="1" fill="#8a5a2c"/><rect x="1" y="11" width="1" height="1" fill="#2a180c"/><rect x="2" y="11" width="1" height="1" fill="#2a180c"/><rect x="3" y="11" width="1" height="1" fill="#2a180c"/><rect x="4" y="11" width="1" height="1" fill="#2a180c"/><rect x="5" y="11" width="1" height="1" fill="#2a180c"/><rect x="6" y="11" width="1" height="1" fill="#2a180c"/><rect x="7" y="11" width="1" height="1" fill="#2a180c"/><rect x="8" y="11" width="1" height="1" fill="#2a180c"/><rect x="9" y="11" width="1" height="1" fill="#2a180c"/><rect x="10" y="11" width="1" height="1" fill="#2a180c"/></svg></span><span class="used"><svg viewBox="0 0 12 12"><rect x="1" y="0" width="1" height="1" fill="#2a180c"/><rect x="2" y="0" width="1" height="1" fill="#2a180c"/><rect x="3" y="0" width="1" height="1" fill="#2a180c"/><rect x="4" y="0" width="1" height="1" fill="#2a180c"/><rect x="5" y="0" width="1" height="1" fill="#2a180c"/><rect x="6" y="0" width="1" height="1" fill="#2a180c"/><rect x="7" y="0" width="1" height="1" fill="#2a180c"/><rect x="8" y="0" width="1" height="1" fill="#2a180c"/><rect x="9" y="0" width="1" height="1" fill="#2a180c"/><rect x="10" y="0" width="1" height="1" fill="#2a180c"/><rect x="0" y="1" width="1" height="1" fill="#2a180c"/><rect x="1" y="1" width="1" height="1" fill="#7a5a40"/><rect x="2" y="1" width="1" height="1" fill="#7a5a40"/><rect x="3" y="1" width="1" height="1" fill="#7a5a40"/><rect x="4" y="1" width="1" height="1" fill="#7a5a40"/><rect x="5" y="1" width="1" height="1" fill="#7a5a40"/><rect x="6" y="1" width="1" height="1" fill="#7a5a40"/><rect x="7" y="1" width="1" height="1" fill="#7a5a40"/><rect x="8" y="1" width="1" height="1" fill="#7a5a40"/><rect x="9" y="1" width="1" height="1" fill="#7a5a40"/><rect x="10" y="1" width="1" height="1" fill="#7a5a40"/><rect x="11" y="1" width="1" height="1" fill="#2a180c"/><rect x="0" y="2" width="1" height="1" fill="#2a180c"/><rect x="1" y="2" width="1" height="1" fill="#7a5a40"/><rect x="2" y="2" width="1" height="1" fill="#6b4a33"/><rect x="3" y="2" width="1" height="1" fill="#6b4a33"/><rect x="4" y="2" width="1" height="1" fill="#6b4a33"/><rect x="5" y="2" width="1" height="1" fill="#6b4a33"/><rect x="6" y="2" width="1" height="1" fill="#6b4a33"/><rect x="7" y="2" width="1" height="1" fill="#6b4a33"/><rect x="8" y="2" width="1" height="1" fill="#6b4a33"/><rect x="9" y="2" width="1" height="1" fill="#6b4a33"/><rect x="10" y="2" width="1" height="1" fill="#4a3020"/><rect x="11" y="2" width="1" height="1" fill="#2a180c"/><rect x="0" y="3" width="1" height="1" fill="#2a180c"/><rect x="1" y="3" width="1" height="1" fill="#7a5a40"/><rect x="2" y="3" width="1" height="1" fill="#6b4a33"/><rect x="3" y="3" width="1" height="1" fill="#6b4a33"/><rect x="4" y="3" width="1" height="1" fill="#6b4a33"/><rect x="5" y="3" width="1" height="1" fill="#6b4a33"/><rect x="6" y="3" width="1" height="1" fill="#6b4a33"/><rect x="7" y="3" width="1" height="1" fill="#6b4a33"/><rect x="8" y="3" width="1" height="1" fill="#6b4a33"/><rect x="9" y="3" width="1" height="1" fill="#6b4a33"/><rect x="10" y="3" width="1" height="1" fill="#4a3020"/><rect x="11" y="3" width="1" height="1" fill="#2a180c"/><rect x="0" y="4" width="1" height="1" fill="#2a180c"/><rect x="1" y="4" width="1" height="1" fill="#7a5a40"/><rect x="2" y="4" width="1" height="1" fill="#6b4a33"/><rect x="3" y="4" width="1" height="1" fill="#6b4a33"/><rect x="4" y="4" width="1" height="1" fill="#6b4a33"/><rect x="5" y="4" width="1" height="1" fill="#6b4a33"/><rect x="6" y="4" width="1" height="1" fill="#6b4a33"/><rect x="7" y="4" width="1" height="1" fill="#6b4a33"/><rect x="8" y="4" width="1" height="1" fill="#6b4a33"/><rect x="9" y="4" width="1" height="1" fill="#6b4a33"/><rect x="10" y="4" width="1" height="1" fill="#4a3020"/><rect x="11" y="4" width="1" height="1" fill="#2a180c"/><rect x="0" y="5" width="1" height="1" fill="#2a180c"/><rect x="1" y="5" width="1" height="1" fill="#7a5a40"/><rect x="2" y="5" width="1" height="1" fill="#6b4a33"/><rect x="3" y="5" width="1" height="1" fill="#6b4a33"/><rect x="4" y="5" width="1" height="1" fill="#6b4a33"/><rect x="5" y="5" width="1" height="1" fill="#6b4a33"/><rect x="6" y="5" width="1" height="1" fill="#6b4a33"/><rect x="7" y="5" width="1" height="1" fill="#6b4a33"/><rect x="8" y="5" width="1" height="1" fill="#6b4a33"/><rect x="9" y="5" width="1" height="1" fill="#6b4a33"/><rect x="10" y="5" width="1" height="1" fill="#4a3020"/><rect x="11" y="5" width="1" height="1" fill="#2a180c"/><rect x="0" y="6" width="1" height="1" fill="#2a180c"/><rect x="1" y="6" width="1" height="1" fill="#7a5a40"/><rect x="2" y="6" width="1" height="1" fill="#6b4a33"/><rect x="3" y="6" width="1" height="1" fill="#6b4a33"/><rect x="4" y="6" width="1" height="1" fill="#6b4a33"/><rect x="5" y="6" width="1" height="1" fill="#6b4a33"/><rect x="6" y="6" width="1" height="1" fill="#6b4a33"/><rect x="7" y="6" width="1" height="1" fill="#6b4a33"/><rect x="8" y="6" width="1" height="1" fill="#6b4a33"/><rect x="9" y="6" width="1" height="1" fill="#6b4a33"/><rect x="10" y="6" width="1" height="1" fill="#4a3020"/><rect x="11" y="6" width="1" height="1" fill="#2a180c"/><rect x="0" y="7" width="1" height="1" fill="#2a180c"/><rect x="1" y="7" width="1" height="1" fill="#7a5a40"/><rect x="2" y="7" width="1" height="1" fill="#6b4a33"/><rect x="3" y="7" width="1" height="1" fill="#6b4a33"/><rect x="4" y="7" width="1" height="1" fill="#6b4a33"/><rect x="5" y="7" width="1" height="1" fill="#6b4a33"/><rect x="6" y="7" width="1" height="1" fill="#6b4a33"/><rect x="7" y="7" width="1" height="1" fill="#6b4a33"/><rect x="8" y="7" width="1" height="1" fill="#6b4a33"/><rect x="9" y="7" width="1" height="1" fill="#6b4a33"/><rect x="10" y="7" width="1" height="1" fill="#4a3020"/><rect x="11" y="7" width="1" height="1" fill="#2a180c"/><rect x="0" y="8" width="1" height="1" fill="#2a180c"/><rect x="1" y="8" width="1" height="1" fill="#7a5a40"/><rect x="2" y="8" width="1" height="1" fill="#6b4a33"/><rect x="3" y="8" width="1" height="1" fill="#6b4a33"/><rect x="4" y="8" width="1" height="1" fill="#6b4a33"/><rect x="5" y="8" width="1" height="1" fill="#6b4a33"/><rect x="6" y="8" width="1" height="1" fill="#6b4a33"/><rect x="7" y="8" width="1" height="1" fill="#6b4a33"/><rect x="8" y="8" width="1" height="1" fill="#6b4a33"/><rect x="9" y="8" width="1" height="1" fill="#6b4a33"/><rect x="10" y="8" width="1" height="1" fill="#4a3020"/><rect x="11" y="8" width="1" height="1" fill="#2a180c"/><rect x="0" y="9" width="1" height="1" fill="#2a180c"/><rect x="1" y="9" width="1" height="1" fill="#7a5a40"/><rect x="2" y="9" width="1" height="1" fill="#6b4a33"/><rect x="3" y="9" width="1" height="1" fill="#6b4a33"/><rect x="4" y="9" width="1" height="1" fill="#6b4a33"/><rect x="5" y="9" width="1" height="1" fill="#6b4a33"/><rect x="6" y="9" width="1" height="1" fill="#6b4a33"/><rect x="7" y="9" width="1" height="1" fill="#6b4a33"/><rect x="8" y="9" width="1" height="1" fill="#6b4a33"/><rect x="9" y="9" width="1" height="1" fill="#6b4a33"/><rect x="10" y="9" width="1" height="1" fill="#4a3020"/><rect x="11" y="9" width="1" height="1" fill="#2a180c"/><rect x="0" y="10" width="1" height="1" fill="#2a180c"/><rect x="1" y="10" width="1" height="1" fill="#4a3020"/><rect x="2" y="10" width="1" height="1" fill="#4a3020"/><rect x="3" y="10" width="1" height="1" fill="#4a3020"/><rect x="4" y="10" width="1" height="1" fill="#4a3020"/><rect x="5" y="10" width="1" height="1" fill="#4a3020"/><rect x="6" y="10" width="1" height="1" fill="#4a3020"/><rect x="7" y="10" width="1" height="1" fill="#4a3020"/><rect x="8" y="10" width="1" height="1" fill="#4a3020"/><rect x="9" y="10" width="1" height="1" fill="#4a3020"/><rect x="10" y="10" width="1" height="1" fill="#4a3020"/><rect x="11" y="10" width="1" height="1" fill="#4a3020"/><rect x="1" y="11" width="1" height="1" fill="#2a180c"/><rect x="2" y="11" width="1" height="1" fill="#2a180c"/><rect x="3" y="11" width="1" height="1" fill="#2a180c"/><rect x="4" y="11" width="1" height="1" fill="#2a180c"/><rect x="5" y="11" width="1" height="1" fill="#2a180c"/><rect x="6" y="11" width="1" height="1" fill="#2a180c"/><rect x="7" y="11" width="1" height="1" fill="#2a180c"/><rect x="8" y="11" width="1" height="1" fill="#2a180c"/><rect x="9" y="11" width="1" height="1" fill="#2a180c"/><rect x="10" y="11" width="1" height="1" fill="#2a180c"/></svg></span><i></i><i></i><i></i><i></i>';
+  gseed.innerHTML = '<svg viewBox="0 0 6 8"><rect x="1" y="0" width="1" height="1" fill="#22290e"/><rect x="2" y="0" width="1" height="1" fill="#22290e"/><rect x="3" y="0" width="1" height="1" fill="#22290e"/><rect x="4" y="0" width="1" height="1" fill="#22290e"/><rect x="0" y="1" width="1" height="1" fill="#22290e"/><rect x="1" y="1" width="1" height="1" fill="#dfe9a0"/><rect x="2" y="1" width="1" height="1" fill="#8fa53e"/><rect x="3" y="1" width="1" height="1" fill="#8fa53e"/><rect x="4" y="1" width="1" height="1" fill="#5d6e24"/><rect x="5" y="1" width="1" height="1" fill="#22290e"/><rect x="0" y="2" width="1" height="1" fill="#22290e"/><rect x="1" y="2" width="1" height="1" fill="#8fa53e"/><rect x="2" y="2" width="1" height="1" fill="#8fa53e"/><rect x="3" y="2" width="1" height="1" fill="#8fa53e"/><rect x="4" y="2" width="1" height="1" fill="#5d6e24"/><rect x="5" y="2" width="1" height="1" fill="#22290e"/><rect x="0" y="3" width="1" height="1" fill="#22290e"/><rect x="1" y="3" width="1" height="1" fill="#8fa53e"/><rect x="2" y="3" width="1" height="1" fill="#8fa53e"/><rect x="3" y="3" width="1" height="1" fill="#8fa53e"/><rect x="4" y="3" width="1" height="1" fill="#5d6e24"/><rect x="5" y="3" width="1" height="1" fill="#22290e"/><rect x="0" y="4" width="1" height="1" fill="#22290e"/><rect x="1" y="4" width="1" height="1" fill="#8fa53e"/><rect x="2" y="4" width="1" height="1" fill="#8fa53e"/><rect x="3" y="4" width="1" height="1" fill="#8fa53e"/><rect x="4" y="4" width="1" height="1" fill="#5d6e24"/><rect x="5" y="4" width="1" height="1" fill="#22290e"/><rect x="0" y="5" width="1" height="1" fill="#22290e"/><rect x="1" y="5" width="1" height="1" fill="#8fa53e"/><rect x="2" y="5" width="1" height="1" fill="#8fa53e"/><rect x="3" y="5" width="1" height="1" fill="#5d6e24"/><rect x="4" y="5" width="1" height="1" fill="#5d6e24"/><rect x="5" y="5" width="1" height="1" fill="#22290e"/><rect x="1" y="6" width="1" height="1" fill="#22290e"/><rect x="2" y="6" width="1" height="1" fill="#5d6e24"/><rect x="3" y="6" width="1" height="1" fill="#5d6e24"/><rect x="4" y="6" width="1" height="1" fill="#22290e"/><rect x="2" y="7" width="1" height="1" fill="#22290e"/><rect x="3" y="7" width="1" height="1" fill="#22290e"/></svg>';
+  var GI = { done: false, running: false, anims: [], timers: [] };
+  function gAnim(el, kf, o) { var a = el.animate(kf, o); GI.anims.push(a); return a; }
+  function gLater(ms, f) { GI.timers.push(setTimeout(f, ms)); }
+  function placeBlock() {
+    var r = aviEl.getBoundingClientRect(), bw = gblock.offsetWidth || 36;
+    gblock.style.left = Math.round(r.left + r.width / 2 - bw / 2) + 'px';
+    gblock.style.top = Math.round(r.top - bw - Math.round(bw * 0.34)) + 'px';
+  }
+  function greetDone() {
+    greet.classList.add('grown'); gblock.classList.add('spent'); gblock.hidden = reduced; gseed.style.opacity = 0;
+    placeBlock(); measureText(); GI.running = false; GI.done = true;
+  }
+  function greetIntro() {
+    GI.anims.forEach(function (a) { a.cancel(); }); GI.anims = []; GI.timers.forEach(clearTimeout); GI.timers = [];
+    if (reduced) { greetDone(); return; }
+    GI.running = true;
+    /* measure the grown line first, so the text colour and the calm sky behind it are set for the final size from the start */
+    greet.classList.add('grown'); measureText();
+    greet.classList.remove('grown'); gblock.classList.remove('spent'); gblock.hidden = false; gseed.style.opacity = 0;
+    placeBlock();
+    var bw = gblock.offsetWidth, ar = aviEl.getBoundingClientRect(), br = gblock.getBoundingClientRect(), hop = Math.max(4, ar.top - br.bottom + 1);
+    var px = bw / 12, step = function (n) { return 'steps(' + n + ', end)'; };
+    gAnim(gblock, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: step(3), fill: 'both' });
+    gLater(650, function () {
+      /* the hop: up fast, bump, down */
+      gAnim(aviEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-hop) + 'px)', offset: 0.42 }, { transform: 'translateY(' + (-hop) + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
+        { duration: 440, easing: 'cubic-bezier(.25,.6,.45,1)' });
+    });
+    gLater(650 + 185, function () {
+      gAnim(gblock, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-2 * px) + 'px)' }, { transform: 'translateY(0)' }], { duration: 200, easing: step(4) });
+      gblock.classList.add('spent');
+      var dust = gblock.querySelectorAll('i'), dirs = [[-1, -1], [1, -1], [-1.4, -0.2], [1.4, -0.2]];
+      [].forEach.call(dust, function (d, k) {
+        d.style.left = (bw / 2 - 1.5 + dirs[k][0] * bw * 0.45) + 'px'; d.style.top = (bw * 0.15) + 'px';
+        gAnim(d, [{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 0, transform: 'translate(' + (dirs[k][0] * px * 3) + 'px,' + (dirs[k][1] * px * 4) + 'px)' }], { duration: 360, easing: step(4) });
+      });
+      /* the seed rises out of the block, then drops onto Avi */
+      var sw = gseed.offsetWidth, sh = gseed.offsetHeight, b2 = gblock.getBoundingClientRect(), a2 = aviEl.getBoundingClientRect();
+      var sx = b2.left + b2.width / 2 - sw / 2, sy = b2.top - 2;
+      gseed.style.left = Math.round(sx) + 'px'; gseed.style.top = Math.round(sy) + 'px';
+      var dy = a2.top - sy - sh * 0.5;
+      gAnim(gseed, [
+        { opacity: 1, transform: 'translate(0,' + (sh * 0.6) + 'px)' },
+        { opacity: 1, transform: 'translate(0,' + (-sh * 0.9) + 'px)', offset: 0.3 },
+        { opacity: 1, transform: 'translate(' + (sw * 0.6) + 'px,' + (-sh * 1.1) + 'px)', offset: 0.45 },
+        { opacity: 1, transform: 'translate(' + (sw * 0.15) + 'px,' + dy + 'px)', offset: 0.92 },
+        { opacity: 0, transform: 'translate(' + (sw * 0.15) + 'px,' + dy + 'px)' }
+      ], { duration: 900, easing: step(18), fill: 'forwards' });
+    });
+    gLater(650 + 185 + 830, function () {
+      /* the power-up flicker: big, small, big, small, big */
+      var k = 1.6, kf = [1, k, 1, k, 1.3, k, 1].map(function (q) { return { transform: 'scale(' + q + ')', easing: 'step-end' }; });
+      gAnim(aviEl, kf, { duration: 620 });
+    });
+    gLater(650 + 185 + 830 + 640, function () {
+      /* the whole line grows to its new size, in a few pixel steps */
+      var f0 = parseFloat(getComputedStyle(greet).fontSize);
+      greet.classList.add('grown');
+      var sc = Math.max(0.4, Math.min(1, f0 / Math.max(1, parseFloat(getComputedStyle(greet.querySelector('.g1')).fontSize))));
+      greet.style.transformOrigin = '50% 0';
+      gAnim(greet, [{ transform: 'scale(' + sc + ')' }, { transform: 'scale(1)' }], { duration: 300, easing: step(4) });
+      var bOld = gblock.getBoundingClientRect(); placeBlock(); var bNew = gblock.getBoundingClientRect();
+      gAnim(gblock, [{ transform: 'translate(' + (bOld.left - bNew.left) + 'px,' + (bOld.top - bNew.top) + 'px)' }, { transform: 'translate(0,0)' }], { duration: 300, easing: step(4) });
+      gLater(320, greetDone);
+    });
+  }
+  gblock.addEventListener('click', function () { if (!GI.running && (G.phase === 'done' || G.phase === 'wait')) { stat('greeting-replay'); greetIntro(); } });
+  window.addEventListener('resize', function () { if (!GI.running) placeBlock(); });
+  (function () {
+    var go = function () { if (!GI.started) { GI.started = true; greetIntro(); } };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 250); });
+    setTimeout(go, 1800);
+  })();
   var scrolled = false;
   /* first visit only: remembered on this device */
   function seen(k) { try { return localStorage.getItem('lotus.' + k) === '1'; } catch (e) { return false; } }
@@ -2488,7 +2596,7 @@ if (PLAIN) (function () {
   function nextAfter(T) { var o = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), i = o.indexOf(T); return o[(i - 1 + o.length) % o.length]; }
   function guide(now) {
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (G.phase === 'wait' && now - G.t0 > 1000 && leadT && leadT.pts.length && U < 0.05 && flowerC) {
+    if (G.phase === 'wait' && now - G.t0 > 1000 && GI.done && leadT && leadT.pts.length && U < 0.05 && flowerC) {   /* after the greeting has played */
       if (G.skipCard) { G.phase = finePointer ? 'grab' : 'swipe0'; G.g0 = now; G.from = finePointer ? [vw * 0.18, vh * 0.92] : grabPoint(); if (finePointer) ghost.classList.add('on'); else { placeG(G.from[0], G.from[1]); taphint.classList.add('on'); } }
       else if (finePointer) { G.phase = 'move'; G.m0 = now; G.from = [vw * 0.18, vh * 0.92]; ghost.classList.add('on'); }
       else { G.phase = 'pulse'; G.m0 = now; }
@@ -2741,6 +2849,8 @@ if (PLAIN) (function () {
       else { x = active.x - rw / 2; y = active.y + active.h / 2 + 26; }
     } else { x = active.x + 24; y = active.y - rh / 2; }
     x = clamp(x, 10, vw - rw - 10); y = clamp(y, 44, vh - rh - 30);
+    /* on short wide screens the card could reach the depth markers: step it left just clear of them */
+    if (DEPR && x + rw > DEPR[0] - 6 && x < DEPR[2] && y < DEPR[3] && y + rh > DEPR[1]) x = Math.max(10, DEPR[0] - 8 - rw);
     if (false) {
       /* never cover its own petal: if the clamped card overlaps it, move below, above or beside it */
       var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
@@ -2807,7 +2917,7 @@ if (PLAIN) (function () {
     /* warm-up: once the page has settled at the top, draw one practice frame per frame at the depths where the
        drawing takes new paths (petals falling, the pod ripening, the cut), so the browser has compiled them all
        before the visitor scrolls there; the real frame is drawn straight after and is the one shown */
-    if (WARM.i < WARM.us.length && frameN > 45 && U < 0.02 && rendered3D && !reduced && AUTO.phase !== 'move' && Math.abs(rotV) < 0.05 && !drag && (G.phase === 'done' || G.phase === 'wait' || G.phase === 'rest' || G.phase === 'pulse')) {
+    if (WARM.i < WARM.us.length && frameN > 45 && GI.done && U < 0.02 && rendered3D && !reduced && AUTO.phase !== 'move' && Math.abs(rotV) < 0.05 && !drag && (G.phase === 'done' || G.phase === 'wait' || G.phase === 'rest' || G.phase === 'pulse')) {
       var wu = WARM.us[WARM.i++], wc = camAt(wu, wu), U0w = U;
       setPod(smooth(1.15, 1.95, wu), smooth(2.2, 2.85, wu)); U = wu;
       render3D(wc, t, smooth(1.05, 1.85, wu), smooth(2.2, 2.85, wu));
@@ -2849,11 +2959,12 @@ if (PLAIN) (function () {
 
     if (U > STOP_U.micro - 0.06) stat('dive-micro');
     var g = 1 - smooth(0.02, 0.35, U);
-    greet.style.opacity = (0.88 * g).toFixed(2);
+    greet.style.opacity = g.toFixed(2); if (gblock.sOp !== g) { gblock.style.opacity = g.toFixed(2); gblock.style.pointerEvents = g < 0.5 ? 'none' : ''; gblock.sOp = g; }
     foot.style.opacity = g.toFixed(2); foot.style.pointerEvents = g < 0.2 ? 'none' : '';
     if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0, __g1 - __g0, __w1 - __g1]);
   }
   if (PROF) window.__dbgN = N;
+  if (PROF) window.__gz = function () { return { GZ: GZ, Z0: INKZ[0], greet: document.getElementById('greet').getBoundingClientRect().toJSON() }; };
   if (PROF) window.__spt = function () { var r = [SPT, SPN]; SPT = 0; SPN = 0; return r; };
   if (PROF) window.__rhash = function (u) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; render3D(c, 1.0, fall, cut); U = U0; return BAND.map(function (B) { var s = 0, n = 0; for (var i = 0; i < B.px.length; i++) { s = (Math.imul(s, 31) + B.px[i]) >>> 0; if (B.px[i]) n++; } return [s, n]; }); };
   if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };

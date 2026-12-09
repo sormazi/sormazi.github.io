@@ -47,6 +47,12 @@ On arrival the lotus turns through every project once, pausing about 4 seconds o
 
 Hovering with the torch still opens any project's card: its video plays inside a dew drop, with the name, a line about it, a few facts and its links. On phones a tap does the same.
 
+## The greeting
+
+Every visit opens with a short pixel-game moment. The line "Hi, I'm Avi! This is my log of cool stuff." appears at a small size, "Avi" hops up and bumps a small clay block with a lotus mark, a lotus seed pops out and drops onto "Avi", "Avi" flickers big and small like a power-up, and then the whole line grows to its full size (28px on computers; on phones it splits into "Hi, I'm Avi!" at 24px over the rest at 17px). It takes about two and a half seconds. The block stays above "Avi", empty, and clicking it (or Tab and Enter) plays the moment again (counted as `greeting-replay`). With reduced motion the line is shown at full size straight away and there is no block. The first-visit ghost waits until the greeting has finished.
+
+Once grown, the greeting has a hard one-pixel outline in the sky's opposite colour, like text in a game. The footer is larger too and has the same outline, so both read cleanly over any sky. On computers the flower sits a little lower so the bigger line has clear air above it.
+
 ## Nudges
 
 - **First visit.** A ghost torch drifts to the lead project and opens its card, then takes hold of the flower and flicks it sideways. The flower really spins with the throw physics and settles on the next project. On phones the project petals pulse once and a pixel finger swipes under the flower instead. This is remembered on the device and shown once. It is skipped on deep links, with reduced motion, and as soon as the visitor touches, drags or scrolls.
@@ -131,5 +137,6 @@ The page loads GoatCounter (https://sormazi.goatcounter.com), which doesn't use 
 - `spin-drag`: the first time in a visit that the visitor drags or throws the flower
 - `round-complete`: the flower finishing its round through every project
 - `depth-marker-click`: a depth marker used to jump to a layer
+- `greeting-replay`: the greeting's block clicked to play it again
 
 Nothing else is sent: no weather, no tilt data, no names or text. If the script is blocked, the page works the same.

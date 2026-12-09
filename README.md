@@ -76,6 +76,15 @@ Hovering with the torch still opens any project's card: its video plays inside a
 - Rain and snow never cover the greeting, the cards, the dot arc or the footer. With reduced motion they are still textures and there are no flashes. Phones draw fewer particles.
 - **Testing a state.** Add `?prof&wx=STATE&t=HOUR` to the address, for example `?prof&wx=snow-heavy&t=19.25` (7:15 pm in New York). States: `clear`, `cloud`, `fog`, `sun`, `heat`, `wind`, `drizzle`, `rain`, `rain-heavy`, `storm`, `snow`, `snow-heavy`. The override only works together with `?prof`.
 
+## Performance
+
+The flower is drawn point by point into small buffers (220 pixels wide on computers, 176 on phones) and scaled up with hard edges. A few things keep that smooth in every browser:
+
+- **Blur.** The layers in front of and behind the focus are blurred during the dive. A small blur is a CSS blur, which keeps the crisp pixel edges. Once it is wider than about one buffer pixel, the page blurs the small buffer itself (shrunk first, then three quick box passes) and the browser scales it up smoothly. It looks the same, but Safari no longer has to blur full-screen layers at full resolution every frame, which was the lag just before the flower opens into the core.
+- **Frame-time guard.** The page keeps a running average of how long drawing the flower takes. If it goes over 11 ms on a device, the flower is redrawn every other frame, and in between the browser stretches the last drawing to the camera's zoom so the dive still moves every frame. It switches back once drawing is under 7 ms again. Fast machines never notice it.
+- **Warm-up.** A second or so after the page settles at the top, while the flower is still, it quietly draws one practice frame per frame at the depths where new code paths start (petals falling, the pod ripening, the cut). The browser has then compiled them before anyone scrolls there, so there's no stutter the first time.
+- **Less work per point.** Points already hidden behind nearer ones skip their lighting, each point works out its two dithered colours once, the stamens' tremble and the pod's shine are worked out once per frame, and the seed pod reshapes in small steps instead of every frame.
+
 ## Deep links and the plain page
 
 - `https://sormazi.github.io/#commencement` (or `#crisis-bargaining-lab`, `#agent-harnesses`, `#grocery`) opens the flower turned to that project with its card playing, and skips the first-visit guide.

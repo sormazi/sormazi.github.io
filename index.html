@@ -1572,8 +1572,76 @@ if (PLAIN) (function () {
     }
     if (DROPN) drawDrops(t);
     precip(cam, t, S, Tx, Ty, Tz, cy, sy, cp, sp, scx, scy, tol);
-    for (var b2 = 0; b2 < 5; b2++) BAND[b2].x.putImageData(BAND[b2].im, 0, 0);
+    for (var b2 = 0; b2 < 5; b2++) BAND[b2].dirty = true;   /* put on screen after the blur for this frame is known (see bandOut) */
     mag3D = cam.mag; scy3D = H * cam.scy;
+  }
+
+  /* ---------------- getting each layer on screen, with its blur ----------------
+     A small blur stays a CSS blur, which keeps the crisp pixel edges and is cheap at that size.
+     Once the blur is wider than about half a buffer pixel the pixel edges are gone anyway, so the
+     blur is done here on the small buffer instead (shrunk first when it's very wide) and the browser
+     scales it up smoothly. Same look, but Safari no longer blurs full-screen layers at full resolution
+     every frame, which was the lag as the flower opens into the core. */
+  var SOFT_MIN = 1.0, SF = { n: 0, P: null, T: null, xd: null, xw: 0 }, SPT = 0, SPN = 0;
+  function boxR(sig) {
+    /* three box passes that together approximate a gaussian of this sigma */
+    var wI = Math.floor(Math.sqrt(4 * sig * sig + 1)); if (wI % 2 === 0) wI--;
+    var wU = wI + 2, m = Math.round((12 * sig * sig - 3 * wI * wI - 12 * wI - 9) / (-4 * wI - 4)), r = [];
+    for (var i = 0; i < 3; i++) r.push(Math.max(0, ((i < m ? wI : wU) - 1) / 2));
+    return r;
+  }
+  function boxLine(src, dst, o, n, st, r) {
+    /* one running-sum box blur along a row or column; edges repeat the end value */
+    var iarr = 1 / (r + r + 1), fv = src[o], lv = src[o + (n - 1) * st], val = (r + 1) * fv, j;
+    for (j = 0; j < r; j++) val += src[o + Math.min(j, n - 1) * st];
+    for (j = 0; j < n; j++) {
+      val += src[o + Math.min(j + r, n - 1) * st] - src[o + Math.max(j - r - 1, 0) * st] * (j - r - 1 >= 0 ? 1 : 0) - (j - r - 1 < 0 ? fv : 0);
+      dst[o + j * st] = val * iarr;
+    }
+  }
+  function blurPlane(P, T, w, h, r) {
+    for (var y = 0; y < h; y++) boxLine(P, T, y * w, w, 1, r);
+    for (var x = 0; x < w; x++) boxLine(T, P, x, h, w, r);
+  }
+  function softPut(Lr, sigB) {
+    /* shrink by f so the blur runs on a small image, keeping the total softness equal to sigB */
+    var f = Math.max(2, Math.min(8, Math.floor(sigB / 0.75))), w = Math.ceil(W / f), h = Math.ceil(H / f), n = w * h;
+    if (Lr.c.width !== w || Lr.c.height !== h) { Lr.c.width = w; Lr.c.height = h; }
+    if (!Lr.sim || Lr.sim.width !== w || Lr.sim.height !== h) Lr.sim = Lr.x.createImageData(w, h);
+    if (SF.n < n) { SF.P = [new Float32Array(n), new Float32Array(n), new Float32Array(n), new Float32Array(n)]; SF.T = new Float32Array(n); SF.n = n; }
+    if (SF.xw !== W * 10 + f) { SF.xd = new Int32Array(W); for (var xi = 0; xi < W; xi++) SF.xd[xi] = (xi / f) | 0; SF.xw = W * 10 + f; }
+    var R = SF.P[0], G = SF.P[1], Bc = SF.P[2], A = SF.P[3], px = Lr.px, xd = SF.xd, kk = 1 / (f * f), y, x, q;
+    R.fill(0, 0, n); G.fill(0, 0, n); Bc.fill(0, 0, n); A.fill(0, 0, n);
+    for (y = 0; y < H; y++) {
+      var ro = y * W, dro = ((y / f) | 0) * w;
+      for (x = 0; x < W; x++) { var v = px[ro + x]; if (v) { q = dro + xd[x]; R[q] += v & 255; G[q] += (v >>> 8) & 255; Bc[q] += (v >>> 16) & 255; A[q] += 255; } }
+    }
+    for (q = 0; q < n; q++) { R[q] *= kk; G[q] *= kk; Bc[q] *= kk; A[q] *= kk; }
+    /* the shrink already softens by about f/sqrt(12) buffer pixels; blur the rest */
+    var sd = Math.sqrt(Math.max(0, sigB * sigB - f * f / 12)) / f, rs = sd > 0.3 ? boxR(sd) : [0, 0, 0];
+    for (var i = 0; i < 3; i++) if (rs[i] > 0) { blurPlane(R, SF.T, w, h, rs[i]); blurPlane(G, SF.T, w, h, rs[i]); blurPlane(Bc, SF.T, w, h, rs[i]); blurPlane(A, SF.T, w, h, rs[i]); }
+    var d = Lr.sim.data;
+    for (q = 0; q < n; q++) {
+      var al = A[q], o = q * 4;
+      if (al < 0.5) { d[o + 3] = 0; continue; }
+      var inv = 255 / al; d[o] = R[q] * inv; d[o + 1] = G[q] * inv; d[o + 2] = Bc[q] * inv; d[o + 3] = al;
+    }
+    Lr.x.putImageData(Lr.sim, 0, 0);
+  }
+  function bandOut(Lr, bl, vw) {
+    /* bl: the blur in CSS pixels; in buffer pixels it is bl * W / vw */
+    var sigB = bl * W / vw, soft = sigB >= SOFT_MIN, el = Lr.c;
+    if (soft) {
+      if (Lr.dirty || Math.abs(sigB - (Lr.sSig || 0)) > 0.04) { var spt0 = PROF ? performance.now() : 0; softPut(Lr, sigB); if (PROF) { SPT += performance.now() - spt0; SPN++; } Lr.sSig = sigB; Lr.dirty = false; }
+      if (Lr.sFl !== '') { el.style.filter = ''; Lr.sFl = ''; }
+      if (Lr.sIr !== 'auto') { el.style.imageRendering = 'auto'; Lr.sIr = 'auto'; }
+    } else {
+      if (el.width !== W || el.height !== H) { el.width = W; el.height = H; Lr.dirty = true; }
+      if (Lr.dirty) { Lr.x.putImageData(Lr.im, 0, 0); Lr.dirty = false; Lr.sSig = 0; }
+      var q = bl > 0.35 ? Math.max(1, Math.round(bl)) : 0, fl = q > 0 ? 'blur(' + q.toFixed(1) + 'px)' : '';
+      if (Lr.sFl !== fl) { el.style.filter = fl; Lr.sFl = fl; }
+      if (Lr.sIr !== '') { el.style.imageRendering = ''; Lr.sIr = ''; }
+    }
   }
 
   /* ========================== petal surface & microscopic ========================== */
@@ -2234,8 +2302,8 @@ if (PLAIN) (function () {
               ROUND.over = true; ROUND.endT = now; AUTO.phase = 'idle'; AUTO.tw = null; AUTO.idleUntil = 0; stat('round-complete');
             }
           }   /* whatever card was open (say one the torch lit before resting), the front project's card takes over */
-          if (now - AUTO.p0 > PAUSE_MS) {
-            /* on to the next project, always turning the same way */
+          if (AUTO.phase === 'pause' && now - AUTO.p0 > PAUSE_MS) {
+            /* on to the next project, always turning the same way (not once the round has just ended above) */
             var order = CAR.slice().sort(function (a, b) { return frontAngle(a) - frontAngle(b); }), cur = frontT(), i = order.indexOf(cur);
             AUTO.next = order[(i - AUTO.dir + order.length) % order.length];
             AUTO.goal = ROT - frontAngle(AUTO.next);
@@ -2696,7 +2764,7 @@ if (PLAIN) (function () {
     }
     if (now - reelT0 > 2000) watchedOne = true;
   }
-  var FREEZE = 9.2, lastF = 0, frameN = 0, grabOn = false;
+  var FREEZE = 9.2, lastF = 0, frameN = 0, grabOn = false, GOV = { ms: 0, slow: false }, WARM = { i: 0, us: [0.5, 1.1, 1.4, 1.8, 2.5, 0.8] };
   var PROF = /[?&]prof\b/.test(location.search) ? (window.__prof = []) : null;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -2732,8 +2800,27 @@ if (PLAIN) (function () {
     var __r0 = PROF ? performance.now() : 0;
     /* phones: while nothing moves fast, the flower is redrawn every other frame, leaving the main thread free for touch and scroll */
     frameN++;
-    var half = phone && rendered3D && !(drag && drag.moved) && Math.abs(Uv) < 0.03 && Math.abs(velS) < 0.6 && (frameN & 1) && mag3D > 0;
-    if (rendered3D && !half) render3D(cam, t, fall, cut);
+    var still = Math.abs(Uv) < 0.03 && Math.abs(velS) < 0.6;
+    /* the frame-time guard: on a device where drawing the flower takes too long, it is redrawn every other frame,
+       and in between the browser stretches the last drawing to the camera's zoom, so the dive stays smooth */
+    var half = rendered3D && !(drag && drag.moved) && (frameN & 1) && mag3D > 0 && ((phone && still) || GOV.slow);
+    /* warm-up: once the page has settled at the top, draw one practice frame per frame at the depths where the
+       drawing takes new paths (petals falling, the pod ripening, the cut), so the browser has compiled them all
+       before the visitor scrolls there; the real frame is drawn straight after and is the one shown */
+    if (WARM.i < WARM.us.length && frameN > 45 && U < 0.02 && rendered3D && !reduced && AUTO.phase !== 'move' && Math.abs(rotV) < 0.05 && !drag && (G.phase === 'done' || G.phase === 'wait' || G.phase === 'rest' || G.phase === 'pulse')) {
+      var wu = WARM.us[WARM.i++], wc = camAt(wu, wu), U0w = U;
+      setPod(smooth(1.15, 1.95, wu), smooth(2.2, 2.85, wu)); U = wu;
+      render3D(wc, t, smooth(1.05, 1.85, wu), smooth(2.2, 2.85, wu));
+      U = U0w; setPod(ripe, cut); half = false;
+      if (WARM.i === WARM.us.length) { BAND.forEach(function (Lr) { softPut(Lr, 1.5); softPut(Lr, 4); Lr.dirty = true; }); }
+    }
+    if (rendered3D && !half) {
+      var gv0 = performance.now();
+      render3D(cam, t, fall, cut);
+      var gms = performance.now() - gv0;
+      GOV.ms = GOV.ms ? GOV.ms * 0.85 + gms * 0.15 : gms;
+      if (!GOV.slow && GOV.ms > 11) GOV.slow = true; else if (GOV.slow && GOV.ms < 7) GOV.slow = false;
+    }
     var __r1 = PROF ? performance.now() : 0;
     var k = cam.mag / mag3D;
     var blurUnit = Math.min(9, 0.9 * Math.log(cam.mag) * 3 + 0.8) * smooth(0.03, 0.5, Uf);
@@ -2749,9 +2836,8 @@ if (PLAIN) (function () {
       var org = '50% ' + oy + '%';
       if (Lr.sOrg !== org) { el.style.transformOrigin = org; Lr.sOrg = org; }
       if (Lr.sTf !== tf) { el.style.transform = tf; Lr.sTf = tf; }
-      var bl = p[1] / Math.sqrt(Math.max(1, k)), q = bl > 0.35 ? Math.max(1, Math.round(bl)) : 0;
-      var fl = q > 0 ? 'blur(' + q.toFixed(1) + 'px)' : '';
-      if (Lr.sFl !== fl) { el.style.filter = fl; Lr.sFl = fl; }
+      var bl = p[1] / Math.sqrt(Math.max(1, k));
+      bandOut(Lr, bl, window.innerWidth);
     });
     renderSurface(cam, t, sop);
     tiltStep(dt);
@@ -2768,6 +2854,7 @@ if (PLAIN) (function () {
     if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0, __g1 - __g0, __w1 - __g1]);
   }
   if (PROF) window.__dbgN = N;
+  if (PROF) window.__spt = function () { var r = [SPT, SPN]; SPT = 0; SPN = 0; return r; };
   if (PROF) window.__rhash = function (u) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; render3D(c, 1.0, fall, cut); U = U0; return BAND.map(function (B) { var s = 0, n = 0; for (var i = 0; i < B.px.length; i++) { s = (Math.imul(s, 31) + B.px[i]) >>> 0; if (B.px[i]) n++; } return [s, n]; }); };
   if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };
   if (PROF) window.__ink = function () { return INKNOW; };

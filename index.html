@@ -212,8 +212,6 @@
   .reel .links a:hover, .reel .links a:focus-visible { color: var(--ink-bright); }
   .reel .links svg { display: block; width: 16px; height: 16px; shape-rendering: crispEdges; }
   .reel .links a:hover rect, .reel .links a:focus-visible rect { fill: var(--ink-bright); }
-  .flower.breath { animation: floBreath 3.4s ease-in-out infinite; transform-origin: 50% 44%; }
-  @keyframes floBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
   .arc { position: absolute; z-index: 6; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity .3s; }
   .arc i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; background: var(--ink-dim); box-shadow: 0 0 0 1px var(--halo, #07080b); transition: background .2s; }
   .arc i.back { background: var(--ink-faint, #262b31); }
@@ -1190,7 +1188,7 @@ if (PLAIN) (function () {
   /* text colours that read on the sky behind them: light on dark skies, dark on bright ones, always with a soft halo */
   var INK_N = { b: [236, 228, 208], i: [143, 152, 158], d: [77, 85, 91], s: [201, 194, 178], f: [38, 43, 49], h: [7, 8, 11] };
   var INK_D = { b: [18, 21, 27], i: [40, 46, 54], d: [74, 82, 92], s: [30, 34, 40], f: [120, 130, 142], h: [236, 240, 246] };
-  var inkKey = '', INKNOW = null;
+  var inkKey = '', INKNOW = null, inkInKey = '';
   var INK_W = { b: [255, 255, 250], i: [248, 248, 244], d: [200, 204, 210], s: [252, 252, 248], f: [120, 126, 134], h: [0, 0, 0] };
   var INK_K = { b: [0, 0, 0], i: [6, 7, 9], d: [44, 48, 56], s: [3, 4, 6], f: [90, 96, 106], h: [255, 255, 255] };
   var INKSETS = [INK_N, INK_D, INK_W, INK_K];
@@ -1235,15 +1233,18 @@ if (PLAIN) (function () {
     if (!skyEl) skyInit();
     var fade = 1 - smooth(0.02, 0.5, U);
     var c = skyColors();
-    applyInk(fade, c);
+    var ck = [c.top, c.low, c.glowC].map(function (q) { return q.map(Math.round).join(','); }).join('|') + '|' + c.glow.toFixed(2) + '|' + (SUN.morn ? 1 : 0) + '|' + W + 'x' + H;
+    /* the text colours only need working out again when the sky, the dive fade or the arc's height changes */
+    var ik = ck + '|' + fade.toFixed(3) + '|' + Math.round(ARC_FR * 50);
+    if (ik !== inkInKey) { inkInKey = ik; applyInk(fade, c); }
     SKYNOW = { top: c.top, low: c.low, glowC: c.glowC, glow: c.glow, day: SUN.day };
-    var key = [c.top, c.low, c.glowC].map(function (q) { return q.map(Math.round).join(','); }).join('|') + '|' + c.glow.toFixed(2) + '|' + (SUN.morn ? 1 : 0) + '|' + W + 'x' + H + '|' + INKZK;
+    var key = ck + '|' + INKZK;
     if (key !== skyKey && (fade > 0.02 || !skyKey)) { skyKey = key; drawSky(c); }
     var fs = fade.toFixed(3);
     if (skyC.sOp !== fs) { skyC.style.opacity = fs; starC.style.opacity = fs; skyC.sOp = fs; }
     /* stars every night: dimmer behind cloud, never fully gone; the moon when it's mostly clear */
     var starA = SUN.night * (1 - 0.65 * smooth(0.4, 1, WX.cloud)) * (1 - 0.55 * WX.fog);
-    if (now - starT > 450 || !now) { starT = now; drawStars(now, starA); }
+    if ((now - starT > 450 || !now) && (starA >= 0.02 || starC.sLit)) { starT = now; drawStars(now, starA); starC.sLit = starA >= 0.02; }
     var moonA = (SUN.night * (1 - smooth(0.5, 0.95, WX.cloud)) * (1 - WX.fog) * fade * 0.9).toFixed(2);
     if (moonEl.sOp !== moonA) { moonEl.style.opacity = moonA; moonEl.sOp = moonA; }
     var fk = FLASH.toFixed(2);
@@ -2460,7 +2461,7 @@ if (PLAIN) (function () {
     if (U > 0.5) DIVED = true;
     var wantDown = !BOTTOM && U < 0.01 && G.phase === 'done' && !(drag && drag.moved) &&
       ((ROUND.over && now - ROUND.endT > 700) || (reduced && now - topSince > 3000) || (AUTO.phase === 'idle' && now - topSince > 40000));
-    if (wantDown !== hintOn) { hintOn = wantDown; hint.classList.toggle('on', wantDown); flowerEl2.classList.toggle('breath', wantDown && !reduced); }
+    if (wantDown !== hintOn) { hintOn = wantDown; hint.classList.toggle('on', wantDown); }   /* the flower itself doesn't pulse: scaling it every frame is too heavy on older machines */
     var wantUp = U > 4.9;
     if (wantUp && !BOTTOM) { BOTTOM = true; remember('bottom'); }
     if (wantUp !== upOn) { upOn = wantUp; hintUp.classList.toggle('on', wantUp); }
@@ -2699,8 +2700,11 @@ if (PLAIN) (function () {
     U = clamp(U, 0, NL - 1);
     Uf += (U - Uf) * Math.min(1, dt * (5.5 + 10 * smooth(0.3, 1.5, Math.abs(U - Uf))));
     if (U > 0.02 && !scrolled) { scrolled = true; remember('scrolled'); endGuide(); }
+    var __g0 = PROF ? performance.now() : 0;
     guide(now);
+    var __g1 = PROF ? performance.now() : 0;
     weatherStep(t, now, dt);
+    var __w1 = PROF ? performance.now() : 0;
     if (!hostsPicked) { pickDropHosts(); measureText(); hostsPicked = true; }
     var cam = camAt(U, Uf);
     var fall = smooth(1.05, 1.85, U), ripe = smooth(1.15, 1.95, U), cut = smooth(2.2, 2.85, U);
@@ -2747,7 +2751,7 @@ if (PLAIN) (function () {
     var g = 1 - smooth(0.02, 0.35, U);
     greet.style.opacity = (0.88 * g).toFixed(2);
     foot.style.opacity = g.toFixed(2); foot.style.pointerEvents = g < 0.2 ? 'none' : '';
-    if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0]);
+    if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0, __g1 - __g0, __w1 - __g1]);
   }
   if (PROF) window.__dbgN = N;
   if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };

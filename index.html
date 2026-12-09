@@ -460,6 +460,8 @@ if (PLAIN) (function () {
   var rsT = null;
   window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(function () { sizeBuffers(); surfCacheKey = ''; SJ = null; SJbuf = null; surfShown = 0; }, 150); });
   var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  var TRT = new Float64Array(4096).fill(-1), TRX = new Float32Array(4096), TRZ = new Float32Array(4096);
+  var DTH = BAYER.map(function (b) { return (b + 0.5) / 16 - 0.5; });   /* the ordered-dither offsets, worked out once */
 
   /* ========================== geometry ========================== */
   var CAP = 150000, N = 0;
@@ -817,7 +819,7 @@ if (PLAIN) (function () {
     if (cut > 0.001) { if (built.mode !== 'cut') { restoreFull(POD.cut); built.mode = 'cut'; built.cut = cut; } podTop = 0.40; podR = 0.19; return; }
     if (ripe < POD.levels[0]) { if (built.mode !== 'r0') { restoreFull(POD.r0); built.mode = 'r0'; } return; }
     if (built.mode !== 'b') { restoreFull(POD.b); built.mode = 'b'; built.ripe = -1; }
-    if (Math.abs(ripe - built.ripe) < 0.003) return;
+    if (Math.abs(ripe - built.ripe) < 0.012 && ripe < 0.999) return;   /* the pod reshapes in small steps, not every frame */
     built.ripe = ripe;
     var L = POD.levels, k = 0;
     while (k < L.length - 2 && ripe > L[k + 1]) k++;
@@ -1392,6 +1394,7 @@ if (PLAIN) (function () {
     var fogK = 0, fogC = mix3([46, 50, 58], [90, 96, 104], SUN.day), snowOn = snowCover > 0.02, heatSh = reduced ? 0 : WX.heat * 0.9;
     var dropsOn = wet > 0.02 || FRESH_ON; DROPN = 0;
     sunLight();
+    var hl0 = Math.hypot(LX, LY, LZ - 1), HVX = LX / hl0, HVY = LY / hl0, HVZ = (LZ - 1) / hl0;   /* the pod's highlight direction, once per frame */
     /* the sky lights the edges and fills the shadows; at high noon in clear weather neither shows, so noon looks as it always has */
     var noonQ = SUN.noon * (1 - WX.cloud * 0.5), skyLit = (1 - noonQ) * (1 - smooth(0.4, 3, U));
     var rimC = SKYNOW.glow > 0.08 ? mix3(SKYNOW.low, SKYNOW.glowC, 0.6) : (SUN.night > 0.5 ? [190, 200, 214] : mix3(SKYNOW.low, SKYNOW.top, 0.3));
@@ -1446,7 +1449,7 @@ if (PLAIN) (function () {
       } else if (part === 5) {
         if (ih(i, 5, 13) > cutGone) continue;
       }
-      if (part === 4 && tremble) { x += 0.0012 * Math.sin(t * 2.1 + PID[i] * 1.7); z += 0.0012 * Math.cos(t * 1.7 + PID[i]); }
+      if (part === 4 && tremble) { var tq_ = PID[i]; if (TRT[tq_] !== t) { TRT[tq_] = t; TRX[tq_] = 0.0012 * Math.sin(t * 2.1 + tq_ * 1.7); TRZ[tq_] = 0.0012 * Math.cos(t * 1.7 + tq_); } x += TRX[tq_]; z += TRZ[tq_]; }   /* one tremble per stamen per frame, not per point */
       var wy = y;
       if (rotOn) {
         var rcc = rc, rss = rs; if (part === 0) { rcc = RCW[0]; rss = RSW[0]; } else if (part === 1 || (part === 2 && y < -0.05)) { rcc = rcL; rss = rsL; }   /* the head twists, the stem and leaf don't */
@@ -1470,6 +1473,14 @@ if (PLAIN) (function () {
       if (x0 >= W || y0 >= H || x0 + sz < 0 || y0 + sz < 0) continue;
       L.used++;
       if (L === LC) { if (x0 < LCB[0]) LCB[0] = x0; if (y0 < LCB[1]) LCB[1] = y0; if (x0 + sz > LCB[2]) LCB[2] = x0 + sz; if (y0 + sz > LCB[3]) LCB[3] = y0 + sz; }
+      /* the square this point covers, clipped to the buffer once */
+      var ya = y0 < 0 ? 0 : y0, yb = y0 + sz > H ? H : y0 + sz, xa = x0 < 0 ? 0 : x0, xb = x0 + sz > W ? W : x0 + sz;
+      /* a point already hidden behind nearer ones everywhere it would land draws nothing: skip its lighting (same picture, less work) */
+      if (sz <= 4 && !(dropsOn && DH[i])) {
+        var zbq = L.z, hid = true;
+        for (var qy = ya; qy < yb && hid; qy++) { var qr = qy * W; for (var qx = xa; qx < xb; qx++) if (d < zbq[qr + qx]) { hid = false; break; } }
+        if (hid) continue;
+      }
       /* shading */
       var nx1 = nx * cy - nz * sy, nz1 = nx * sy + nz * cy;
       var ny2 = ny * cp + nz1 * sp, nz2 = -ny * sp + nz1 * cp;
@@ -1488,7 +1499,7 @@ if (PLAIN) (function () {
         }
       }
       else if (part === 4) sh = 0.5 + 0.6 * diff;
-      else if (part === 3 || part === 6) { sh = 0.4 + 0.68 * diff; if (part === 3) { var hx_ = LX, hy_ = LY, hz_ = LZ - 1, hl_ = Math.hypot(hx_, hy_, hz_), sp_ = Math.max(0, (nx1 * hx_ + ny2 * hy_ + nz2 * hz_) / hl_); sh += 0.3 * Math.pow(sp_, 18); } }
+      else if (part === 3 || part === 6) { sh = 0.4 + 0.68 * diff; if (part === 3) { var sp_ = nx1 * HVX + ny2 * HVY + nz2 * HVZ; if (sp_ > 0) { var s2_ = sp_ * sp_, s4_ = s2_ * s2_, s8_ = s4_ * s4_; sh += 0.3 * s8_ * s8_ * s2_; } } }
       else if (part === 5) sh = 1.0;
       else if (part === 1) sh = 0.32 + 0.6 * diff;
       else sh = 0.3 + 0.72 * diff;
@@ -1507,19 +1518,22 @@ if (PLAIN) (function () {
       if (fogK > 0) { var fk = fogK * clamp((z2 + 1.2) / 2.4, 0.2, 1); r0 += (fogC[0] - r0) * fk; g0 += (fogC[1] - g0) * fk; b0 += (fogC[2] - b0) * fk; }
       if (dropsOn && DH[i] && DROPN < 400) { DRX[DROPN] = sxp; DRY[DROPN] = syp; DRD[DROPN] = d; DRS[DROPN] = f; DRL[DROPN] = BAND.indexOf(L); DRK[DROPN] = i & 0xff; DRI[DROPN] = i; DROPN++; }
       if (warm > 0) { r0 += (255 - r0) * warm; g0 += (212 - g0) * warm; b0 += (128 - b0) * warm * 0.6; }
-      for (var yy = y0; yy < y0 + sz; yy++) {
-        if (yy < 0 || yy >= H) continue;
-        for (var xx = x0; xx < x0 + sz; xx++) {
-          if (xx < 0 || xx >= W) continue;
-          var p = yy * W + xx;
+      /* the dither only ever picks between two shade levels for one point: work both colours out once */
+      var base = sh * 7 + 0.5, lvA = Math.floor(base - 0.475), thB = (lvA + 1 - base) / 0.95;
+      var la = lvA / 7, lb = (lvA + 1) / 7;
+      var ra = r0 * la, ga = g0 * la, ba = b0 * la, rb = r0 * lb, gb = g0 * lb, bbb = b0 * lb;
+      if (ra > 255) ra = 255; if (ga > 255) ga = 255; if (ba > 255) ba = 255; if (rb > 255) rb = 255; if (gb > 255) gb = 255; if (bbb > 255) bbb = 255;
+      if (ra < 0) ra = 0; if (ga < 0) ga = 0; if (ba < 0) ba = 0;
+      var colA = (0xff000000 | (ba << 16) | (ga << 8) | (ra | 0)) >>> 0, colB = (0xff000000 | (bbb << 16) | (gb << 8) | (rb | 0)) >>> 0;
+      var isC = L === LC, idv = part === 0 ? PID[i] : -2;
+      for (var yy = ya; yy < yb; yy++) {
+        var row = yy * W, brow = (yy & 3) * 4;
+        for (var xx = xa; xx < xb; xx++) {
+          var p = row + xx;
           if (d >= zb[p]) continue;
           zb[p] = d;
-          var dth = (BAYER[(yy & 3) * 4 + (xx & 3)] + 0.5) / 16 - 0.5;
-          var lv = Math.floor(sh * 7 + dth * 0.95 + 0.5) / 7;
-          var rr = r0 * lv, gg = g0 * lv, bb = b0 * lv;
-          if (rr > 255) rr = 255; if (gg > 255) gg = 255; if (bb > 255) bb = 255;
-          out[p] = 0xff000000 | (bb << 16) | (gg << 8) | (rr | 0);
-          if (L === LC) idC[p] = part === 0 ? PID[i] : -2;
+          out[p] = DTH[brow + (xx & 3)] >= thB ? colB : colA;
+          if (isC) idC[p] = idv;
         }
       }
     }
@@ -2455,11 +2469,11 @@ if (PLAIN) (function () {
       /* landed: the round carries on from this project */
       G.phase = 'done'; AUTO.idleUntil = 0; AUTO.phase = 'pause'; AUTO.dir = 1; AUTO.p0 = now; AUTO.card = true; pinned = true;
     }
-    /* the scroll nudges: down once a round has finished (until this device has reached the deepest layer once), back up at the bottom */
+    /* the scroll nudges: down every time a round finishes, on every visit and every browser alike; back up at the bottom */
     if (U < 0.01) { if (!G.top) { G.top = true; topSince = now; if (DIVED) { DIVED = false; if (!reduced) ROUND = { over: false, seen: {}, endT: 0 }; } } }
     else G.top = false;
     if (U > 0.5) DIVED = true;
-    var wantDown = !BOTTOM && U < 0.01 && G.phase === 'done' && !(drag && drag.moved) &&
+    var wantDown = U < 0.01 && G.phase === 'done' && !(drag && drag.moved) &&
       ((ROUND.over && now - ROUND.endT > 700) || (reduced && now - topSince > 3000) || (AUTO.phase === 'idle' && now - topSince > 40000));
     if (wantDown !== hintOn) { hintOn = wantDown; hint.classList.toggle('on', wantDown); }   /* the flower itself doesn't pulse: scaling it every frame is too heavy on older machines */
     var wantUp = U > 4.9;
@@ -2726,7 +2740,7 @@ if (PLAIN) (function () {
     var focBlur = cam.mag > 3.5 ? Math.min(22, (cam.mag - 3.5) * 3.4) : 0;
     var oy = ((scy3D / H) * 100).toFixed(2);
     var tf = k > 1.0005 ? 'scale(' + k.toFixed(4) + ')' : '';
-    /* only touch styles that changed; a layer with nothing on it is hidden; blur moves in half-pixel steps */
+    /* only touch styles that changed; a layer with nothing on it is hidden; blur moves in whole-pixel steps (each change makes the browser redo the blur) */
     [[LF2, blurUnit * 1.9], [LF, blurUnit * 0.8], [LC, focBlur], [LN, blurUnit * 1.1], [LN2, blurUnit * 2.3]].forEach(function (p) {
       var Lr = p[0], el = Lr.c, vis = show3D && (Lr.used !== 0 || !rendered3D);
       var disp = vis ? '' : 'none';
@@ -2735,7 +2749,7 @@ if (PLAIN) (function () {
       var org = '50% ' + oy + '%';
       if (Lr.sOrg !== org) { el.style.transformOrigin = org; Lr.sOrg = org; }
       if (Lr.sTf !== tf) { el.style.transform = tf; Lr.sTf = tf; }
-      var bl = p[1] / Math.sqrt(Math.max(1, k)), q = bl > 0.05 ? Math.round(bl * 2) / 2 : 0;
+      var bl = p[1] / Math.sqrt(Math.max(1, k)), q = bl > 0.35 ? Math.max(1, Math.round(bl)) : 0;
       var fl = q > 0 ? 'blur(' + q.toFixed(1) + 'px)' : '';
       if (Lr.sFl !== fl) { el.style.filter = fl; Lr.sFl = fl; }
     });
@@ -2754,6 +2768,7 @@ if (PLAIN) (function () {
     if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0, __g1 - __g0, __w1 - __g1]);
   }
   if (PROF) window.__dbgN = N;
+  if (PROF) window.__rhash = function (u) { var c = camAt(u, u), fall = smooth(1.05, 1.85, u), ripe = smooth(1.15, 1.95, u), cut = smooth(2.2, 2.85, u); setPod(ripe, cut); var U0 = U; U = u; render3D(c, 1.0, fall, cut); U = U0; return BAND.map(function (B) { var s = 0, n = 0; for (var i = 0; i < B.px.length; i++) { s = (Math.imul(s, 31) + B.px[i]) >>> 0; if (B.px[i]) n++; } return [s, n]; }); };
   if (PROF) window.__setRot = function (r) { ROT = r; prevROT = r; };
   if (PROF) window.__ink = function () { return INKNOW; };
   if (PROF) window.__skyT = function () { var t0 = performance.now(); drawSky(skyColors()); return performance.now() - t0; };

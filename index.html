@@ -224,9 +224,13 @@
   .reel .links svg { display: block; width: 16px; height: 16px; shape-rendering: crispEdges; }
   .reel .links a:hover rect, .reel .links a:focus-visible rect { fill: var(--ink-bright); }
   .arc { position: absolute; z-index: 6; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity .3s; }
-  .arc i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; background: var(--ink-dim); box-shadow: 0 0 0 1px var(--halo, #07080b); transition: background .2s; }
-  .arc i.back { background: var(--ink-faint, #262b31); }
-  .arc i.on { background: #e8b93a; box-shadow: 0 0 6px 1px rgba(232,185,58,.6); }
+  /* the project dots: small pixel gems with a highlight, a shade and a dark outline, so they read on petals, leaf or sky;
+     their tint follows the sky (moonlit at night, peach at golden hour, cream by day) and only the current one glows, at night */
+  .arc i { position: absolute; left: 0; top: 0; width: 8px; height: 8px; margin: -1px 0 0 -1px; background: var(--dot, #f4eee0);
+    box-shadow: inset 1px 1px 0 var(--dot-hi, #fff), inset -1px -1px 0 var(--dot-sh, #b9b2a2), 0 0 0 1px #14161c; transition: background .6s, opacity .3s; }
+  .arc i.back { width: 6px; height: 6px; margin: 0; opacity: .8; }
+  .arc i.on { width: 10px; height: 10px; margin: -2px 0 0 -2px; background: #f2b632;
+    box-shadow: inset 1px 1px 0 #ffe7a0, inset -1px -1px 0 #b37a12, 0 0 0 1px #2a180c, 0 0 7px 1px rgba(232,185,58,var(--dot-glow, .6)); }
   html.plain .stage, html.plain .track, html.plain .torch { display: none !important; }
   html.plain body { overflow: auto; }
   .plainview { max-width: 640px; margin: 0 auto; padding: 56px 22px 72px; font-family: 'Pixelify Sans', monospace; color: #c9c2b2; }
@@ -1221,6 +1225,16 @@ if (PLAIN) (function () {
     if (Math.max(n, dd) >= 5.2) return dd > n ? 1 : 0;
     return minC(INK_K, bgs) > minC(INK_W, bgs) ? 3 : 2;
   }
+  function dotTint(c) {
+    /* the dots' tint: moonlit at night, warm in the golden hours, plain cream in full day */
+    var el = document.querySelector('.arc'); if (!el) return;
+    var night = 1 - smooth(-6, 2, SUN.elev), warm = c.glow * smooth(-4, 4, SUN.elev) * (1 - smooth(8, 22, SUN.elev));
+    var f = mix3([251, 249, 242], [198, 210, 238], night * 0.55); f = mix3(f, [255, 214, 176], warm * 0.55);
+    var hiC = mix3(f, [255, 255, 255], 0.6), sh = mix3(f, c.top, 0.45).map(function (v) { return v * 0.78; });
+    var css = function (a) { return 'rgb(' + a.map(Math.round).join(',') + ')'; };
+    el.style.setProperty('--dot', css(f)); el.style.setProperty('--dot-hi', css(hiC)); el.style.setProperty('--dot-sh', css(sh));
+    el.style.setProperty('--dot-glow', (0.15 + 0.5 * night).toFixed(2));
+  }
   function applyInk(fade, c) {
     var bg = [7, 8, 11];
     var at = function (v) { return mix3(bg, mix3(c.top, c.low, smooth(0, 1, v * 1.05)), fade); };
@@ -1247,6 +1261,7 @@ if (PLAIN) (function () {
     };
     setInk(st, S);
     var arcEl = st.querySelector('.arc'); if (arcEl) setInk(arcEl, INKSETS[kArc]);
+    dotTint(c);
     var dEl = st.querySelector('.depth'); if (dEl) setInk(dEl, INKSETS[kDep]);
     st.style.setProperty('--greet', css(T.b)); st.style.setProperty('--greet-halo', 'rgba(' + T.h.join(',') + ',.8)'); st.style.setProperty('--greet-line', css(T.h));
   }
@@ -2062,6 +2077,7 @@ if (PLAIN) (function () {
   }
   function greetIntro() {
     GI.anims.forEach(function (a) { a.cancel(); }); GI.anims = []; GI.timers.forEach(clearTimeout); GI.timers = [];
+    if (GBS.a) { GBS.a.cancel(); GBS.a = null; } GBS.shown = true; gblock.style.pointerEvents = '';
     if (reduced) { greetDone(); return; }
     GI.running = true;
     /* measure the grown line first, so the text colour and the calm sky behind it are set for the final size from the start */
@@ -2070,7 +2086,7 @@ if (PLAIN) (function () {
     placeBlock();
     var bw = gblock.offsetWidth, ar = aviEl.getBoundingClientRect(), br = gblock.getBoundingClientRect(), hop = Math.max(4, ar.top - br.bottom + 1);
     var px = bw / 12, step = function (n) { return 'steps(' + n + ', end)'; };
-    gAnim(gblock, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: step(3), fill: 'both' });
+    gAnim(gblock, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: step(3), fill: 'backwards' });
     gLater(650, function () {
       /* the hop: up fast, bump, down */
       gAnim(aviEl, [{ transform: 'translateY(0)' }, { transform: 'translateY(' + (-hop) + 'px)', offset: 0.42 }, { transform: 'translateY(' + (-hop) + 'px)', offset: 0.5 }, { transform: 'translateY(0)' }],
@@ -2113,6 +2129,32 @@ if (PLAIN) (function () {
       gAnim(gblock, [{ transform: 'translate(' + (bOld.left - bNew.left) + 'px,' + (bOld.top - bNew.top) + 'px)' }, { transform: 'translate(0,0)' }], { duration: 300, easing: step(4) });
       gLater(320, greetDone);
     });
+  }
+  /* the block leaves as soon as the dive starts (a quick stepped blink-out) and comes back once the visitor is home at the top:
+     it drops in from above, bounces twice and flashes, the way a block appears in a game */
+  var GBS = { shown: true, topAt: 0, a: null };
+  function blockStep(now) {
+    if (GI.running || reduced || gblock.hidden) return;
+    var home = U < 0.004;
+    if (home) { if (!GBS.topAt) GBS.topAt = now; } else GBS.topAt = 0;
+    if (GBS.shown && U > 0.015) {
+      GBS.shown = false; if (GBS.a) GBS.a.cancel();
+      gblock.style.pointerEvents = 'none';
+      GBS.a = gblock.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)', offset: 0.25 }, { opacity: 1, transform: 'scale(.8)', offset: 0.5 }, { opacity: 0, transform: 'scale(.4)' }],
+        { duration: 260, easing: 'steps(4, end)', fill: 'forwards' });
+    } else if (!GBS.shown && home && now - GBS.topAt > 450) {
+      GBS.shown = true; if (GBS.a) GBS.a.cancel(); placeBlock();
+      gblock.style.pointerEvents = '';
+      var bw = gblock.offsetWidth || 36, px = bw / 12;
+      GBS.a = gblock.animate([
+        { opacity: 0, transform: 'translateY(' + (-10 * px) + 'px)', filter: 'brightness(1)' },
+        { opacity: 1, transform: 'translateY(0)', offset: 0.35 },
+        { opacity: 1, transform: 'translateY(' + (-3 * px) + 'px)', offset: 0.5 },
+        { opacity: 1, transform: 'translateY(0)', offset: 0.62, filter: 'brightness(1.8)' },
+        { opacity: 1, transform: 'translateY(' + (-1 * px) + 'px)', offset: 0.72, filter: 'brightness(1)' },
+        { opacity: 1, transform: 'translateY(0)', filter: 'brightness(1)' }
+      ], { duration: 560, easing: 'steps(14, end)' });
+    }
   }
   gblock.addEventListener('click', function () { if (!GI.running && (G.phase === 'done' || G.phase === 'wait')) { stat('greeting-replay'); greetIntro(); } });
   window.addEventListener('resize', function () { if (!GI.running) placeBlock(); });
@@ -2959,7 +3001,7 @@ if (PLAIN) (function () {
 
     if (U > STOP_U.micro - 0.06) stat('dive-micro');
     var g = 1 - smooth(0.02, 0.35, U);
-    greet.style.opacity = g.toFixed(2); if (gblock.sOp !== g) { gblock.style.opacity = g.toFixed(2); gblock.style.pointerEvents = g < 0.5 ? 'none' : ''; gblock.sOp = g; }
+    greet.style.opacity = g.toFixed(2); blockStep(performance.now());
     foot.style.opacity = g.toFixed(2); foot.style.pointerEvents = g < 0.2 ? 'none' : '';
     if (PROF) PROF.push([performance.now() - __t0, U, __r1 - __r0, __p1 - __p0, __g1 - __g0, __w1 - __g1]);
   }

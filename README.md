@@ -49,9 +49,13 @@ Hovering with the torch still opens any project's card: its video plays inside a
 
 ## The greeting
 
-Every visit opens with a short pixel-game moment. The line "Hi, I'm Avi! This is my log of cool stuff." appears at a small size, "Avi" hops up and bumps a small clay block with a lotus mark, a lotus seed pops out and drops onto "Avi", "Avi" flickers big and small like a power-up, and then the whole line grows to its full size (28px on computers; on phones it splits into "Hi, I'm Avi!" at 24px over the rest at 17px). It takes about two and a half seconds. The block stays above "Avi", empty, and clicking it (or Tab and Enter) plays the moment again (counted as `greeting-replay`). With reduced motion the line is shown at full size straight away and there is no block. The first-visit ghost waits until the greeting has finished.
+Every visit opens with a short pixel-game moment. The line "Hi, I'm Avi! This is my log of cool stuff." appears at a small size, "Avi" hops up and bumps a small clay block with a lotus mark, a lotus seed pops out and drops onto "Avi", "Avi" flickers big and small like a power-up, and then the whole line grows to its full size (28px on computers; on phones it splits into "Hi, I'm Avi!" at 24px over the rest at 17px). It takes about two and a half seconds. The block stays above "Avi", empty, and clicking it (or Tab and Enter) plays the moment again (counted as `greeting-replay`). It blinks out in a few pixel steps as soon as the dive starts, and once the visitor is back at the top it drops back in from above, bounces and flashes, like a block appearing in a game. With reduced motion the line is shown at full size straight away and there is no block. The first-visit ghost waits until the greeting has finished.
 
 Once grown, the greeting has a hard one-pixel outline in the sky's opposite colour, like text in a game. The footer is larger too and has the same outline, so both read cleanly over any sky. On computers the flower sits a little lower so the bigger line has clear air above it.
+
+## The project dots
+
+The dots under the flower, one per project, are small pixel gems: a highlight pixel, a shade pixel and a dark outline, so they read over petals, leaf or sky. Their tint follows New York's sky (moonlit blue-white at night, peach in the golden hours, cream by day). The current project's dot is a bigger gold gem that glows only at night, and dots on the far side of the flower are smaller and dimmer.
 
 ## Nudges
 

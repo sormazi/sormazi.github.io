@@ -1,7 +1,7 @@
 {
  "user": "sormazi",
  "since": "2018-07-14",
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "calendarSource": "public commits",
  "repos": [
   {
@@ -627,6 +627,6 @@
   "2025": 15,
   "2026": 499
  },
- "topThisWeek": "sormazi.github.io",
+ "topThisWeek": "grocery",
  "collaborators": 3
 }

@@ -20,7 +20,7 @@ A pixel lotus that turns slowly on its own, showing one project at a time, and t
 
    Also give each entry `desc` (one line), `facts` (a short row such as `['game', 'solo', 'in progress']`) and `links` (`[{ kind: 'github' | 'play', href }]`). Only link public repos and live sites; for a private repo leave `links` empty and put `private` in the facts.
 
-   `slug` is the project's address on the page. The current ones are `commencement`, `crisis-bargaining-lab`, `agent-harnesses` and `grocery`.
+   `slug` is the project's address on the page. The current ones are `commencement`, `crisis-bargaining-lab`, `agent-harnesses`, `grocery` and `raga-clock`.
 
    `section` is optional and unused for now.
 

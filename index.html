@@ -404,7 +404,11 @@ var LOG = [
   { name: 'Grocery', repo: 'https://github.com/sormazi/grocery', video: 'assets/grocery.png', frames: 140, kind: 'own', stop: ['petal'], slug: 'grocery',
     desc: 'A grocery list that reminds you what to buy the moment you walk into the store.',
     facts: ['app', 'solo', 'iOS and Android'],
-    links: [{ kind: 'github', href: 'https://github.com/sormazi/grocery' }] }
+    links: [{ kind: 'github', href: 'https://github.com/sormazi/grocery' }] },
+  { name: 'Raga Clock', repo: 'https://github.com/sormazi/raga-clock', video: 'assets/raga-clock.png', frames: 144, kind: 'own', stop: ['petal'], slug: 'raga-clock',
+    desc: 'Which raga belongs to this moment? A live clock that opens Hindustani classical music to anyone.',
+    facts: ['music', 'solo', 'in progress'],
+    links: [{ kind: 'github', href: 'https://github.com/sormazi/raga-clock' }, { kind: 'play', href: 'https://sormazi.github.io/raga-clock/' }] }
 ];
 function logAt(stop) {
   var l = LOG.filter(function (p) { return p.stop && p.stop.indexOf(stop) >= 0; });

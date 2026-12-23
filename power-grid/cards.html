@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Power Grid — card reference</title>
+<style>
+  :root{
+    --table:#131c18;
+    --panel:#1a2620;
+    --panel2:#213028;
+    --line:#33463c;
+    --cream:#f2e9d7;
+    --cream2:#e2d7c0;
+    --ink:#1c1a16;
+    --muted:#8fa095;
+    --tree:#41a76a;
+    --poll:#c4603a;
+    --power:#e8b93f;
+    --sans:ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 50% -12%, #22332a 0%, transparent 62%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px),
+      var(--table);
+    color:#e9e5db; font-family:var(--sans); -webkit-font-smoothing:antialiased;
+  }
+
+  header{
+    padding:34px 26px 22px; max-width:1180px; margin:0 auto;
+    display:flex; align-items:flex-end; gap:20px; flex-wrap:wrap;
+  }
+  h1{
+    margin:0; font-size:15px; font-weight:800; letter-spacing:.22em; text-transform:uppercase;
+  }
+  h1 em{display:block; font-style:normal; font-size:10px; letter-spacing:.15em; color:var(--muted); font-weight:500; margin-top:6px}
+  header a{
+    margin-left:auto; color:var(--muted); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    text-decoration:none; border-bottom:1px solid #3d5347; padding-bottom:3px;
+  }
+  header a:hover{color:#e9e5db}
+
+  main{max-width:1180px; margin:0 auto; padding:0 26px 80px; display:flex; flex-direction:column; gap:16px}
+
+  section{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px 22px 22px;
+  }
+  h2{
+    margin:0 0 18px; font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--muted); display:flex; align-items:baseline; gap:12px;
+  }
+  h2 small{
+    font-family:var(--mono); font-size:10px; letter-spacing:0; text-transform:none;
+    color:#61756a; font-weight:400;
+  }
+
+  .hand{display:flex; flex-wrap:wrap; gap:12px}
+
+  /* ---------- card ---------- */
+  .card{
+    width:150px; flex:none;
+    background:linear-gradient(180deg,var(--cream),var(--cream2));
+    color:var(--ink); border:1px solid #0b110e; border-radius:6px;
+    padding:11px 11px 9px; display:flex; flex-direction:column;
+    box-shadow:3px 3px 0 #0b110e;
+  }
+  .c-head{display:flex; justify-content:space-between; align-items:flex-start; gap:6px}
+  .c-name{font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; line-height:1.2}
+  .c-cost{
+    font-family:var(--mono); font-size:12px; font-weight:700;
+    border:1.5px solid var(--ink); border-radius:2px; padding:0 4px; line-height:1.4; flex:none;
+  }
+  .c-body{flex:1; display:flex; flex-direction:column; justify-content:center; gap:7px; margin:6px 0}
+  .pw{display:flex; align-items:baseline; gap:5px}
+  .pw b{font-family:var(--mono); font-size:34px; line-height:1; letter-spacing:-.03em}
+  .pw span{font-size:7.5px; letter-spacing:.14em; text-transform:uppercase; color:#776d5a; font-weight:700}
+  .pips{display:flex; gap:2.5px}
+  .pips i{width:8px; height:8px; border-radius:1px; background:var(--poll)}
+  .clean{font-size:7.5px; letter-spacing:.14em; text-transform:uppercase; color:#3c8a5b; font-weight:800}
+  .c-foot{
+    border-top:1px solid rgba(28,26,22,.22); padding-top:6px;
+    font-size:7.5px; letter-spacing:.1em; text-transform:uppercase; color:#6f6654; font-weight:700;
+    display:flex; justify-content:space-between; gap:6px;
+  }
+
+  .slots{font-family:var(--mono); font-size:12px; line-height:1.35; letter-spacing:-.06em}
+  .t{color:#2f8b57}
+  .to{color:#b3a78d}
+  .chips{display:flex; gap:4px; flex-wrap:wrap}
+  .chip{
+    font-family:var(--mono); font-size:9px; font-weight:700; border:1px solid #7b7160;
+    border-radius:2px; padding:0 4px; color:#4b4436; line-height:1.5;
+  }
+  .big-n{font-family:var(--mono); font-size:30px; line-height:1; letter-spacing:-.03em}
+
+  .die{display:flex; flex-direction:column; gap:2px}
+  .die-lbl{font-size:6.5px; letter-spacing:.12em; text-transform:uppercase; color:#776d5a; font-weight:700}
+  .die-row{display:grid; grid-template-columns:repeat(6,1fr); font-family:var(--mono); font-size:9px; text-align:center; color:#4b4436}
+  .die-row.val{border-top:1px solid rgba(28,26,22,.25); padding-top:2px; color:#1c1a16; font-weight:700}
+
+  /* die chart */
+  .chart{border-collapse:collapse; font-family:var(--mono); font-size:12px}
+  .chart th,.chart td{border:1px solid #6f6654; padding:3px 7px; text-align:center}
+  .chart th{font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:#6f6654; font-weight:700}
+  .chart td:first-child{text-align:left; font-family:var(--sans); font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:#4b4436; font-weight:800}
+
+  .notes{margin:18px 0 0; font-size:11.5px; line-height:1.65; color:#82968b; max-width:760px}
+  .notes b{color:#bccfc3; font-weight:600}
+  .notes + .notes{margin-top:6px}
+  .flag{color:var(--power)}
+  .timecard{width:250px}
+  .timecard p{margin:0; font-size:10.5px; line-height:1.5; color:#3d372c}
+  .timecard p + p{margin-top:6px}
+  .timecard b{font-family:var(--mono); font-size:11px; color:#1c1a16}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Power Grid<em>concept · card reference · read from the photographs</em></h1>
+  <a href="index.html">the table &rarr;</a>
+</header>
+
+<main>
+
+  <section>
+    <h2>Power plants <small>bought from the market · the number in the box is the price</small></h2>
+    <div class="hand">
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Nuclear</span><span class="c-cost">15</span></div>
+        <div class="c-body"><div class="pw"><b>5</b><span>power</span></div><span class="clean">clean</span></div>
+        <div class="c-foot"><span>power</span><span>0 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Natural gas</span><span class="c-cost">7</span></div>
+        <div class="c-body"><div class="pw"><b>3</b><span>power</span></div><span class="pips"><i></i></span></div>
+        <div class="c-foot"><span>power</span><span>1 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Petrol</span><span class="c-cost">8</span></div>
+        <div class="c-body"><div class="pw"><b>4</b><span>power</span></div><span class="pips"><i></i><i></i></span></div>
+        <div class="c-foot"><span>power</span><span>2 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Coal</span><span class="c-cost">5</span></div>
+        <div class="c-body"><div class="pw"><b>5</b><span>power</span></div><span class="pips"><i></i><i></i><i></i><i></i></span></div>
+        <div class="c-foot"><span>power</span><span>4 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Wood</span><span class="c-cost">2</span></div>
+        <div class="c-body"><div class="pw"><b>3</b><span>power</span></div><span class="pips"><i></i><i></i></span></div>
+        <div class="c-foot"><span>2 trees</span><span>burned</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Wind</span><span class="c-cost">4</span></div>
+        <div class="c-body">
+          <div class="pw"><b>0&ndash;3</b><span>power</span></div>
+          <div class="die">
+            <div class="die-lbl">roll &rarr; power</div>
+            <div class="die-row"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+            <div class="die-row val"><span>0</span><span>0</span><span>1</span><span>1</span><span>2</span><span>3</span></div>
+          </div>
+        </div>
+        <div class="c-foot"><span>roll d6</span><span>0 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Geothermal</span><span class="c-cost">5</span></div>
+        <div class="c-body">
+          <div class="pw"><b>1&ndash;2</b><span>power</span></div>
+          <div class="die">
+            <div class="die-lbl">roll &rarr; power</div>
+            <div class="die-row"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+            <div class="die-row val"><span>1</span><span>1</span><span>2</span><span>2</span><span>2</span><span>2</span></div>
+          </div>
+        </div>
+        <div class="c-foot"><span>roll d6</span><span>0 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Solar</span><span class="c-cost">3</span></div>
+        <div class="c-body"><div class="pw"><b>+1</b><span>power</span></div><span class="clean">clean</span></div>
+        <div class="c-foot"><span>added to</span><span>a plant</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>Forests <small>▲ a tree in the store · △ an empty slot · the boxed blocks are unconfirmed</small></h2>
+    <div class="hand">
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">4</span></div>
+        <div class="c-body"><div class="slots"><span class="t">▲▲▲</span></div></div>
+        <div class="c-foot"><span>store 3</span><span>no growth</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">6</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△</span></div><div class="chips"><span class="chip">4</span></div></div>
+        <div class="c-foot"><span>store 6</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">7</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△</span></div><div class="chips"><span class="chip">5</span></div></div>
+        <div class="c-foot"><span>store 8</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">9</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△</span></div><div class="chips"><span class="chip">3</span><span class="chip">3</span></div></div>
+        <div class="c-foot"><span>store 8</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">11</span></div>
+        <div class="c-body"><div class="slots"><span class="t">▲▲</span><span class="to">△△△△△△△</span></div><div class="chips"><span class="chip">4</span></div></div>
+        <div class="c-foot"><span>store 9</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">12</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△△△△△△</span></div><div class="chips"><span class="chip">4</span><span class="chip">5</span></div></div>
+        <div class="c-foot"><span>store 13</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">13</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△△△△</span></div><div class="chips"><span class="chip">2</span><span class="chip">3</span><span class="chip">3</span></div></div>
+        <div class="c-foot"><span>store 11</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">14</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△△</span><span class="to">△△△△△△△△</span></div><div class="chips"><span class="chip">2</span><span class="chip">2</span></div></div>
+        <div class="c-foot"><span>store 17</span><span>grows 1</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">15</span></div>
+        <div class="c-body"><div class="slots"><span class="to">△△△△△△△△△△</span></div><div class="chips"><span class="chip">3</span><span class="chip">3</span><span class="chip">3</span></div></div>
+        <div class="c-foot"><span>+1 energy</span><span>not a tree</span></div>
+      </div>
+
+    </div>
+    <p class="notes">Store is how many trees the forest can hold, and the blocks never add up to more than the store. What a block <b>does</b> is still open — the current guess is that a forest holding a full block takes a cube out of the atmosphere each round without spending the trees.</p>
+  </section>
+
+  <section>
+    <h2>City buildings <small>the number in the window row is the demand · the corner number is the player count</small></h2>
+    <div class="hand">
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Four houses</span><span class="c-cost">2–4</span></div>
+        <div class="c-body"><div class="slots"><span class="to">▢▢</span><br><span class="to">▢▢</span></div></div>
+        <div class="c-foot"><span>demand</span><span>4</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Tall house</span><span class="c-cost">2–4</span></div>
+        <div class="c-body"><div class="slots"><span class="to">▢</span><br><span class="to">▢</span><br><span class="to">▢</span><br><span class="to">▢</span><br><span class="to">▢</span></div></div>
+        <div class="c-foot"><span>demand</span><span>5</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Row houses</span><span class="c-cost">2–3</span></div>
+        <div class="c-body"><div class="slots"><span class="to">▢▢▢</span><br><span class="to">▢▢▢</span></div></div>
+        <div class="c-foot"><span>demand</span><span>6</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Long apartment</span><span class="c-cost">3</span></div>
+        <div class="c-body"><div class="slots"><span class="to">▢▢▢</span><br><span class="to">▢▢▢</span></div></div>
+        <div class="c-foot"><span>demand</span><span>6</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Apartment block</span><span class="c-cost">4</span></div>
+        <div class="c-body"><div class="slots"><span class="to">▢▢▢▢</span><br><span class="to">▢▢▢▢</span></div></div>
+        <div class="c-foot"><span>demand</span><span>8</span></div>
+      </div>
+
+    </div>
+    <p class="notes">One window for each unit of demand. The card only joins the deck in a game of that many players.</p>
+  </section>
+
+  <section>
+    <h2>Starting land <small>third and fourth player · the forest starts with 7 trees for the third player, 8 for the fourth</small></h2>
+    <div class="hand">
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Wood</span></div>
+        <div class="c-body"><div class="pw"><b>1</b><span>power</span></div><span class="pips"><i></i></span></div>
+        <div class="c-foot"><span>1 tree</span><span>burned</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Coal</span></div>
+        <div class="c-body"><div class="pw"><b>2</b><span>power</span></div><span class="pips"><i></i><i></i><i></i></span></div>
+        <div class="c-foot"><span>power</span><span>3 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Petrol</span></div>
+        <div class="c-body"><div class="pw"><b>1</b><span>power</span></div><span class="pips"><i></i></span></div>
+        <div class="c-foot"><span>power</span><span>1 CO₂</span></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head"><span class="c-name">Forest</span><span class="c-cost">10</span></div>
+        <div class="c-body">
+          <div class="slots"><span class="t">▲▲▲▲▲▲▲</span><span class="to">△△△</span></div>
+          <div class="chips"><span class="chip">5</span><span class="chip">5</span></div>
+        </div>
+        <div class="c-foot"><span>7 trees</span><span>grows 1</span></div>
+      </div>
+
+    </div>
+    <p class="notes">Running all three plants: <b>4 power, 5 cubes</b> — and the tree the forest grows on its turn takes one back, so <b>4</b>.</p>
+  </section>
+
+  <section>
+    <h2>The die <small>only wind and geothermal roll for their power</small></h2>
+    <div class="hand">
+      <div class="card" style="width:290px">
+        <div class="c-head"><span class="c-name">Power by die roll</span></div>
+        <div class="c-body">
+          <table class="chart">
+            <tr><th>roll</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+            <tr><th>wind</th><td>0</td><td>0</td><td>1</td><td>1</td><td>2</td><td>3</td></tr>
+            <tr><th>geothermal</th><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+          </table>
+        </div>
+        <div class="c-foot"><span>a roll of 1 gives nothing</span><span>wind</span></div>
+      </div>
+
+      <div class="card timecard">
+        <div class="c-head"><span class="c-name">Time</span><span class="c-cost">1</span></div>
+        <div class="c-body">
+          <p><b>Refresh</b> and reveal a new card.</p>
+          <p>Draw <b>1 cube</b> per card refreshed.</p>
+          <p>Neutral players put <b>3 cubes</b> in the atmosphere.</p>
+        </div>
+        <div class="c-foot"><span>turn card</span><span>unconfirmed</span></div>
+      </div>
+    </div>
+    <p class="notes"><span class="flag">Open:</span> the Time card’s full meaning, what the big circles on two buildings mean, and what a forest’s blocks do.</p>
+  </section>
+
+</main>
+</body>
+</html>

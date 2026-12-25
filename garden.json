@@ -1,7 +1,7 @@
 {
  "user": "sormazi",
  "since": "2018-07-14",
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "calendarSource": "public commits",
  "repos": [
   {
@@ -200,13 +200,13 @@
    "name": "grocery",
    "url": "https://github.com/sormazi/grocery",
    "created": "2026-12-07",
-   "pushed": "2026-12-20",
+   "pushed": "2026-12-25",
    "language": "Kotlin",
    "kind": "tool",
    "stars": 0,
-   "commits": 27,
-   "commitsTotal": 27,
-   "collaborators": 0,
+   "commits": 32,
+   "commitsTotal": 32,
+   "collaborators": 1,
    "live": false,
    "release": true,
    "fork": false,
@@ -602,12 +602,12 @@
    "name": "firstcontributions/first-contributions",
    "url": "https://github.com/firstcontributions/first-contributions",
    "created": "2016-09-20",
-   "pushed": "2026-12-24",
+   "pushed": "2026-12-25",
    "language": "",
    "kind": "tool",
    "stars": 0,
    "commits": 0,
-   "commitsTotal": 41169,
+   "commitsTotal": 41216,
    "collaborators": 0,
    "live": true,
    "release": false,
@@ -682,14 +682,18 @@
   ],
   [
    "2026-12-14",
-   30
+   31
+  ],
+  [
+   "2026-12-21",
+   4
   ]
  ],
  "years": {
   "2018": 23,
   "2019": 24,
   "2025": 15,
-  "2026": 528
+  "2026": 533
  },
  "topThisWeek": "raga-clock",
  "collaborators": 3

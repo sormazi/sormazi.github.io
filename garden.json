@@ -1,7 +1,7 @@
 {
  "user": "sormazi",
  "since": "2018-07-14",
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "calendarSource": "public commits",
  "repos": [
   {
@@ -602,12 +602,12 @@
    "name": "firstcontributions/first-contributions",
    "url": "https://github.com/firstcontributions/first-contributions",
    "created": "2016-09-20",
-   "pushed": "2026-12-25",
+   "pushed": "2026-12-26",
    "language": "",
    "kind": "tool",
    "stars": 0,
    "commits": 0,
-   "commitsTotal": 41216,
+   "commitsTotal": 41259,
    "collaborators": 0,
    "live": true,
    "release": false,
@@ -695,6 +695,6 @@
   "2025": 15,
   "2026": 533
  },
- "topThisWeek": "raga-clock",
+ "topThisWeek": "grocery",
  "collaborators": 3
 }

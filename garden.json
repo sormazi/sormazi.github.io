@@ -1,7 +1,7 @@
 {
  "user": "sormazi",
  "since": "2018-07-14",
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "calendarSource": "public commits",
  "repos": [
   {
@@ -200,12 +200,12 @@
    "name": "grocery",
    "url": "https://github.com/sormazi/grocery",
    "created": "2026-12-07",
-   "pushed": "2026-12-25",
+   "pushed": "2026-12-27",
    "language": "Kotlin",
    "kind": "tool",
    "stars": 0,
-   "commits": 32,
-   "commitsTotal": 32,
+   "commits": 36,
+   "commitsTotal": 36,
    "collaborators": 1,
    "live": false,
    "release": true,
@@ -602,12 +602,12 @@
    "name": "firstcontributions/first-contributions",
    "url": "https://github.com/firstcontributions/first-contributions",
    "created": "2016-09-20",
-   "pushed": "2026-12-26",
+   "pushed": "2026-12-27",
    "language": "",
    "kind": "tool",
    "stars": 0,
    "commits": 0,
-   "commitsTotal": 41259,
+   "commitsTotal": 41321,
    "collaborators": 0,
    "live": true,
    "release": false,
@@ -686,14 +686,14 @@
   ],
   [
    "2026-12-21",
-   4
+   8
   ]
  ],
  "years": {
   "2018": 23,
   "2019": 24,
   "2025": 15,
-  "2026": 533
+  "2026": 537
  },
  "topThisWeek": "grocery",
  "collaborators": 3
